@@ -161,10 +161,6 @@ function resizeImage($sourcePath, $mimeType) {
       break;
   }
 
-  // Libérer les ressources mémoire
-  imagedestroy($sourceImage);
-  imagedestroy($resizedImage);
-
   return $success;
 }
 
@@ -255,7 +251,6 @@ if (!in_array($fileExtension, $allowedExtensions)) {
 // Vérification du type MIME réel (protection contre le renommage d'extension)
 $finfo = finfo_open(FILEINFO_MIME_TYPE);
 $mimeType = finfo_file($finfo, $file['tmp_name']);
-finfo_close($finfo);
 
 $allowedMimeTypes = [
   'image/jpeg',

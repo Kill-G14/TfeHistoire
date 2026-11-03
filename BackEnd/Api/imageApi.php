@@ -108,7 +108,6 @@ function createThumbnail(string $sourcePath, string $targetPath, int $targetWidt
 
   // Image déjà plus petite que la miniature : inutile de la recompresser
   if ($sourceWidth <= $targetWidth) {
-    imagedestroy($source);
     return false;
   }
 
@@ -126,9 +125,6 @@ function createThumbnail(string $sourcePath, string $targetPath, int $targetWidt
     'webp' => imagewebp($thumbnail, $targetPath, 82),
     default => imagejpeg($thumbnail, $targetPath, 82),
   };
-
-  imagedestroy($source);
-  imagedestroy($thumbnail);
 
   return $saved;
 }
