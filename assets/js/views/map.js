@@ -127,6 +127,9 @@ function getUserLocation() {
 
   navigator.geolocation.getCurrentPosition(
     (position) => {
+      // La vue a pu être quittée avant la réponse du navigateur (carte déjà détruite)
+      if (!map) return;
+
       userPosition = {
         lat: position.coords.latitude,
         lng: position.coords.longitude,
