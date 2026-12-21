@@ -1,6 +1,7 @@
 // Vue Map - Carte interactive des événements
 
 // Imports
+import { config } from "../config.js";
 import EventManager from "../managers/EventManager.js";
 import { helpers } from "../utils/helpers.js";
 import { loadTemplate } from "../utils/templateLoader.js";
@@ -560,9 +561,7 @@ async function showRoute(eventId) {
 
   try {
     // Appeler le backend qui gérera l'appel à OpenRouteService
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     const response = await fetch(`${apiUrl}/routeApi.php`, {
       method: "POST",
       headers: {

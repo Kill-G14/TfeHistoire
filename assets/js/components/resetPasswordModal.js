@@ -1,3 +1,4 @@
+import { config } from "../config.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
 import { auth } from "../utils/auth.js";
@@ -135,9 +136,7 @@ async function handleResetPassword() {
     '<i class="bi bi-hourglass-split me-2"></i>Réinitialisation...';
 
   try {
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     const response = await fetch(`${apiUrl}/authApi.php`, {
       method: "POST",
       headers: {

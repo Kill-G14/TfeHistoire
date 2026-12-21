@@ -1,5 +1,6 @@
 // Vue Profile - Profil utilisateur
 
+import { config } from "../config.js";
 import { auth } from "../utils/auth.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
@@ -461,9 +462,7 @@ async function handleConfirmPasswordReset() {
 
   try {
     // Envoyer la demande de réinitialisation
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     const response = await fetch(`${apiUrl}/authApi.php`, {
       method: "POST",
       headers: {

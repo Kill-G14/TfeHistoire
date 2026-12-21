@@ -1,4 +1,5 @@
 // Fonctions utilitaires
+import { config } from "../config.js";
 
 export const helpers = {
   // Formater une date
@@ -148,10 +149,7 @@ export const helpers = {
   getImageUrl(imageName, width = null) {
     // Image par défaut : le logo, seul visuel présent dans le dépôt (même chemin relatif que le header)
     if (!imageName) return "./assets/images/MemoriaEventiaLogo-480.png";
-    // Importer config dynamiquement ou utiliser une variable globale
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     // width : miniature générée par le serveur (480 ou 960), absente = image d'origine
     const widthParameter = width ? `&w=${width}` : "";
     return `${apiUrl}/imageApi.php?name=${encodeURIComponent(imageName)}${widthParameter}`;

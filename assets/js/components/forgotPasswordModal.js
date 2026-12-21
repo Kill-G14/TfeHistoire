@@ -1,3 +1,4 @@
+import { config } from "../config.js";
 import { helpers } from "../utils/helpers.js";
 import { openResetPasswordModal } from "./resetPasswordModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
@@ -95,9 +96,7 @@ async function handleSendCode() {
     '<i class="bi bi-hourglass-split me-2"></i>Envoi en cours...';
 
   try {
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     const response = await fetch(`${apiUrl}/authApi.php`, {
       method: "POST",
       headers: {

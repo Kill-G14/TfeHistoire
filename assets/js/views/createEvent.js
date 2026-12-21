@@ -1,5 +1,6 @@
 // Vue CreateEvent - Création d'événement
 
+import { config } from "../config.js";
 import { auth } from "../utils/auth.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
@@ -235,9 +236,7 @@ async function uploadImage(file, token) {
     // Le serveur n'accepte l'envoi que pour un utilisateur connecté
     formData.append("token", token);
 
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     const response = await fetch(`${apiUrl}/uploadImageApi.php`, {
       method: "POST",
       body: formData,
@@ -260,9 +259,7 @@ async function deleteUploadedImage(filename, token) {
     formData.append("filename", filename);
     formData.append("token", token);
 
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     await fetch(`${apiUrl}/uploadImageApi.php`, {
       method: "POST",
       body: formData,

@@ -13,9 +13,6 @@ import { auth } from "./utils/auth.js";
 import FavoriteManager from "./managers/FavoriteManager.js";
 import EventManager from "./managers/EventManager.js";
 
-// Exposer la configuration globalement pour un accès facile
-window.__APP_CONFIG__ = config;
-
 // Définition des routes
 const routes = {
   "/": () => import("./views/home.js"),
