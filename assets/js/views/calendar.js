@@ -533,15 +533,7 @@ function createEventCard(event, onOpenDetail) {
   placeIcon.setAttribute("aria-hidden", "true");
   place.append(placeIcon, [event.city, event.country].filter(Boolean).join(", "));
 
-  const price = createElement("p", "agenda-card-line");
-  const priceIcon = createElement("i", "bi bi-tag me-1");
-  priceIcon.setAttribute("aria-hidden", "true");
-  price.append(
-    priceIcon,
-    Number(event.price) > 0 ? helpers.formatEventPrice(event.price) : "Gratuit",
-  );
-
-  body.append(meta, title, place, price);
+  body.append(meta, title, place);
 
   const actions = createElement("div", "agenda-card-actions");
 

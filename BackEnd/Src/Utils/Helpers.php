@@ -41,11 +41,6 @@ class Helpers {
     return bin2hex(random_bytes($length));
   }
 
-  // Formater un prix
-  public static function formatPrice(float $price): string {
-    return number_format($price, 2, '.', '');
-  }
-
   // Vérifier si une chaîne est vide
   public static function isEmpty(?string $value): bool {
     return $value === null || trim($value) === '';

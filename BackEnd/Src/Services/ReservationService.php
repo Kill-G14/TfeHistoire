@@ -11,7 +11,7 @@ use App\Utils\Logger;
 
 class ReservationService
 {
-    // Plafond de places par commande (limite les abus et simplifie le paiement)
+    // Plafond de places par commande (limite les abus)
     public const MAX_QUANTITY_PER_ORDER = 10;
 
     private ReservationRepository $reservationRepository;
@@ -78,31 +78,12 @@ class ReservationService
             ];
         }
 
-        // Événement payant : le prix vient de la base, jamais du navigateur
-        $price = (float) $event->price;
-        $isPaid = $price > 0;
-
-        if ($isPaid) {
-            $organizer = $this->userRepository->getUserById($event->user_id);
-            if (!$organizer || !$organizer->stripe_onboarding_completed || empty($organizer->stripe_account_id)) {
-                return [
-                    'success' => false,
-                    'message' => 'L\'organisateur ne peut pas encaisser de paiement pour le moment'
-                ];
-            }
-
-            // Un paiement abandonné par le même utilisateur ne doit plus retenir de places
-            $this->reservationRepository->expirePendingForUser($userId, $eventId);
-        }
-
-        // Créer la réservation : les places sont retenues pendant le paiement
+        // Créer la réservation (tous les événements sont gratuits : elle est confirmée immédiatement)
         $reservation = new Reservation();
         $reservation->user_id = $userId;
         $reservation->event_id = $eventId;
         $reservation->quantity = $quantity;
-        $reservation->status = $isPaid ? 'pending_payment' : 'confirmed';
-        $reservation->payment_status = $isPaid ? 'pending' : 'not_required';
-        $reservation->amount_total = $isPaid ? round($price * $quantity, 2) : null;
+        $reservation->status = 'confirmed';
 
         try {
             // Contrôle des places et insertion dans une même transaction (pas de survente)
@@ -139,53 +120,47 @@ class ReservationService
             'quantity' => $quantity
         ]);
 
-        // Événement payant : l'e-mail est envoyé par le webhook, une fois le paiement confirmé
-        if (!$isPaid) {
-            $eventData = [
-                'title' => $event->title,
-                'date' => $event->date,
-                'time' => $event->time,
-                'address' => $event->address,
-                'city' => $event->city,
-                'country' => $event->country
-            ];
+        $eventData = [
+            'title' => $event->title,
+            'date' => $event->date,
+            'time' => $event->time,
+            'address' => $event->address,
+            'city' => $event->city,
+            'country' => $event->country
+        ];
 
-            Logger::info('Sending confirmation email', [
-                'to' => $user->email,
-                'event' => $event->title
-            ]);
+        Logger::info('Sending confirmation email', [
+            'to' => $user->email,
+            'event' => $event->title
+        ]);
 
-            $organizer = $this->userRepository->getUserById($event->user_id);
+        $organizer = $this->userRepository->getUserById($event->user_id);
 
-            // Billets PDF joints au mail (vide si la génération échoue : le mail part quand même)
-            $ticketService = new TicketService(
-                $this->reservationRepository,
-                $this->eventRepository,
-                $this->userRepository
-            );
-            $ticketAttachment = $ticketService->buildEmailAttachment($userId, $createdReservation->id);
+        // Billets PDF joints au mail (vide si la génération échoue : le mail part quand même)
+        $ticketService = new TicketService(
+            $this->reservationRepository,
+            $this->eventRepository,
+            $this->userRepository
+        );
+        $ticketAttachment = $ticketService->buildEmailAttachment($userId, $createdReservation->id);
 
-            $this->emailService->sendReservationConfirmation(
-                $user->email,
-                $user->name,
-                $eventData,
-                $quantity,
-                [
-                    'reservation_id' => $createdReservation->id,
-                    'amount_total' => $createdReservation->amount_total,
-                    'organizer_name' => $organizer->name ?? null,
-                    'organizer_email' => $organizer->email ?? null,
-                ] + $ticketAttachment
-            );
-        }
+        $this->emailService->sendReservationConfirmation(
+            $user->email,
+            $user->name,
+            $eventData,
+            $quantity,
+            [
+                'reservation_id' => $createdReservation->id,
+                'organizer_name' => $organizer->name ?? null,
+                'organizer_email' => $organizer->email ?? null,
+            ] + $ticketAttachment
+        );
 
         return [
             'success' => true,
-            'message' => $isPaid ? 'Réservation créée, en attente de paiement' : 'Réservation effectuée avec succès',
+            'message' => 'Réservation effectuée avec succès',
             'data' => [
                 'reservation_id' => $createdReservation->id,
-                'requires_payment' => $isPaid,
-                'amount_total' => $createdReservation->amount_total,
                 'event' => [
                     'id' => $event->id,
                     'title' => $event->title,

@@ -122,9 +122,9 @@ class EventRepository {
   // Créer un nouvel événement
   public function createEvent(Event $event): ?int {
     $query = "INSERT INTO events (user_id, title, description, country, city, postal_code,
-              address, latitude, longitude, date, time, category, ticket_quantity, price, image_event, created_at, updated_at)
+              address, latitude, longitude, date, time, category, ticket_quantity, image_event, created_at, updated_at)
               VALUES (:user_id, :title, :description, :country, :city, :postal_code,
-              :address, :latitude, :longitude, :date, :time, :category, :ticket_quantity, :price, :image_event, NOW(), NOW())";
+              :address, :latitude, :longitude, :date, :time, :category, :ticket_quantity, :image_event, NOW(), NOW())";
 
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':user_id', $event->user_id, PDO::PARAM_INT);
@@ -140,7 +140,6 @@ class EventRepository {
     $stmt->bindParam(':time', $event->time);
     $stmt->bindParam(':category', $event->category);
     $stmt->bindParam(':ticket_quantity', $event->ticket_quantity, PDO::PARAM_INT);
-    $stmt->bindParam(':price', $event->price);
     $stmt->bindParam(':image_event', $event->image_event);
 
     if ($stmt->execute()) {
@@ -165,14 +164,12 @@ class EventRepository {
               time = :time,
               category = :category,
               ticket_quantity = :ticket_quantity,
-              price = :price,
               image_event = :image_event,
               updated_at = NOW()
               WHERE id = :id AND is_deleted = FALSE";
 
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':id', $event->id, PDO::PARAM_INT);
-    $stmt->bindParam(':price', $event->price);
     $stmt->bindParam(':title', $event->title);
     $stmt->bindParam(':description', $event->description);
     $stmt->bindParam(':country', $event->country);
@@ -301,18 +298,6 @@ class EventRepository {
     $stmt->bindParam(':event_id', $eventId, PDO::PARAM_INT);
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
-  }
-
-  // Vérifier si un événement a des réservations actives (confirmées ou en attente de paiement)
-  public function hasActiveReservations(int $eventId): bool {
-    $query = "SELECT COUNT(*) FROM reservations
-              WHERE event_id = :event_id
-              AND status IN ('confirmed', 'pending_payment')
-              AND is_deleted = FALSE";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':event_id', $eventId, PDO::PARAM_INT);
-    $stmt->execute();
-    return (int) $stmt->fetchColumn() > 0;
   }
 
   // Vérifier si un événement a des réservations confirmées

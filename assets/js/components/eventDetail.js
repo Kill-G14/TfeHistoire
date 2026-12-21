@@ -102,9 +102,7 @@ function fillEventDetails(event) {
   const detailDate = document.getElementById("detailDate");
   const detailTime = document.getElementById("detailTime");
   const detailTickets = document.getElementById("detailTickets");
-  const detailPrice = document.getElementById("detailPrice");
   const quantityEl = document.getElementById("quantity");
-  const totalPrice = document.getElementById("totalPrice");
 
   if (detailImage) {
     detailImage.src = event.image;
@@ -127,18 +125,7 @@ function fillEventDetails(event) {
     }
   }
 
-  // Prix par place et total (prix unitaire x quantité)
-  if (detailPrice) {
-    detailPrice.textContent = helpers.formatEventPrice(event.price);
-  }
-
   if (quantityEl) quantityEl.textContent = quantity;
-
-  if (totalPrice) {
-    totalPrice.textContent = helpers.formatEventPrice(
-      (Number(event.price) || 0) * quantity,
-    );
-  }
 
   // L'acheteur doit toujours savoir à qui il achète
   const detailOrganizer = document.getElementById("detailOrganizer");
@@ -146,19 +133,6 @@ function fillEventDetails(event) {
     detailOrganizer.textContent = event.organizer_name
       ? `Organisé par ${event.organizer_name}`
       : "";
-  }
-
-  // Événement payant : libellé du bouton et rappel sur la destination du paiement
-  const isPaid = (Number(event.price) || 0) > 0;
-  const reserveBtnLabel = document.getElementById("reserveBtnLabel");
-  if (reserveBtnLabel) {
-    reserveBtnLabel.textContent = isPaid
-      ? "Réserver et payer"
-      : "Réserver maintenant";
-  }
-  const paymentNotice = document.getElementById("paymentNotice");
-  if (paymentNotice) {
-    paymentNotice.classList.toggle("d-none", !isPaid);
   }
 }
 
@@ -224,14 +198,8 @@ function attachDetailEvents() {
 
 function updateQuantityDisplay() {
   const quantityEl = document.getElementById("quantity");
-  const totalPrice = document.getElementById("totalPrice");
 
   if (quantityEl) quantityEl.textContent = quantity;
-  if (totalPrice && currentEvent) {
-    totalPrice.textContent = helpers.formatEventPrice(
-      (Number(currentEvent.price) || 0) * quantity,
-    );
-  }
 }
 
 async function handleReservation() {

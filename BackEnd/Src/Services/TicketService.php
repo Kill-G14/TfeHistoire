@@ -109,9 +109,8 @@ class TicketService
             return ['success' => true, 'data' => ['valid' => false, 'reason' => 'Réservation annulée']];
         }
 
-        $isSettled = in_array($reservation->payment_status, ['not_required', 'paid'], true);
-        if ($reservation->status !== 'confirmed' || !$isSettled) {
-            return ['success' => true, 'data' => ['valid' => false, 'reason' => 'Réservation non confirmée ou non payée']];
+        if ($reservation->status !== 'confirmed') {
+            return ['success' => true, 'data' => ['valid' => false, 'reason' => 'Réservation non confirmée']];
         }
 
         $event = $this->eventRepository->getEventById($reservation->event_id);
@@ -226,7 +225,7 @@ class TicketService
             $pdf->MultiCell(
                 128,
                 4,
-                "Billet émis par {$organizerName} via la plateforme MemoriaEventia, qui n'est pas partie au contrat de vente.{$contact} Pour toute demande de remboursement ou litige, contactez l'organisateur.",
+                "Billet gratuit émis par {$organizerName} via la plateforme MemoriaEventia.{$contact} Pour toute question, contactez l'organisateur.",
                 0,
                 'C'
             );
@@ -256,10 +255,8 @@ class TicketService
             return ['error' => 'Réservation introuvable', 'status' => 404];
         }
 
-        $isConfirmed = $reservation->status === 'confirmed';
-        $isSettled = in_array($reservation->payment_status, ['not_required', 'paid'], true);
-        if (!$isConfirmed || !$isSettled) {
-            return ['error' => 'Les billets ne sont disponibles que pour une réservation confirmée et payée', 'status' => 403];
+        if ($reservation->status !== 'confirmed') {
+            return ['error' => 'Les billets ne sont disponibles que pour une réservation confirmée', 'status' => 403];
         }
 
         $event = $this->eventRepository->getEventById($reservation->event_id);

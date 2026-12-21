@@ -94,7 +94,8 @@ $structuredData = [
   ],
   'offers' => [
     '@type' => 'Offer',
-    'price' => number_format($event->price, 2, '.', ''),
+    // Tous les événements sont gratuits
+    'price' => '0',
     'priceCurrency' => 'EUR',
     'availability' => 'https://schema.org/InStock',
     'url' => $pageUrl,

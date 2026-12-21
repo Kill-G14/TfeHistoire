@@ -92,7 +92,6 @@ export async function renderEventCards(
     const location = clone.querySelector(".eventCard-location");
     const date = clone.querySelector(".eventCard-date");
     const time = clone.querySelector(".eventCard-time");
-    const price = clone.querySelector(".eventCard-price");
     const btnDetails = clone.querySelector(".eventCard-btn-details");
     const card = clone.querySelector(".eventCard");
     const btnFavorite = clone.querySelector(".btn-favorite");
@@ -107,11 +106,6 @@ export async function renderEventCards(
     if (location) location.textContent = `${event.city}, ${event.country}`;
     if (date) date.textContent = helpers.formatDate(event.date);
     if (time) time.textContent = helpers.formatTime(event.time);
-
-    // Prix par place : "Gratuit" ou montant en euros
-    if (price) {
-      price.textContent = helpers.formatEventPrice(event.price);
-    }
 
     // Configurer le bouton favoris
     if (btnFavorite) {

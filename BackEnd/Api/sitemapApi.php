@@ -10,7 +10,7 @@ use App\Repositories\EventRepository;
 
 $frontendUrl = rtrim($_ENV['FRONTEND_URL'] ?? '', '/');
 
-// Pages publiques fixes (le profil, la création et les paiements ne sont pas indexés)
+// Pages publiques fixes (le profil et la création ne sont pas indexés)
 $staticPages = ['', 'calendar', 'map', 'about', 'faq', 'contact', 'terms', 'privacy'];
 
 header("Content-Type: application/xml; charset=UTF-8");

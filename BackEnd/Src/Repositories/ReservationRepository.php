@@ -10,9 +10,6 @@ class ReservationRepository
 {
     private PDO $pdo;
 
-    // Durée pendant laquelle des places restent retenues en attendant le paiement
-    public const PENDING_PAYMENT_MINUTES = 30;
-
     public function __construct()
     {
         $this->pdo = Database::getConnection();
@@ -21,16 +18,6 @@ class ReservationRepository
     private function getPdo(): PDO
     {
         return $this->pdo;
-    }
-
-    /**
-     * Condition SQL : réservations qui occupent des places
-     * (confirmées, ou en attente de paiement depuis moins de PENDING_PAYMENT_MINUTES)
-     */
-    private function seatHoldingCondition(): string
-    {
-        return "(status = 'confirmed' OR (status = 'pending_payment'
-                 AND created_at > (NOW() - INTERVAL " . self::PENDING_PAYMENT_MINUTES . " MINUTE)))";
     }
 
     /**
@@ -77,16 +64,14 @@ class ReservationRepository
      */
     public function create(Reservation $reservation): ?Reservation
     {
-        $query = "INSERT INTO reservations (user_id, event_id, quantity, status, payment_status, amount_total, created_at)
-                  VALUES (:user_id, :event_id, :quantity, :status, :payment_status, :amount_total, NOW())";
+        $query = "INSERT INTO reservations (user_id, event_id, quantity, status, created_at)
+                  VALUES (:user_id, :event_id, :quantity, :status, NOW())";
 
         $stmt = $this->getPdo()->prepare($query);
         $stmt->bindParam(':user_id', $reservation->user_id);
         $stmt->bindParam(':event_id', $reservation->event_id);
         $stmt->bindParam(':quantity', $reservation->quantity);
         $stmt->bindParam(':status', $reservation->status);
-        $stmt->bindParam(':payment_status', $reservation->payment_status);
-        $stmt->bindParam(':amount_total', $reservation->amount_total);
 
         if ($stmt->execute()) {
             $reservation->id = (int) $this->getPdo()->lastInsertId();
@@ -122,7 +107,6 @@ class ReservationRepository
                          event.city as event_city,
                          event.address as event_address,
                          event.image_event as event_image,
-                         event.price as event_price,
                          organizer.name as organizer_name,
                          organizer.email as organizer_email
                   FROM reservations reservation
@@ -167,7 +151,7 @@ class ReservationRepository
         $query = "SELECT COALESCE(SUM(quantity), 0) as total
                   FROM reservations 
                   WHERE event_id = :event_id 
-                    AND " . $this->seatHoldingCondition() . "
+                    AND status = 'confirmed'
                     AND is_deleted = FALSE";
 
         $stmt = $this->getPdo()->prepare($query);
@@ -178,105 +162,12 @@ class ReservationRepository
     }
 
     /**
-     * Libérer les places retenues par les paiements non terminés d'un utilisateur pour un événement
-     */
-    public function expirePendingForUser(int $userId, int $eventId): bool
-    {
-        $query = "UPDATE reservations
-                  SET status = 'cancelled', payment_status = 'expired', updated_at = NOW()
-                  WHERE user_id = :user_id AND event_id = :event_id
-                    AND status = 'pending_payment' AND is_deleted = FALSE";
-
-        $stmt = $this->getPdo()->prepare($query);
-        $stmt->bindParam(':user_id', $userId);
-        $stmt->bindParam(':event_id', $eventId);
-        return $stmt->execute();
-    }
-
-    /**
-     * La réservation est-elle encore dans le délai de retenue des places (paiement possible) ?
-     */
-    public function isPendingWithinHold(int $id): bool
-    {
-        $query = "SELECT COUNT(*) FROM reservations
-                  WHERE id = :id AND status = 'pending_payment'
-                    AND created_at > (NOW() - INTERVAL " . self::PENDING_PAYMENT_MINUTES . " MINUTE)";
-
-        $stmt = $this->getPdo()->prepare($query);
-        $stmt->bindParam(':id', $id);
-        $stmt->execute();
-        return (int) $stmt->fetchColumn() > 0;
-    }
-
-    /**
-     * Mémoriser la session de paiement Stripe d'une réservation
-     */
-    public function setStripeSessionId(int $id, string $sessionId): bool
-    {
-        $query = "UPDATE reservations SET stripe_session_id = :session_id, updated_at = NOW() WHERE id = :id";
-        $stmt = $this->getPdo()->prepare($query);
-        $stmt->bindParam(':session_id', $sessionId);
-        $stmt->bindParam(':id', $id);
-        return $stmt->execute();
-    }
-
-    /**
-     * Récupérer une réservation à partir de sa session Stripe
-     */
-    public function getByStripeSessionId(string $sessionId): ?Reservation
-    {
-        $query = "SELECT * FROM reservations WHERE stripe_session_id = :session_id AND is_deleted = FALSE";
-        $stmt = $this->getPdo()->prepare($query);
-        $stmt->bindParam(':session_id', $sessionId);
-        $stmt->execute();
-        $stmt->setFetchMode(PDO::FETCH_CLASS, Reservation::class);
-        $reservation = $stmt->fetch();
-        return $reservation ?: null;
-    }
-
-    /**
-     * Confirmer le paiement d'une réservation.
-     * Idempotent : ne fait rien (retourne false) si le paiement a déjà été enregistré,
-     * ce qui évite un deuxième e-mail quand Stripe renvoie le même webhook.
-     */
-    public function markPaid(int $id): bool
-    {
-        $query = "UPDATE reservations
-                  SET status = 'confirmed', payment_status = 'paid', paid_at = NOW(), updated_at = NOW()
-                  WHERE id = :id AND payment_status IN ('pending', 'expired') AND is_deleted = FALSE";
-
-        $stmt = $this->getPdo()->prepare($query);
-        $stmt->bindParam(':id', $id);
-        $stmt->execute();
-        return $stmt->rowCount() > 0;
-    }
-
-    /**
-     * Marquer un paiement comme échoué ou expiré et libérer les places
-     *
-     * @param string $paymentStatus 'failed' ou 'expired'
-     */
-    public function markPaymentUnsuccessful(int $id, string $paymentStatus): bool
-    {
-        $query = "UPDATE reservations
-                  SET status = 'cancelled', payment_status = :payment_status, updated_at = NOW()
-                  WHERE id = :id AND payment_status = 'pending' AND is_deleted = FALSE";
-
-        $stmt = $this->getPdo()->prepare($query);
-        $stmt->bindParam(':payment_status', $paymentStatus);
-        $stmt->bindParam(':id', $id);
-        $stmt->execute();
-        return $stmt->rowCount() > 0;
-    }
-
-    /**
      * Annuler une réservation
      */
     public function cancel(int $id): bool
     {
         $query = "UPDATE reservations 
                   SET status = 'cancelled',
-                      payment_status = IF(payment_status = 'pending', 'expired', payment_status),
                       updated_at = NOW()
                   WHERE id = :id";
 

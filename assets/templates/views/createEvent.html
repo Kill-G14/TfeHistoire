@@ -36,7 +36,7 @@
       </button>
       <button type="button" class="create-step" data-target="step-places">
         <span class="create-step-number">4</span>
-        <span class="create-step-label">Places et tarif</span>
+        <span class="create-step-label">Places</span>
       </button>
     </nav>
 
@@ -229,11 +229,11 @@
         </div>
       </div>
 
-      <!-- Places et tarif -->
+      <!-- Places -->
       <div class="form-section" id="step-places">
         <div class="form-section-title">
           <i class="bi bi-people text-accent"></i>
-          Places et tarif
+          Places
         </div>
 
         <div class="row g-3">
@@ -252,27 +252,6 @@
               Laissez vide ou 0 pour un nombre de places illimité.
             </div>
             <div class="invalid-feedback" id="ticketQuantityError"></div>
-          </div>
-
-          <!-- Prix : affiché en lecture seule pour l'instant (tous les événements sont gratuits) -->
-          <div class="col-md-6">
-            <label for="price" class="form-label">Prix par place</label>
-            <div class="input-group">
-              <input
-                type="text"
-                class="form-control"
-                id="price"
-                value="Gratuit"
-                readonly
-                aria-describedby="priceHelp"
-              />
-              <span class="input-group-text">€</span>
-            </div>
-            <div class="invalid-feedback" id="priceError"></div>
-            <div class="form-text" id="priceHelp">
-              Tous les événements sont gratuits : les participants réservent
-              sans paiement.
-            </div>
           </div>
         </div>
       </div>

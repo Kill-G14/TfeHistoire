@@ -6,7 +6,7 @@ import { loadHTMLTemplate } from "../utils/templateLoader.js";
 export const meta = {
   title: "FAQ - Questions fréquentes - MemoriaEventia",
   description:
-    "Trouvez rapidement des réponses à vos questions sur MemoriaEventia : réservation, paiement, compte, événements et plus encore.",
+    "Trouvez rapidement des réponses à vos questions sur MemoriaEventia : réservation, compte, événements et plus encore.",
 };
 
 // Template HTML

@@ -57,7 +57,7 @@ export function setPageMetadata(meta = {}) {
   }
   canonical.href = pageUrl;
 
-  // Pages privées (profil, paiement...) : à ne pas indexer
+  // Pages privées (profil, billets...) : à ne pas indexer
   const robots = document.head.querySelector('meta[name="robots"]');
   if (meta.noindex) {
     getMetaTag("name", "robots").content = "noindex, nofollow";

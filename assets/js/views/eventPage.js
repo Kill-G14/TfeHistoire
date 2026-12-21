@@ -62,7 +62,6 @@ function renderNotFound(container) {
 
 // Données structurées schema.org de l'événement
 function buildStructuredData(event, pageUrl) {
-  const price = Number(event.price) || 0;
   const time = (event.time || "").slice(0, 5);
 
   return {
@@ -89,7 +88,8 @@ function buildStructuredData(event, pageUrl) {
       : undefined,
     offers: {
       "@type": "Offer",
-      price: price.toFixed(2),
+      // Tous les événements sont gratuits
+      price: "0",
       priceCurrency: "EUR",
       availability: "https://schema.org/InStock",
       url: pageUrl,
@@ -140,10 +140,6 @@ export async function mount(container, params) {
     createInfoRow(
       "bi-geo-alt",
       [event.address, event.city, event.country].filter(Boolean).join(", "),
-    ),
-    createInfoRow(
-      "bi-tag",
-      Number(event.price) > 0 ? helpers.formatEventPrice(event.price) : "Gratuit",
     ),
   );
   if (event.organizer_name) {

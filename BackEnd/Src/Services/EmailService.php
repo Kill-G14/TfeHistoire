@@ -174,7 +174,7 @@ class EmailService {
    * Envoyer un email de confirmation de réservation
    */
   /**
-   * $reservationDetails (optionnel) : reservation_id, amount_total, organizer_name, organizer_email
+   * $reservationDetails (optionnel) : reservation_id, organizer_name, organizer_email
    */
   public function sendReservationConfirmation(
     string $to,
@@ -192,9 +192,6 @@ class EmailService {
     $reference = isset($reservationDetails['reservation_id'])
       ? 'MEM-' . str_pad((string) $reservationDetails['reservation_id'], 6, '0', STR_PAD_LEFT)
       : null;
-    $amountText = (isset($reservationDetails['amount_total']) && (float) $reservationDetails['amount_total'] > 0)
-      ? number_format((float) $reservationDetails['amount_total'], 2, ',', ' ') . ' €'
-      : 'Gratuit';
     $organizerName = $reservationDetails['organizer_name'] ?? null;
     $organizerEmail = $reservationDetails['organizer_email'] ?? null;
 
@@ -219,7 +216,6 @@ class EmailService {
           <p><strong>📅 Date :</strong> {$safe($eventData['date'])} à {$safe($eventData['time'])}</p>
           <p><strong>📍 Lieu :</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
           <p><strong>👥 Nombre de places :</strong> {$quantity}</p>
-          <p><strong>💶 Montant :</strong> {$amountText}</p>
           {$referenceHtml}
           {$organizerHtml}
         </div>
@@ -227,7 +223,7 @@ class EmailService {
         {$profileButtonHtml}
 
         <p>Vos billets (un par place, avec QR code) sont joints à ce message en PDF. Vous pouvez aussi les retrouver à tout moment dans votre profil (connexion requise).</p>
-        <p>Pour toute question ou demande de remboursement, contactez directement l'organisateur : MemoriaEventia met en relation les visiteurs et les organisateurs et n'encaisse aucun paiement.</p>
+        <p>Pour toute question, contactez directement l'organisateur : MemoriaEventia met en relation les visiteurs et les organisateurs.</p>
 
         <p style='margin-top: 30px;'>Cordialement,<br><strong>L'équipe MemoriaEventia</strong></p>
       </div>
@@ -240,7 +236,6 @@ class EmailService {
     $textContent .= "Date : {$eventData['date']} à {$eventData['time']}\n";
     $textContent .= "Lieu : {$eventData['address']}, {$eventData['city']}, {$eventData['country']}\n";
     $textContent .= "Nombre de places : {$quantity}\n";
-    $textContent .= "Montant : {$amountText}\n";
     if ($reference) {
       $textContent .= "Référence : {$reference}\n";
     }
@@ -251,7 +246,7 @@ class EmailService {
     if ($profileUrl) {
       $textContent .= "Voir mes réservations (connexion requise) : {$profileUrl}\n\n";
     }
-    $textContent .= "Pour toute question ou demande de remboursement, contactez directement l'organisateur.\n\n";
+    $textContent .= "Pour toute question, contactez directement l'organisateur.\n\n";
     $textContent .= "Cordialement,\nL'équipe MemoriaEventia";
 
     // Billets PDF en pièce jointe (généré par l'appelant, absent si la génération a échoué)
@@ -344,7 +339,7 @@ class EmailService {
           <p><strong>📅 Nouvelle date :</strong> <span style='color: #ffc107;'>{$eventData['new_date']} à {$eventData['new_time']}</span></p>
         </div>
         
-        <p>Pour toute question ou demande de remboursement, contactez l'organisateur :</p>
+        <p>Pour toute question, contactez l'organisateur :</p>
         <p><strong>📧 Email :</strong> <a href='mailto:{$organizerEmail}'>{$organizerEmail}</a></p>
         
         <p style='margin-top: 30px;'>Cordialement,<br><strong>L'équipe MemoriaEventia</strong></p>
@@ -392,7 +387,7 @@ class EmailService {
           <p style='margin: 10px 0 0 0; font-style: italic;'>{$deletionMessage}</p>
         </div>
         
-        <p>Pour toute question ou demande de remboursement, contactez l'organisateur :</p>
+        <p>Pour toute question, contactez l'organisateur :</p>
         <p><strong>📧 Email :</strong> <a href='mailto:{$organizerEmail}'>{$organizerEmail}</a></p>
         
         <p>Nous nous excusons pour ce désagrément.</p>
