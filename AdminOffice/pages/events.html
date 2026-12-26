@@ -321,18 +321,15 @@
                         <tr>
                           <th>ID</th>
                           <th>Événement</th>
-                          <th>Créateur</th>
-                          <th>Date Actuelle</th>
-                          <th>Heure Actuelle</th>
-                          <th>Nouvelle Date</th>
-                          <th>Nouvelle Heure</th>
+                          <th>Organisateur</th>
+                          <th>Champs modifiés</th>
                           <th>Demandé le</th>
                           <th>Actions</th>
                         </tr>
                       </thead>
                       <tbody id="modificationsList">
                         <tr>
-                          <td colspan="9" class="text-center">Chargement...</td>
+                          <td colspan="6" class="text-center">Chargement...</td>
                         </tr>
                       </tbody>
                     </table>
@@ -380,6 +377,69 @@
       </footer>
     </div>
 
+    <!-- Modal de comparaison d'une demande de modification -->
+    <div
+      class="modal fade"
+      id="compareModificationModal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="compareModificationModalLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-xl" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="compareModificationModalLabel">
+              <i class="fas fa-exchange-alt mr-2"></i>
+              <span id="compareEventTitle"></span>
+            </h5>
+            <button
+              type="button"
+              class="close"
+              data-dismiss="modal"
+              aria-label="Close"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="compareModificationId" />
+
+            <p class="mb-3">
+              <i class="fas fa-user"></i> Organisateur :
+              <strong id="compareOrganizerName"></strong>
+              <span class="text-muted" id="compareOrganizerEmail"></span>
+              <br />
+              <i class="fas fa-clock"></i> Demandé le
+              <span id="compareRequestedAt"></span>
+            </p>
+
+            <table class="table table-bordered mb-0">
+              <thead class="thead-light">
+                <tr>
+                  <th style="width: 12%">Champ</th>
+                  <th style="width: 44%">Version actuelle</th>
+                  <th style="width: 44%">Version proposée</th>
+                </tr>
+              </thead>
+              <tbody id="compareModificationBody"></tbody>
+            </table>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">
+              Fermer
+            </button>
+            <button type="button" class="btn btn-danger" id="btnCompareReject">
+              <i class="fas fa-times"></i> Rejeter
+            </button>
+            <button type="button" class="btn btn-success" id="btnCompareApprove">
+              <i class="fas fa-check"></i> Approuver
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- Bootstrap 4 -->
@@ -387,6 +447,6 @@
     <!-- AdminLTE App -->
     <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
     <!-- Events Script -->
-    <script type="module" src="../assets/js/pages/events.js?v=1.0.0"></script>
+    <script type="module" src="../assets/js/pages/events.js?v=1.1.0"></script>
   </body>
 </html>

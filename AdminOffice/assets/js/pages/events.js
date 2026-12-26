@@ -252,13 +252,126 @@ async function loadModifications() {
   }
 }
 
+// Modifications affichées, pour retrouver une demande depuis un onclick sans y mettre de texte
+let pendingModifications = [];
+
+// Champs réellement changés par une demande (description NULL = demande antérieure, inchangée)
+function getChangedFields(mod) {
+  return {
+    date: mod.new_date !== mod.old_date,
+    time: (mod.new_time || "").slice(0, 5) !== (mod.old_time || "").slice(0, 5),
+    description:
+      mod.new_description !== null &&
+      mod.new_description !== mod.old_description,
+  };
+}
+
+// Badges listant les champs modifiés dans le tableau
+function renderChangedBadges(mod) {
+  const changed = getChangedFields(mod);
+  const labels = [
+    changed.date && "Date",
+    changed.time && "Heure",
+    changed.description && "Description",
+  ].filter(Boolean);
+
+  return labels.length
+    ? labels
+        .map((label) => `<span class="badge badge-info mr-1">${label}</span>`)
+        .join("")
+    : '<span class="text-muted">Aucun</span>';
+}
+
+// Une ligne « actuel / proposé » de la modale de comparaison (valeurs déjà échappées)
+function renderCompareRow(label, currentHtml, proposedHtml, isChanged) {
+  return `
+    <tr class="${isChanged ? "table-warning" : ""}">
+      <th>
+        ${label}
+        ${isChanged ? '<br><span class="badge badge-warning">Modifié</span>' : '<br><span class="badge badge-light">Inchangé</span>'}
+      </th>
+      <td style="white-space: pre-wrap;">${currentHtml}</td>
+      <td style="white-space: pre-wrap;">${isChanged ? `<strong>${proposedHtml}</strong>` : proposedHtml}</td>
+    </tr>
+  `;
+}
+
+// Ouvrir la comparaison entre l'événement actuel et la demande
+window.compareModification = function (modificationId) {
+  const mod = pendingModifications.find(
+    (m) => Number(m.id) === Number(modificationId),
+  );
+  if (!mod) return;
+
+  const changed = getChangedFields(mod);
+  // Demande antérieure (description NULL) : la description proposée est l'actuelle
+  const proposedDescription = mod.new_description ?? mod.old_description;
+
+  document.getElementById("compareModificationId").value = mod.id;
+  document.getElementById("compareEventTitle").textContent = mod.event_title;
+  document.getElementById("compareOrganizerName").textContent =
+    mod.user_name || "Inconnu";
+  document.getElementById("compareOrganizerEmail").textContent =
+    mod.user_email ? `(${mod.user_email})` : "";
+  document.getElementById("compareRequestedAt").textContent =
+    helpers.formatDateTime(mod.created_at);
+
+  document.getElementById("compareModificationBody").innerHTML = [
+    renderCompareRow(
+      "Date",
+      helpers.formatDate(mod.old_date),
+      helpers.formatDate(mod.new_date),
+      changed.date,
+    ),
+    renderCompareRow(
+      "Heure",
+      helpers.formatTime(mod.old_time),
+      helpers.formatTime(mod.new_time),
+      changed.time,
+    ),
+    renderCompareRow(
+      "Description",
+      mod.old_description !== null
+        ? helpers.escapeHtml(mod.old_description)
+        : '<em class="text-muted">Non enregistrée pour cette demande</em>',
+      proposedDescription !== null
+        ? helpers.escapeHtml(proposedDescription)
+        : '<em class="text-muted">Non enregistrée pour cette demande</em>',
+      changed.description,
+    ),
+  ].join("");
+
+  $("#compareModificationModal").modal("show");
+};
+
+// Fermer la modale de comparaison, puis lancer l'action (évite d'empiler deux modales Bootstrap)
+function runAfterCompareModalClosed(action) {
+  const modificationId = document.getElementById("compareModificationId").value;
+  $("#compareModificationModal")
+    .one("hidden.bs.modal", () => action(modificationId))
+    .modal("hide");
+}
+
+document
+  .getElementById("btnCompareApprove")
+  ?.addEventListener("click", () =>
+    runAfterCompareModalClosed(window.approveModification),
+  );
+document
+  .getElementById("btnCompareReject")
+  ?.addEventListener("click", () =>
+    runAfterCompareModalClosed(window.rejectModification),
+  );
+
 // Rendre les modifications en attente
 function renderModifications(modifications) {
   const tbody = document.getElementById("modificationsList");
 
+  pendingModifications = modifications;
+
   if (modifications.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="9" class="text-center">Aucune modification en attente</td></tr>';
+      '<tr><td colspan="6" class="text-center">Aucune modification en attente</td></tr>';
     return;
   }
 
@@ -267,14 +380,17 @@ function renderModifications(modifications) {
       (mod) => `
     <tr>
       <td>${mod.id}</td>
-      <td><strong>${mod.event_title}</strong></td>
-      <td>${mod.creator_firstname} ${mod.creator_lastname}</td>
-      <td>${helpers.formatDate(mod.old_date)}</td>
-      <td>${helpers.formatTime(mod.old_time)}</td>
-      <td class="bg-light"><strong>${helpers.formatDate(mod.new_date)}</strong></td>
-      <td class="bg-light"><strong>${helpers.formatTime(mod.new_time)}</strong></td>
+      <td><strong>${helpers.escapeHtml(mod.event_title)}</strong></td>
+      <td>
+        ${helpers.escapeHtml(mod.user_name || "Inconnu")}
+        ${mod.user_email ? `<br><small class="text-muted">${helpers.escapeHtml(mod.user_email)}</small>` : ""}
+      </td>
+      <td>${renderChangedBadges(mod)}</td>
       <td>${helpers.formatDate(mod.created_at)}</td>
       <td>
+        <button class="btn btn-sm btn-primary" onclick="window.compareModification(${mod.id})">
+          <i class="fas fa-exchange-alt"></i> Comparer
+        </button>
         <button class="btn btn-sm btn-success" onclick="window.approveModification(${mod.id})">
           <i class="fas fa-check"></i> Approuver
         </button>
@@ -292,7 +408,7 @@ function renderModifications(modifications) {
 window.approveModification = async function (modificationId) {
   const confirmed = await helpers.showConfirm(
     "Approuver la modification",
-    "Êtes-vous sûr de vouloir approuver cette modification ? La date et l'heure de l'événement seront mises à jour et tous les acheteurs de billets recevront un email.",
+    "Êtes-vous sûr de vouloir approuver cette modification ? La date, l'heure et la description de l'événement seront mises à jour. Si la date ou l'heure change, les participants recevront un email.",
     "Approuver",
     "Annuler",
     "warning",
