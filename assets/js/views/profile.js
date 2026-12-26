@@ -623,6 +623,18 @@ function displayMyEventsUpdate(myEvents) {
   if (statEvents) statEvents.textContent = createdEvents.length;
 }
 
+// Bandeau image en haut des cartes du profil : miniature, catégorie et badge optionnel (statut)
+// alt vide : le titre de l'événement est déjà lu juste en dessous
+function profileCardImage(event, badgeHtml = "") {
+  return `
+    <div class="profile-card-image">
+      <img src="${helpers.escapeHtml(event.thumbnail || event.image)}" alt="" loading="lazy" />
+      ${event.category ? `<span class="badge profile-card-category">${helpers.escapeHtml(event.category)}</span>` : ""}
+      ${badgeHtml ? `<div class="profile-card-status">${badgeHtml}</div>` : ""}
+    </div>
+  `;
+}
+
 // Afficher les événements créés
 function displayCreatedEvents(events) {
   const eventsContainer = document.getElementById("userEvents");
@@ -683,14 +695,12 @@ function displayCreatedEvents(events) {
 
           return `
         <div class="favorite-card-wrapper" id="created-event-${event.id}">
-          <div class="card h-100 shadow-sm hover-card"
+          <div class="card h-100 shadow-sm hover-card profile-event-card"
                onclick="viewCreatedEventDetails(${event.id})"
                style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+            ${profileCardImage(event, statusBadge)}
             <div class="card-body">
-              <div class="d-flex justify-content-between align-items-start mb-3">
-                <h5 class="card-title text-primary mb-0">${helpers.escapeHtml(event.title)}</h5>
-                ${statusBadge}
-              </div>
+              <h5 class="card-title text-primary mb-3">${helpers.escapeHtml(event.title)}</h5>
 
               <div class="mb-3">
                 <div class="d-flex align-items-center gap-2 mb-2">
@@ -773,9 +783,10 @@ function displayFavorites(favorites) {
         .map((event) => {
           return `
         <div class="favorite-card-wrapper" id="favorite-card-${event.id}">
-          <div class="card h-100 shadow-sm hover-card"
+          <div class="card h-100 shadow-sm hover-card profile-event-card"
                onclick="viewEventDetails(${event.id})"
                style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+            ${profileCardImage(event)}
             <div class="card-body">
               <h5 class="card-title text-primary mb-3">${helpers.escapeHtml(event.title)}</h5>
 
@@ -966,14 +977,15 @@ function displayReservations(reservations) {
 
           return `
         <div class="favorite-card-wrapper" id="reservation-card-${reservation.id}">
-          <div class="card h-100 shadow-sm hover-card ${statusClass}"
+          <div class="card h-100 shadow-sm hover-card profile-event-card ${statusClass}"
                onclick="viewReservationEventDetails(${reservation.event_id})"
                style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+            ${profileCardImage(
+              { thumbnail: helpers.getImageUrl(reservation.event_image, 480) },
+              statusBadge,
+            )}
             <div class="card-body">
-              <div class="d-flex justify-content-between align-items-start mb-3">
-                <h5 class="card-title text-primary mb-0">${helpers.escapeHtml(reservation.event_title)}</h5>
-                ${statusBadge}
-              </div>
+              <h5 class="card-title text-primary mb-3">${helpers.escapeHtml(reservation.event_title)}</h5>
 
               <div class="mb-3">
                 <div class="d-flex align-items-center gap-2 mb-2">
