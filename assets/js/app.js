@@ -12,6 +12,10 @@ import { appState } from "./store/appState.js";
 import { auth } from "./utils/auth.js";
 import FavoriteManager from "./managers/FavoriteManager.js";
 import EventManager from "./managers/EventManager.js";
+import {
+  startModerationWatch,
+  stopModerationWatch,
+} from "./utils/moderationWatcher.js";
 
 // Définition des routes
 const routes = {
@@ -71,6 +75,11 @@ async function init() {
 
   // Rafraîchir automatiquement les événements (approbation/rejet/suppression par un admin)
   startEventsPolling();
+
+  // Suivre la modération des événements de l'utilisateur connecté (lui seul est concerné)
+  if (appState.get("isAuthenticated")) {
+    startModerationWatch();
+  }
 }
 
 // Charger les favoris de l'utilisateur connecté (sans bloquer le démarrage)
@@ -120,9 +129,13 @@ async function handleUserChange(user) {
         appState.set("favorites", favoritesResult.data || []);
       }
     }
+
+    startModerationWatch();
   } else {
     appState.set("isAuthenticated", false);
     appState.set("favorites", []);
+    stopModerationWatch();
+    appState.set("myEvents", []);
   }
   // Mettre à jour le header
   renderHeader();

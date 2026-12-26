@@ -17,6 +17,7 @@ import {
 } from "../validators/formValidator.js";
 import { loadTemplate } from "../utils/templateLoader.js";
 import { renderLoginRequiredPage } from "../components/loginModal.js";
+import { startModerationWatch } from "../utils/moderationWatcher.js";
 
 // Métadonnées de la vue
 export const meta = {
@@ -553,6 +554,9 @@ async function handleSubmit(e) {
     }
     return; // STOP ICI - pas d'upload d'image
   }
+
+  // L'événement est en attente : surveiller sa validation par un admin
+  startModerationWatch();
 
   // Étape 3 : Upload de l'image (événement créé avec succès)
   if (submitBtn) {

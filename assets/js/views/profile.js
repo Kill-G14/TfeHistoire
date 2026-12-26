@@ -20,6 +20,7 @@ import {
 import { loadTemplate } from "../utils/templateLoader.js";
 import { renderLoginRequiredPage } from "../components/loginModal.js";
 import TicketManager from "../managers/TicketManager.js";
+import { startModerationWatch } from "../utils/moderationWatcher.js";
 
 // Métadonnées de la vue
 export const meta = {
@@ -35,6 +36,9 @@ const templateObjects = {};
 let favoriteEvents = [];
 let createdEvents = [];
 let userReservations = [];
+
+// Désabonnement des mises à jour de modération (voir utils/moderationWatcher.js)
+let unsubscribeMyEvents = null;
 
 // Fonction mount (appelée lors du chargement de la vue)
 export async function mount(container, params) {
@@ -87,6 +91,9 @@ export async function mount(container, params) {
 
   // Écouter les changements de favoris
   appState.subscribe("favorites", loadFavorites);
+
+  // Réafficher les événements créés quand un admin les approuve ou les rejette (sans F5)
+  unsubscribeMyEvents = appState.subscribe("myEvents", displayMyEventsUpdate);
 
   // Rendre les fonctions globales pour les onclick
   window.openModifyEventModal = openModifyEventModal;
@@ -295,6 +302,7 @@ async function handleModifyEvent(modal) {
     modal.hide();
     // Recharger les événements
     await loadCreatedEvents();
+    startModerationWatch();
   } else {
     // Le détail des erreurs de validation est plus utile que « Données invalides »
     const message = result.errors?.length
@@ -397,6 +405,7 @@ async function handleDeleteEvent(modal) {
     modal.hide();
     // Recharger les événements
     await loadCreatedEvents();
+    startModerationWatch();
   } else {
     helpers.showToast(result.message || "Erreur lors de la demande", "error");
   }
@@ -404,7 +413,11 @@ async function handleDeleteEvent(modal) {
 
 // Fonction unmount (appelée avant de quitter la vue)
 export async function unmount() {
-  // Pas de nettoyage nécessaire pour cette vue simple
+  if (unsubscribeMyEvents) {
+    unsubscribeMyEvents();
+    unsubscribeMyEvents = null;
+  }
+
   // Nettoyer les fonctions globales
   delete window.openModifyEventModal;
   delete window.openDeleteEventModal;
@@ -592,6 +605,22 @@ async function loadCreatedEvents() {
       </div>
     `;
   }
+}
+
+// Mise à jour poussée par la surveillance de modération : réaffichage sans loader
+function displayMyEventsUpdate(myEvents) {
+  if (JSON.stringify(myEvents) === JSON.stringify(createdEvents)) return;
+
+  if (myEvents.length === 0) {
+    createdEvents = [];
+    loadCreatedEvents(); // gère l'état vide
+    return;
+  }
+
+  createdEvents = myEvents;
+  displayCreatedEvents(createdEvents);
+  const statEvents = document.getElementById("statEvents");
+  if (statEvents) statEvents.textContent = createdEvents.length;
 }
 
 // Afficher les événements créés
