@@ -168,14 +168,16 @@ switch ($request['action']) {
       if (!$userId) {
         $response = ['success' => false, 'message' => 'Token invalide'];
       } else {
-        if (!isset($request['event_id']) || !isset($request['new_date']) || !isset($request['new_time'])) {
+        if (!isset($request['event_id']) || !isset($request['new_date']) || !isset($request['new_time'])
+            || !isset($request['new_description']) || !is_string($request['new_description'])) {
           $response = ['success' => false, 'message' => 'Données incomplètes'];
         } else {
           $response = $eventModificationService->requestModification(
-            (int) $request['event_id'], 
-            $userId, 
-            $request['new_date'], 
-            $request['new_time']
+            (int) $request['event_id'],
+            $userId,
+            $request['new_date'],
+            $request['new_time'],
+            $request['new_description']
           );
         }
       }

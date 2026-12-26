@@ -2,12 +2,14 @@
 
 namespace App\Validators;
 
+use App\Utils\Helpers;
+
 class EventModificationValidator {
   
   /**
-   * Valider une demande de modification de date/heure
+   * Valider une demande de modification de date/heure/description
    */
-  public function validate(string $date, string $time): array {
+  public function validate(string $date, string $time, string $description): array {
     $errors = [];
 
     // Validation de la date
@@ -43,6 +45,15 @@ class EventModificationValidator {
       if (!preg_match($timePattern, $time)) {
         $errors[] = 'L\'heure doit être au format HH:MM ou HH:MM:SS';
       }
+    }
+
+    // Validation de la description (mêmes règles qu'à la création, voir EventValidator)
+    if (Helpers::isEmpty($description)) {
+      $errors[] = 'La description est obligatoire';
+    } elseif (strlen($description) < 10) {
+      $errors[] = 'La description doit contenir au moins 10 caractères';
+    } elseif (Helpers::containsHtml($description)) {
+      $errors[] = 'La description ne peut pas contenir de code HTML ou de balises';
     }
 
     return $errors;

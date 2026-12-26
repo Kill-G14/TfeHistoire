@@ -31,9 +31,11 @@ class EventModificationService {
   }
 
   /**
-   * Créer une demande de modification de date/heure
+   * Créer une demande de modification de date/heure/description
    */
-  public function requestModification(int $eventId, int $userId, string $newDate, string $newTime): array {
+  public function requestModification(int $eventId, int $userId, string $newDate, string $newTime, string $newDescription): array {
+    $newDescription = trim($newDescription);
+
     // Vérifier que l'événement existe
     $event = $this->eventRepository->getEventById($eventId);
     if (!$event) {
@@ -60,10 +62,18 @@ class EventModificationService {
       return ['success' => false, 'message' => 'Cet événement est en attente de suppression'];
     }
 
-    // Valider les nouvelles date et heure
-    $errors = $this->validator->validate($newDate, $newTime);
+    // Valider les nouvelles date, heure et description
+    $errors = $this->validator->validate($newDate, $newTime, $newDescription);
     if (!empty($errors)) {
       return ['success' => false, 'message' => 'Données invalides', 'errors' => $errors];
+    }
+
+    // Refuser une demande qui ne change rien (l'heure est comparée sans les secondes)
+    $dateTimeChanged = $newDate !== $event->date
+      || substr($newTime, 0, 5) !== substr($event->time, 0, 5);
+    $descriptionChanged = $newDescription !== $event->description;
+    if (!$dateTimeChanged && !$descriptionChanged) {
+      return ['success' => false, 'message' => 'Aucune modification par rapport à l\'événement actuel'];
     }
 
     // Créer la modification
@@ -73,6 +83,8 @@ class EventModificationService {
     $modification->new_time = $newTime;
     $modification->old_date = $event->date;
     $modification->old_time = $event->time;
+    $modification->new_description = $newDescription;
+    $modification->old_description = $event->description;
 
     $modificationId = $this->modificationRepository->createModification($modification);
 
@@ -90,7 +102,9 @@ class EventModificationService {
       'old_date' => $event->date,
       'old_time' => $event->time,
       'new_date' => $newDate,
-      'new_time' => $newTime
+      'new_time' => $newTime,
+      'old_description' => $event->description,
+      'new_description' => $descriptionChanged ? $newDescription : null
     ], [
       'name' => $user->name,
       'email' => $user->email
@@ -135,15 +149,23 @@ class EventModificationService {
       return ['success' => false, 'message' => 'Événement introuvable'];
     }
 
-    // Mettre à jour la date et l'heure de l'événement
-    $this->eventRepository->updateEventDateTime(
-      $modification->event_id, 
-      $modification->new_date, 
-      $modification->new_time
+    // Mettre à jour la date, l'heure et la description de l'événement
+    $this->eventRepository->applyEventModification(
+      $modification->event_id,
+      $modification->new_date,
+      $modification->new_time,
+      $modification->new_description
     );
 
     // Approuver la modification
     $this->modificationRepository->approveModification($modificationId);
+
+    // Seul un changement de date/heure concerne les participants : pas d'email pour la description
+    $dateTimeChanged = $modification->new_date !== $modification->old_date
+      || $modification->new_time !== $modification->old_time;
+    if (!$dateTimeChanged) {
+      return ['success' => true, 'message' => 'Modification approuvée'];
+    }
 
     // Récupérer les utilisateurs ayant des réservations
     $users = $this->eventRepository->getUsersWithReservations($modification->event_id);

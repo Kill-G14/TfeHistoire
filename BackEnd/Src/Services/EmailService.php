@@ -452,6 +452,11 @@ class EmailService {
     $message .= "Créateur : {$userData['name']} ({$userData['email']})\n";
     $message .= "Ancienne date : {$eventData['old_date']} à {$eventData['old_time']}\n";
     $message .= "Nouvelle date : {$eventData['new_date']} à {$eventData['new_time']}\n\n";
+    if (!empty($eventData['new_description'])) {
+      $message .= "La description est également modifiée.\n\n";
+      $message .= "Ancienne description :\n---\n{$eventData['old_description']}\n---\n\n";
+      $message .= "Nouvelle description :\n---\n{$eventData['new_description']}\n---\n\n";
+    }
     $message .= "Veuillez vous connecter à l'interface d'administration pour valider ou rejeter cette demande.";
 
     return $this->sendEmailToAdmins($subject, $message);

@@ -178,31 +178,39 @@ window.downloadTicketsPdf = async function (reservationId) {
 };
 
 // Ouvrir la modal de modification d'événement
-function openModifyEventModal(eventId, currentDate, currentTime) {
+function openModifyEventModal(eventId) {
+  const event = createdEvents.find((e) => Number(e.id) === Number(eventId));
+  if (!event) return;
+
   const modalHtml = `
     <div class="modal fade" id="modifyEventModal" tabindex="-1">
-      <div class="modal-dialog">
+      <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Modifier la date et l'heure</h5>
+            <h5 class="modal-title">Modifier l'événement</h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
           </div>
           <div class="modal-body">
             <div class="alert alert-info">
               <i class="bi bi-info-circle"></i>
-              Vous ne pouvez modifier que la date et l'heure de l'événement. La modification devra être validée par un administrateur.
+              Vous pouvez modifier la date, l'heure et la description de l'événement. La modification devra être validée par un administrateur.
             </div>
             <form id="modifyEventForm">
-              <input type="hidden" id="modifyEventId" value="${eventId}">
-              <div class="mb-3">
-                <label for="modifyDate" class="form-label">Nouvelle date</label>
-                <input type="date" class="form-control" id="modifyDate" value="${currentDate}" required>
-                <div class="invalid-feedback"></div>
+              <input type="hidden" id="modifyEventId" value="${event.id}">
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="modifyDate" class="form-label">Date</label>
+                  <input type="date" class="form-control" id="modifyDate" value="${helpers.escapeHtml(event.date)}" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="modifyTime" class="form-label">Heure</label>
+                  <input type="time" class="form-control" id="modifyTime" value="${helpers.escapeHtml(event.time)}" required>
+                </div>
               </div>
               <div class="mb-3">
-                <label for="modifyTime" class="form-label">Nouvelle heure</label>
-                <input type="time" class="form-control" id="modifyTime" value="${currentTime}" required>
-                <div class="invalid-feedback"></div>
+                <label for="modifyDescription" class="form-label">Description</label>
+                <textarea class="form-control" id="modifyDescription" rows="8" minlength="10" required></textarea>
+                <div class="form-text">Minimum 10 caractères</div>
               </div>
             </form>
           </div>
@@ -224,6 +232,9 @@ function openModifyEventModal(eventId, currentDate, currentTime) {
   // Ajouter la modal au DOM
   document.body.insertAdjacentHTML("beforeend", modalHtml);
 
+  // Description pré-remplie via value : pas d'interprétation HTML du texte saisi par l'utilisateur
+  document.getElementById("modifyDescription").value = event.description || "";
+
   // Afficher la modal
   const modalEl = document.getElementById("modifyEventModal");
   const modal = new bootstrap.Modal(modalEl);
@@ -242,10 +253,21 @@ async function handleModifyEvent(modal) {
   const eventId = document.getElementById("modifyEventId").value;
   const newDate = document.getElementById("modifyDate").value;
   const newTime = document.getElementById("modifyTime").value;
+  const newDescription = document
+    .getElementById("modifyDescription")
+    .value.trim();
 
   // Validation basique
-  if (!newDate || !newTime) {
+  if (!newDate || !newTime || !newDescription) {
     helpers.showToast("Veuillez remplir tous les champs", "error");
+    return;
+  }
+
+  if (newDescription.length < 10) {
+    helpers.showToast(
+      "La description doit contenir au moins 10 caractères",
+      "error",
+    );
     return;
   }
 
@@ -264,6 +286,7 @@ async function handleModifyEvent(modal) {
     eventId,
     newDate,
     newTime,
+    newDescription,
     token,
   );
 
@@ -273,7 +296,11 @@ async function handleModifyEvent(modal) {
     // Recharger les événements
     await loadCreatedEvents();
   } else {
-    helpers.showToast(result.message || "Erreur lors de la demande", "error");
+    // Le détail des erreurs de validation est plus utile que « Données invalides »
+    const message = result.errors?.length
+      ? result.errors.join(" ")
+      : result.message;
+    helpers.showToast(message || "Erreur lors de la demande", "error");
   }
 }
 
@@ -615,7 +642,7 @@ function displayCreatedEvents(events) {
                 <i class="bi bi-eye"></i> Détails
               </button>
               <button class="btn btn-warning btn-sm" 
-                      onclick="event.stopPropagation(); openModifyEventModal(${event.id}, '${event.date}', '${event.time}')">
+                      onclick="event.stopPropagation(); openModifyEventModal(${event.id})">
                 <i class="bi bi-pencil"></i> Modifier
               </button>
               <button class="btn btn-danger btn-sm" 
@@ -627,8 +654,8 @@ function displayCreatedEvents(events) {
 
           return `
         <div class="favorite-card-wrapper" id="created-event-${event.id}">
-          <div class="card h-100 shadow-sm hover-card" 
-               onclick="viewCreatedEventDetails(${event.id})" 
+          <div class="card h-100 shadow-sm hover-card"
+               onclick="viewCreatedEventDetails(${event.id})"
                style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
             <div class="card-body">
               <div class="d-flex justify-content-between align-items-start mb-3">
@@ -662,7 +689,7 @@ function displayCreatedEvents(events) {
 
 // Voir les détails d'un événement créé (fonction globale pour onclick)
 window.viewCreatedEventDetails = function (eventId) {
-  const event = createdEvents.find((e) => e.id === eventId);
+  const event = createdEvents.find((e) => Number(e.id) === Number(eventId));
   if (event) {
     showEventDetail(event);
   } else {
@@ -717,8 +744,8 @@ function displayFavorites(favorites) {
         .map((event) => {
           return `
         <div class="favorite-card-wrapper" id="favorite-card-${event.id}">
-          <div class="card h-100 shadow-sm hover-card" 
-               onclick="viewEventDetails(${event.id})" 
+          <div class="card h-100 shadow-sm hover-card"
+               onclick="viewEventDetails(${event.id})"
                style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
             <div class="card-body">
               <h5 class="card-title text-primary mb-3">${helpers.escapeHtml(event.title)}</h5>

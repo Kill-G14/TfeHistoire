@@ -324,7 +324,7 @@ class EventManager {
   }
 
   // Demander une modification de date/heure pour un événement
-  async requestModification(eventId, newDate, newTime, token) {
+  async requestModification(eventId, newDate, newTime, newDescription, token) {
     if (!token) {
       return {
         success: false,
@@ -344,6 +344,7 @@ class EventManager {
           event_id: eventId,
           new_date: newDate,
           new_time: newTime,
+          new_description: newDescription,
         }),
       });
 

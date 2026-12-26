@@ -232,15 +232,18 @@ class EventRepository {
     return $stmt->fetchAll();
   }
 
-  // Mettre à jour la date et l'heure d'un événement
-  public function updateEventDateTime(int $eventId, string $newDate, string $newTime): bool {
-    $query = "UPDATE events 
-              SET date = :new_date, time = :new_time, has_pending_modification = FALSE, updated_at = NOW()
+  // Appliquer une modification approuvée (description NULL = demande antérieure, description inchangée)
+  public function applyEventModification(int $eventId, string $newDate, string $newTime, ?string $newDescription): bool {
+    $query = "UPDATE events
+              SET date = :new_date, time = :new_time,
+                  description = COALESCE(:new_description, description),
+                  has_pending_modification = FALSE, updated_at = NOW()
               WHERE id = :id AND is_deleted = FALSE";
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':id', $eventId, PDO::PARAM_INT);
     $stmt->bindParam(':new_date', $newDate);
     $stmt->bindParam(':new_time', $newTime);
+    $stmt->bindParam(':new_description', $newDescription);
     return $stmt->execute();
   }
 
