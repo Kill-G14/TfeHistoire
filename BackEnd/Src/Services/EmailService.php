@@ -19,8 +19,9 @@ class EmailService {
     $this->userRepository = $userRepository;
     
     // Configuration depuis .env
-    $this->fromEmail = $_ENV['SENDGRID_FROM_EMAIL'] ?? 'noreply@memoriaeventia.com';
-    $this->fromName = $_ENV['SENDGRID_FROM_NAME'] ?? 'MemoriaEventia';
+    // MAIL_FROM_* ; SENDGRID_FROM_* reste lu pour un .env pas encore mis à jour
+    $this->fromEmail = $_ENV['MAIL_FROM_EMAIL'] ?? $_ENV['SENDGRID_FROM_EMAIL'] ?? 'noreply@memoriaeventia.com';
+    $this->fromName = $_ENV['MAIL_FROM_NAME'] ?? $_ENV['SENDGRID_FROM_NAME'] ?? 'MemoriaEventia';
     // MAIL_DRIVER : smtp | sendgrid | simulation. Sans valeur, on garde l'ancien comportement (SENDGRID_ENABLED).
     $legacyEnabled = filter_var($_ENV['SENDGRID_ENABLED'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
     $this->driver = strtolower($_ENV['MAIL_DRIVER'] ?? ($legacyEnabled ? 'sendgrid' : 'simulation'));
