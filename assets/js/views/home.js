@@ -25,6 +25,7 @@ const templateObjects = {};
 let allEvents = [];
 let filteredEvents = [];
 let unsubscribe = null;
+let unsubscribeSearch = null;
 let sortMode = "date-asc";
 
 // Vidéos des marges : même seuil que la media query CSS de .home-side-video
@@ -101,10 +102,11 @@ function sortEvents(events) {
 function resetFilters() {
   filters.reset();
 
-  const searchInput = document.getElementById("searchInput");
+  // Vide aussi la recherche du header (le filtre est déjà à zéro : pas de double rendu)
+  appState.set("searchTerm", "");
+
   const countrySelect = document.getElementById("countrySelect");
   const categorySelect = document.getElementById("categorySelect");
-  if (searchInput) searchInput.value = "";
   if (countrySelect) countrySelect.value = "all";
   if (categorySelect) categorySelect.value = "all";
 
@@ -126,9 +128,14 @@ export async function mount(container, params) {
 
   setupSideVideos(container);
 
-  // Les filtres mémorisés d'une visite précédente ne correspondent plus aux champs vides
+  // Les filtres mémorisés d'une visite précédente ne correspondent plus aux champs vides,
+  // sauf la recherche : elle vit dans le header et reste affichée d'une page à l'autre
   filters.reset();
+  filters.updateFilter("searchTerm", appState.get("searchTerm") || "");
   sortMode = "date-asc";
+
+  // Recherche saisie dans le header
+  unsubscribeSearch = appState.subscribe("searchTerm", handleSearchChange);
 
   // S'abonner aux changements d'état AVANT de charger
   unsubscribe = appState.subscribe("events", handleEventsChange);
@@ -178,6 +185,10 @@ export async function unmount() {
   // Désabonner des changements d'état
   if (unsubscribe) {
     unsubscribe();
+  }
+  if (unsubscribeSearch) {
+    unsubscribeSearch();
+    unsubscribeSearch = null;
   }
 
   teardownSideVideos();
@@ -238,6 +249,15 @@ function handleEventClick(event) {
 function applyFilters() {
   filteredEvents = filters.filterEvents(allEvents);
   displayEvents();
+}
+
+// Gérer la recherche du header
+function handleSearchChange(searchTerm) {
+  const value = searchTerm || "";
+  if (filters.state.searchTerm === value) return;
+
+  filters.updateFilter("searchTerm", value);
+  applyFilters();
 }
 
 // Gérer les changements d'événements
