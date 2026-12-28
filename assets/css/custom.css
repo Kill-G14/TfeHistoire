@@ -607,7 +607,6 @@ h3, h4, h5, h6,
 .profile-section {
   background-color: var(--color-background);
   border-radius: 0.375rem;
-  padding: 1rem;
 }
 
 /* Profile Header */
@@ -1211,11 +1210,18 @@ html {
    HOVER CARDS (Favoris dans Profile)
    ============================================ */
 
+/* Grille des cartes du profil (créés, réservations, favoris) : alignée à gauche, pleine largeur */
+.profile-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 1rem;
+  width: 100%;
+  align-self: flex-start;
+}
+
 /* Wrapper pour les cartes de favoris */
 .favorite-card-wrapper {
-  min-width: 450px;
-  max-width: 50%;
-  flex: 1 1 450px;
+  min-width: 0;
 }
 
 /* Cartes cliquables avec effet hover */
@@ -1263,14 +1269,6 @@ html {
 .profile-card-category,
 .profile-card-status .badge {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-}
-
-/* Responsive pour favoris */
-@media (max-width: 576px) {
-  .favorite-card-wrapper {
-    min-width: 100%;
-    max-width: 100%;
-  }
 }
 
 /* ============================================

@@ -641,7 +641,7 @@ function displayCreatedEvents(events) {
   if (!eventsContainer) return;
 
   eventsContainer.innerHTML = `
-    <div class="d-flex flex-wrap gap-3">
+    <div class="profile-cards-grid">
       ${events
         .map((event) => {
           // Déterminer le statut de l'événement
@@ -778,7 +778,7 @@ function displayFavorites(favorites) {
   if (!favoritesContainer) return;
 
   favoritesContainer.innerHTML = `
-    <div class="d-flex flex-wrap gap-3">
+    <div class="profile-cards-grid">
       ${favorites
         .map((event) => {
           return `
@@ -956,7 +956,7 @@ function displayReservations(reservations) {
   if (!reservationsContainer) return;
 
   reservationsContainer.innerHTML = `
-    <div class="d-flex flex-wrap gap-3">
+    <div class="profile-cards-grid">
       ${reservations
         .map((reservation) => {
           // Déterminer le statut de la réservation
