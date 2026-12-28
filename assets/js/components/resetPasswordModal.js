@@ -1,7 +1,9 @@
+import { config } from "../config.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
 import { auth } from "../utils/auth.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { t } from "../utils/i18n.js";
 
 const templateObjects = {};
 let currentEmail = "";
@@ -81,7 +83,7 @@ function attachResetPasswordEvents() {
 
       if (confirmPassword && newPassword !== confirmPassword) {
         confirmInput.setCustomValidity(
-          "Les mots de passe ne correspondent pas",
+          t("validation.passwordMismatch"),
         );
       } else {
         confirmInput.setCustomValidity("");
@@ -115,29 +117,27 @@ async function handleResetPassword() {
   }
 
   if (!code || code.length !== 6) {
-    showAlert("Le code doit contenir 6 chiffres", "danger");
+    showAlert(t("resetPassword.codeInvalid"), "danger");
     return;
   }
 
   if (newPassword.length < 8) {
-    showAlert("Le mot de passe doit contenir au moins 8 caractères", "danger");
+    showAlert(t("resetPassword.passwordMinLength"), "danger");
     return;
   }
 
   if (newPassword !== confirmPassword) {
-    showAlert("Les mots de passe ne correspondent pas", "danger");
+    showAlert(t("validation.passwordMismatch"), "danger");
     return;
   }
 
   // Désactiver le bouton
   btnReset.disabled = true;
   btnReset.innerHTML =
-    '<i class="bi bi-hourglass-split me-2"></i>Réinitialisation...';
+    `<i class="bi bi-hourglass-split me-2"></i>${t("resetPassword.resetting")}`;
 
   try {
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     const response = await fetch(`${apiUrl}/authApi.php`, {
       method: "POST",
       headers: {
@@ -154,46 +154,48 @@ async function handleResetPassword() {
     const data = await response.json();
 
     if (data.success) {
-      showAlert(data.message, "success");
+      // Retirer le focus pour éviter les warnings aria-hidden
+      if (document.activeElement) {
+        document.activeElement.blur();
+      }
 
-      // Attendre 2 secondes puis fermer la modal et déconnecter
-      setTimeout(() => {
-        const modal = bootstrap.Modal.getInstance(
-          document.getElementById("resetPasswordModal"),
-        );
-        if (modal) {
-          // Retirer le focus pour éviter les warnings aria-hidden
-          if (document.activeElement) {
-            document.activeElement.blur();
-          }
-          modal.hide();
-        }
-
+      const finishReset = async () => {
         // Déconnecter l'utilisateur
-        auth.logout();
+        await auth.logout();
         appState.set("user", null);
         appState.set("isAuthenticated", false);
 
         // Rediriger vers la page d'accueil
         window.router.navigate("/");
 
-        // Afficher un message de succès
+        // Message de succès puis ouverture directe de la connexion
         helpers.showToast(
-          "Mot de passe réinitialisé ! Veuillez vous reconnecter.",
+          t("resetPassword.success"),
           "success",
         );
-      }, 2000);
+        window.dispatchEvent(new CustomEvent("openLoginModal"));
+      };
+
+      // Fermer la modal puis terminer
+      const modal = bootstrap.Modal.getInstance(
+        document.getElementById("resetPasswordModal"),
+      );
+      if (modal) {
+        helpers.closeModalThen(modal, finishReset);
+      } else {
+        finishReset();
+      }
     } else {
       showAlert(data.message, "danger");
       btnReset.disabled = false;
       btnReset.innerHTML =
-        '<i class="bi bi-check-circle-fill me-2"></i>Réinitialiser';
+        `<i class="bi bi-check-circle-fill me-2"></i>${t("resetPassword.submit")}`;
     }
   } catch (error) {
-    showAlert("Erreur de connexion au serveur", "danger");
+    showAlert(t("common.serverError"), "danger");
     btnReset.disabled = false;
     btnReset.innerHTML =
-      '<i class="bi bi-check-circle-fill me-2"></i>Réinitialiser';
+      `<i class="bi bi-check-circle-fill me-2"></i>${t("resetPassword.submit")}`;
   }
 }
 

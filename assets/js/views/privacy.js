@@ -1,12 +1,13 @@
 // Vue Politique de confidentialité
 
-import { loadHTMLTemplate } from "../utils/templateLoader.js";
+import { loadPageTemplate } from "../utils/templateLoader.js";
+import { t } from "../utils/i18n.js";
+import { buildTableOfContents } from "../utils/tableOfContents.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "Politique de confidentialité - MemoriaEventia",
-  description:
-    "Protection de vos données personnelles : découvrez comment MemoriaEventia collecte, utilise et sécurise vos informations conformément au RGPD.",
+  title: t("pages.privacyTitle"),
+  description: t("pages.privacyDescription"),
 };
 
 // Template HTML
@@ -15,13 +16,14 @@ let template = "";
 // Fonction mount (appelée lors du chargement de la vue)
 export async function mount(container, params) {
   // Charger le template
-  template = await loadHTMLTemplate("assets/templates/views/privacy.html");
+  // Page rédigée dans chaque langue : assets/i18n/pages/<langue>/privacy.html
+  template = await loadPageTemplate("privacy");
 
   // Injecter le template
   container.innerHTML = template;
 
-  // Scroll en haut de la page
-  window.scrollTo(0, 0);
+  // Sommaire cliquable pour naviguer dans les sections
+  buildTableOfContents(container);
 }
 
 // Fonction unmount (appelée avant de quitter la vue)

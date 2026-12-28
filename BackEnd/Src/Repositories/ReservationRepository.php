@@ -21,6 +21,45 @@ class ReservationRepository
     }
 
     /**
+     * Créer une réservation en vérifiant les places dans une transaction.
+     * Le verrou sur la ligne de l'événement évite la survente quand plusieurs
+     * personnes réservent les dernières places en même temps.
+     *
+     * @param int $capacity Capacité de l'événement (0 = illimité)
+     * @throws \RuntimeException avec le message "no_seats" si les places restantes sont insuffisantes
+     */
+    public function createWithSeatCheck(Reservation $reservation, int $capacity): ?Reservation
+    {
+        $pdo = $this->getPdo();
+        $pdo->beginTransaction();
+
+        try {
+            $lock = $pdo->prepare("SELECT id FROM events WHERE id = :id FOR UPDATE");
+            $lock->bindParam(':id', $reservation->event_id);
+            $lock->execute();
+
+            if ($capacity > 0) {
+                $remaining = $capacity - $this->getReservedCount($reservation->event_id);
+                if ($remaining < $reservation->quantity) {
+                    $pdo->rollBack();
+                    throw new \RuntimeException('no_seats');
+                }
+            }
+
+            $created = $this->create($reservation);
+            $pdo->commit();
+            return $created;
+        } catch (\RuntimeException $exception) {
+            throw $exception;
+        } catch (\Throwable $exception) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $exception;
+        }
+    }
+
+    /**
      * Créer une nouvelle réservation
      */
     public function create(Reservation $reservation): ?Reservation
@@ -67,9 +106,12 @@ class ReservationRepository
                          event.time as event_time,
                          event.city as event_city,
                          event.address as event_address,
-                         event.image_event as event_image
+                         event.image_event as event_image,
+                         organizer.name as organizer_name,
+                         organizer.email as organizer_email
                   FROM reservations reservation
                   INNER JOIN events event ON reservation.event_id = event.id
+                  INNER JOIN users organizer ON organizer.id = event.user_id
                   WHERE reservation.user_id = :user_id 
                     AND reservation.is_deleted = FALSE
                     AND event.is_deleted = FALSE
@@ -125,7 +167,8 @@ class ReservationRepository
     public function cancel(int $id): bool
     {
         $query = "UPDATE reservations 
-                  SET status = 'cancelled', updated_at = NOW()
+                  SET status = 'cancelled',
+                      updated_at = NOW()
                   WHERE id = :id";
 
         $stmt = $this->getPdo()->prepare($query);

@@ -1,12 +1,12 @@
 // Vue FAQ (Foire aux questions)
 
-import { loadHTMLTemplate } from "../utils/templateLoader.js";
+import { loadPageTemplate } from "../utils/templateLoader.js";
+import { t } from "../utils/i18n.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "FAQ - Questions fréquentes - MemoriaEventia",
-  description:
-    "Trouvez rapidement des réponses à vos questions sur MemoriaEventia : réservation, paiement, compte, événements et plus encore.",
+  title: t("pages.faqTitle"),
+  description: t("pages.faqDescription"),
 };
 
 // Template HTML
@@ -18,16 +18,14 @@ let currentCategory = "all";
 // Fonction mount (appelée lors du chargement de la vue)
 export async function mount(container, params) {
   // Charger le template
-  template = await loadHTMLTemplate("assets/templates/views/faq.html");
+  // Page rédigée dans chaque langue : assets/i18n/pages/<langue>/faq.html
+  template = await loadPageTemplate("faq");
 
   // Injecter le template
   container.innerHTML = template;
 
   // Attacher les événements
   attachEventListeners();
-
-  // Scroll en haut de la page
-  window.scrollTo(0, 0);
 }
 
 // Fonction unmount (appelée avant de quitter la vue)
@@ -43,8 +41,25 @@ function attachEventListeners() {
     searchInput.addEventListener("input", handleSearch);
   }
 
-  // Filtres par catégorie
-  const categoryButtons = document.querySelectorAll("[data-category]");
+  // Filtres par catégorie (uniquement les boutons : les questions portent aussi data-category,
+  // un clic sur une question ne doit pas filtrer la liste)
+  const categoryButtons = document.querySelectorAll("button[data-category]");
+
+  // Nombre de questions affiché dans chaque bouton de catégorie
+  categoryButtons.forEach((button) => {
+    const category = button.dataset.category;
+    const count =
+      category === "all"
+        ? document.querySelectorAll(".faq-item").length
+        : document.querySelectorAll(`.faq-item[data-category="${category}"]`)
+            .length;
+
+    const badge = document.createElement("span");
+    badge.className = "badge text-bg-light ms-2";
+    badge.textContent = count;
+    button.appendChild(badge);
+  });
+
   categoryButtons.forEach((button) => {
     button.addEventListener("click", () => {
       const category = button.dataset.category;
@@ -80,14 +95,39 @@ function handleSearch(e) {
   // Si recherche active, afficher toutes les catégories
   if (searchTerm) {
     currentCategory = "all";
-    document.querySelectorAll('[data-category="all"]').forEach((btn) => {
-      btn.classList.add("active");
-    });
     document
-      .querySelectorAll('[data-category]:not([data-category="all"])')
+      .querySelectorAll('button[data-category="all"]')
+      .forEach((btn) => {
+        btn.classList.add("active");
+      });
+    document
+      .querySelectorAll('button[data-category]:not([data-category="all"])')
       .forEach((btn) => {
         btn.classList.remove("active");
       });
+  }
+
+  updateEmptyMessage();
+}
+
+// Affiche un message quand aucune question ne correspond
+function updateEmptyMessage() {
+  const accordion = document.getElementById("faqAccordion");
+  if (!accordion) return;
+
+  const hasVisibleItem = Array.from(
+    accordion.querySelectorAll(".faq-item"),
+  ).some((item) => item.style.display !== "none");
+
+  let message = document.getElementById("faqEmptyMessage");
+  if (!hasVisibleItem && !message) {
+    message = document.createElement("div");
+    message.id = "faqEmptyMessage";
+    message.className = "empty-state";
+    message.textContent = t("pages.faqNoResults");
+    accordion.appendChild(message);
+  } else if (hasVisibleItem && message) {
+    message.remove();
   }
 }
 
@@ -109,6 +149,8 @@ function filterByCategory(category) {
       item.style.display = "none";
     }
   });
+
+  updateEmptyMessage();
 }
 
 // Export par défaut

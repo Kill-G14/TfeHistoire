@@ -5,6 +5,9 @@ import { helpers } from "../utils/helpers.js";
 import { auth } from "../utils/auth.js";
 import { appState } from "../store/appState.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { requireLogin } from "./loginModal.js";
+import { t, getLocale } from "../utils/i18n.js";
+import { translateCountry } from "../utils/countries.js";
 
 // Objet pour stocker les templates
 const templateObjects = {};
@@ -28,13 +31,9 @@ export async function initReservationModal() {
 export async function showReservationModal(event, quantity = 1) {
   // Vérifier si l'utilisateur est connecté
   if (!appState.get("isAuthenticated")) {
-    helpers.showToast("Vous devez être connecté pour réserver", "error");
-    // Ouvrir la modal de connexion
-    const loginModalElement = document.getElementById("loginModal");
-    if (loginModalElement) {
-      const loginModal = new bootstrap.Modal(loginModalElement);
-      loginModal.show();
-    }
+    helpers.showToast(t("reservation.loginToReserve"), "warning");
+    // Connexion puis réouverture automatique de la réservation
+    requireLogin(() => showReservationModal(event, quantity));
     return;
   }
 
@@ -64,17 +63,24 @@ export async function showReservationModal(event, quantity = 1) {
   const eventInfo = document.getElementById("eventInfoReservation");
   if (eventInfo) {
     const eventDate = new Date(event.date);
-    const formattedDate = eventDate.toLocaleDateString("fr-FR", {
+    const formattedDate = eventDate.toLocaleDateString(getLocale(), {
       weekday: "long",
       year: "numeric",
       month: "long",
       day: "numeric",
     });
 
+    const organizerHtml = event.organizer_name
+      ? `<div class="d-flex align-items-center">
+            <i class="bi bi-person-badge text-muted me-2" style="width: 20px;"></i>
+            <span class="text-muted">${helpers.escapeHtml(t("eventDetail.organizedBy", { name: event.organizer_name }))}</span>
+          </div>`
+      : "";
+
     eventInfo.innerHTML = `
       <div class="card-body">
         <h5 class="card-title text-primary mb-3">
-          <i class="bi bi-star-fill me-2"></i>${event.title}
+          <i class="bi bi-star-fill me-2"></i>${helpers.escapeHtml(event.title)}
         </h5>
         <div class="d-flex flex-column gap-2">
           <div class="d-flex align-items-center">
@@ -87,15 +93,12 @@ export async function showReservationModal(event, quantity = 1) {
           </div>
           <div class="d-flex align-items-center">
             <i class="bi bi-geo-alt-fill text-muted me-2" style="width: 20px;"></i>
-            <span class="text-muted">${event.city}, ${event.country}</span>
+            <span class="text-muted">${helpers.escapeHtml(event.city)}, ${helpers.escapeHtml(translateCountry(event.country))}</span>
           </div>
-          <div class="d-flex align-items-center mt-2">
-            <i class="bi bi-tag-fill text-success me-2" style="width: 20px;"></i>
-            <span class="badge bg-success">Événement gratuit</span>
-          </div>
+          ${organizerHtml}
           <div class="d-flex align-items-center">
             <i class="bi bi-ticket-perforated-fill text-muted me-2" style="width: 20px;"></i>
-            <span class="text-muted">${quantity} place${quantity > 1 ? "s" : ""}</span>
+            <span class="text-muted">${t("reservation.seatCount", { count: quantity })}</span>
           </div>
         </div>
       </div>
@@ -132,9 +135,7 @@ async function handleConfirmReservation() {
   if (!confirmBtn) return;
 
   // Désactiver le bouton pendant le traitement
-  confirmBtn.disabled = true;
-  confirmBtn.innerHTML =
-    '<span class="spinner-border spinner-border-sm me-2"></span>Réservation...';
+  helpers.setButtonLoading(confirmBtn, t("reservation.reserving"));
 
   const token = auth.getToken();
 
@@ -146,37 +147,37 @@ async function handleConfirmReservation() {
   );
 
   if (result.success) {
-    helpers.showToast(result.message, "success");
+    // Message du front : celui de l'API reste en français
+    helpers.showToast(t("reservation.success"), "success");
 
     // Réactiver le bouton
-    confirmBtn.disabled = false;
-    confirmBtn.innerHTML = '<i class="bi bi-check-circle"></i> Oui, réserver';
-
-    // Fermer la modal
-    const modalElement = document.getElementById("reservationModal");
-    const modal = bootstrap.Modal.getInstance(modalElement);
-    if (modal) {
-      // Retirer le focus pour éviter les warnings aria-hidden
-      if (document.activeElement) {
-        document.activeElement.blur();
-      }
-      modal.hide();
-    }
+    helpers.resetButton(confirmBtn);
 
     // Réinitialiser l'événement
     currentEvent = null;
     currentQuantity = 1;
 
-    // Rediriger vers l'onglet réservations du profil pour confirmer la réservation
-    setTimeout(() => {
+    // Retirer le focus pour éviter les warnings aria-hidden
+    if (document.activeElement) {
+      document.activeElement.blur();
+    }
+
+    // Fermer la modal puis rediriger vers l'onglet réservations du profil
+    const modalElement = document.getElementById("reservationModal");
+    const modal = bootstrap.Modal.getInstance(modalElement);
+    const goToReservations = () =>
       window.router.navigate("/profile?section=reservations");
-    }, 1000);
+
+    if (modal) {
+      helpers.closeModalThen(modal, goToReservations);
+    } else {
+      goToReservations();
+    }
   } else {
     helpers.showToast(result.message, "error");
 
     // Réactiver le bouton
-    confirmBtn.disabled = false;
-    confirmBtn.innerHTML = '<i class="bi bi-check-circle"></i> Oui, réserver';
+    helpers.resetButton(confirmBtn);
   }
 }
 

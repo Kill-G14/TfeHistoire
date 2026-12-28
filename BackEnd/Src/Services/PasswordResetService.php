@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Repositories\PasswordResetRepository;
 use App\Repositories\UserRepository;
 use App\Utils\Logger;
+use App\Utils\Translator;
 
 class PasswordResetService
 {
@@ -25,7 +26,7 @@ class PasswordResetService
     /**
      * Demander une réinitialisation de mot de passe
      */
-    public function requestPasswordReset(string $email): array
+    public function requestPasswordReset(string $email, $language = null): array
     {
         try {
             // Vérifier si l'utilisateur existe
@@ -57,8 +58,9 @@ class PasswordResetService
                 ];
             }
 
-            // Envoyer l'email
-            $emailSent = $this->emailService->sendPasswordResetEmail($user, $code);
+            // Envoyer l'email : dans la langue du site au moment de la demande, sinon celle du compte
+            $emailLanguage = Translator::isSupported($language) ? $language : $user->language;
+            $emailSent = $this->emailService->sendPasswordResetEmail($user, $code, $emailLanguage);
 
             if (!$emailSent) {
                 Logger::error("Failed to send password reset email", ['email' => $user->email]);

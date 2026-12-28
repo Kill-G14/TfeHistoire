@@ -11,6 +11,9 @@ use App\Utils\Logger;
 
 class ReservationService
 {
+    // Plafond de places par commande (limite les abus)
+    public const MAX_QUANTITY_PER_ORDER = 10;
+
     private ReservationRepository $reservationRepository;
     private EventRepository $eventRepository;
     private UserRepository $userRepository;
@@ -66,28 +69,38 @@ class ReservationService
             ];
         }
 
-        // Vérifier qu'il reste des places disponibles
-        // Si ticket_quantity = 0, cela signifie "illimité" (événement gratuit sans limite)
-        if ($event->ticket_quantity > 0) {
-            $reservedCount = $this->reservationRepository->getReservedCount($eventId);
-            $availableTickets = $event->ticket_quantity - $reservedCount;
-
-            if ($availableTickets < $quantity) {
-                return [
-                    'success' => false,
-                    'message' => 'Plus assez de places disponibles'
-                ];
-            }
+        // Quantité : entiers de 1 à 10 par commande
+        $quantity = (int) $quantity;
+        if ($quantity < 1 || $quantity > self::MAX_QUANTITY_PER_ORDER) {
+            return [
+                'success' => false,
+                'message' => 'Vous pouvez réserver entre 1 et ' . self::MAX_QUANTITY_PER_ORDER . ' places par commande'
+            ];
         }
 
-        // Créer la réservation
+        // Créer la réservation (tous les événements sont gratuits : elle est confirmée immédiatement)
         $reservation = new Reservation();
         $reservation->user_id = $userId;
         $reservation->event_id = $eventId;
         $reservation->quantity = $quantity;
         $reservation->status = 'confirmed';
 
-        $createdReservation = $this->reservationRepository->create($reservation);
+        try {
+            // Contrôle des places et insertion dans une même transaction (pas de survente)
+            // ticket_quantity = 0 signifie "illimité"
+            $createdReservation = $this->reservationRepository->createWithSeatCheck(
+                $reservation,
+                (int) $event->ticket_quantity
+            );
+        } catch (\RuntimeException $exception) {
+            if ($exception->getMessage() === 'no_seats') {
+                return [
+                    'success' => false,
+                    'message' => 'Plus assez de places disponibles'
+                ];
+            }
+            throw $exception;
+        }
 
         if (!$createdReservation) {
             Logger::error('Failed to create reservation', [
@@ -107,7 +120,6 @@ class ReservationService
             'quantity' => $quantity
         ]);
 
-        // Envoyer un email de confirmation
         $eventData = [
             'title' => $event->title,
             'date' => $event->date,
@@ -122,11 +134,27 @@ class ReservationService
             'event' => $event->title
         ]);
 
+        $organizer = $this->userRepository->getUserById($event->user_id);
+
+        // Billets PDF joints au mail (vide si la génération échoue : le mail part quand même)
+        $ticketService = new TicketService(
+            $this->reservationRepository,
+            $this->eventRepository,
+            $this->userRepository
+        );
+        $ticketAttachment = $ticketService->buildEmailAttachment($userId, $createdReservation->id);
+
         $this->emailService->sendReservationConfirmation(
             $user->email,
             $user->name,
             $eventData,
-            $quantity
+            $quantity,
+            [
+                'reservation_id' => $createdReservation->id,
+                'organizer_name' => $organizer->name ?? null,
+                'organizer_email' => $organizer->email ?? null,
+            ] + $ticketAttachment,
+            $user->language
         );
 
         return [
@@ -233,7 +261,8 @@ class ReservationService
             $this->emailService->sendReservationCancellation(
                 $user->email,
                 $user->name,
-                $eventData
+                $eventData,
+                $user->language
             );
         }
 
@@ -258,7 +287,7 @@ class ReservationService
         }
 
         $reservedCount = $this->reservationRepository->getReservedCount($eventId);
-        
+
         // Si ticket_quantity = 0, cela signifie "illimité" (événement gratuit sans limite)
         if ($event->ticket_quantity === 0) {
             return [

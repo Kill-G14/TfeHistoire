@@ -14,75 +14,61 @@
   --color-accent-hover: #B38842;
   --color-accent-light: #E1C48A;
   
-  /* Fond et textes */
+  /* Fond et textes (contraste AA sur le fond crème) */
   --color-background: #F5F1E8;
-  --color-text: #000000;
-  --color-text-muted: #000000;
+  --color-text: #1f2a2a;
+  --color-text-muted: #5c6b6a;
+
+  /* Rayons et ombres partagés par les cartes, modals et boutons */
+  --radius: 0.5rem;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 /* Styles généraux */
 body {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Source Sans 3', system-ui, sans-serif;
   background-color: var(--color-background);
   color: var(--color-text);
   min-height: 100vh;
-  font-size: 1.125rem;
+  font-size: 1rem;
   line-height: 1.6;
-  font-weight: 600;
+  font-weight: 400;
 }
 
-/* Typographie - Titres avec Cinzel (alternative à Trajan Pro) */
-h1, h2, h3, h4, h5, h6,
+/* Typographie - Cinzel réservé aux titres h1/h2 et au logo (identité historique) */
+h1, h2,
 .page-title,
 .footer-title,
-.modal-title,
-.form-section-title,
-.eventCard .card-title {
+.header-logo {
   font-family: 'Cinzel', serif;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
-/* Tailles de texte réduites pour meilleure lisibilité */
-.eventCard .card-text,
-.eventCard small,
-.footer-text,
-.footer-links,
-.footer-contact,
-.nav-link,
-.badge,
-.form-text,
-.text-muted,
-small,
-.small {
-  font-size: 1.1rem;
+/* Cinzel est peu lisible en petit : h3 à h6 et titres de cartes en Source Sans 3 */
+h3, h4, h5, h6,
+.modal-title,
+.form-section-title,
+.eventCard .card-title {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-weight: 600;
+}
+
+/* Éléments qui gardent un poids 600 : boutons, labels, badges */
+.btn,
+.form-label,
+.badge {
   font-weight: 600;
 }
 
 .footer-links a,
 .footer-contact li {
   font-size: 1rem;
-  font-weight: 600;
-}
-
-.btn {
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.form-label {
-  font-size: 1.1rem;
-  font-weight: 600;
 }
 
 .page-subtitle {
   font-size: 1.2rem;
-  font-weight: 600;
-}
-
-/* Assurer que tous les textes sont en gras */
-p, span, a, td, th, li, label, input, textarea, select, .card-text {
-  font-weight: 600;
 }
 
 /* Surcharges Bootstrap */
@@ -141,13 +127,27 @@ p, span, a, td, th, li, label, input, textarea, select, .card-text {
   object-fit: contain;
 }
 
+/* Tablette : très légèrement réduit */
+@media (max-width: 991px) {
+  .header-logo-img {
+    height: 100px;
+  }
+}
+
+/* Téléphone */
+@media (max-width: 575px) {
+  .header-logo-img {
+    height: 88px;
+  }
+}
+
 .header-logo:hover {
   opacity: 0.8;
 }
 
 .nav-link {
   color: var(--color-primary);
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   transition: color 0.2s;
   text-decoration: none;
 }
@@ -215,16 +215,19 @@ p, span, a, td, th, li, label, input, textarea, select, .card-text {
   transition: transform 0.2s, box-shadow 0.2s;
   cursor: pointer;
   border: none;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
 }
 
 .eventCard:hover {
   transform: translateY(-4px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
 }
 
 .eventCard img {
-  height: 200px;
+  aspect-ratio: 16 / 9;
+  width: 100%;
   object-fit: cover;
   transition: transform 0.3s;
 }
@@ -302,7 +305,7 @@ p, span, a, td, th, li, label, input, textarea, select, .card-text {
 .eventCard .eventCard-time,
 .eventCard .small,
 .eventCard small {
-  font-size: 1.2rem !important;
+  font-size: 1rem !important;
 }
 
 /* Textes des cards en noir pour meilleure lisibilité (sauf titres) */
@@ -323,10 +326,6 @@ p, span, a, td, th, li, label, input, textarea, select, .card-text {
 .form-section p,
 .form-section span,
 .form-section label:not(.form-section-title),
-.eventDetail-info-box p,
-.eventDetail-info-box span,
-.eventDetail-reservation p,
-.eventDetail-reservation span,
 .filterContainer p,
 .filterContainer span,
 .profile-section p,
@@ -349,15 +348,15 @@ p, span, a, td, th, li, label, input, textarea, select, .card-text {
 .filterContainer select,
 .filterContainer .form-control,
 .filterContainer .form-select {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #000000 !important;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--color-text) !important;
 }
 
 .filterContainer input::placeholder {
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #000000 !important;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--color-text-muted) !important;
 }
 
 /* Modal / Dialog */
@@ -411,11 +410,6 @@ p, span, a, td, th, li, label, input, textarea, select, .card-text {
     max-height: none;
   }
   
-  /* Ajouter du padding en bas du dernier élément pour éviter que le contenu soit coupé */
-  .eventDetail-content .p-4,
-  .eventDetail-content .p-md-5 {
-    padding-bottom: 3rem !important;
-  }
 }
 
 /* Sur desktop : modal centré avec marges */
@@ -436,131 +430,108 @@ p, span, a, td, th, li, label, input, textarea, select, .card-text {
 }
 
 .eventDetail-image {
-  height: 216px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 320px;
   object-fit: cover;
 }
 
-@media (min-width: 768px) {
-  .eventDetail-image {
-    height: 288px;
-  }
+/* Bouton de fermeture : forme Bootstrap d'origine, seul le survol à la souris est plus visible.
+   Bootstrap applique les variables "hover" aussi sur :focus-visible : on cible donc :hover
+   directement (sans toucher aux variables) pour que le focus donné à l'ouverture reste neutre. */
+#closeDetailBtn {
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
 }
 
-.eventDetail-info-box {
-  background-color: var(--color-background);
-  border-radius: 0.375rem;
-  padding: 0.54rem;
+#closeDetailBtn:hover {
+  background-color: #dc3545;
+  border-color: #dc3545;
+  color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.35);
 }
 
-.eventDetail-info-box .small,
-.eventDetail-info-box .fw-medium,
-.eventDetail-info-box div {
-  font-size: 1.2rem !important;
+#closeDetailBtn:active:hover {
+  background-color: #b02a37;
+  border-color: #b02a37;
 }
 
-.eventDetail-info-box .small,
-.eventDetail-info-box .text-muted {
-  color: #000000 !important;
-}
-
-.eventDetail-reservation {
-  background-color: var(--color-background);
-  border-radius: 0.5rem;
-  padding: 1.08rem;
-}
-
-.eventDetail-reservation .fs-5,
-.eventDetail-reservation .fw-medium,
-.eventDetail-reservation span {
-  font-size: 1.2rem !important;
-}
-
-.eventDetail-reservation .fs-4,
-.eventDetail-info-box .fs-4 {
-  font-size: 1.2rem !important;
-}
-
-/* Quantité en grand pour meilleure visibilité */
-#quantity {
-  font-size: 2rem !important;
-}
-
-/* Description de l'événement en noir */
-#detailDescription {
-  color: #000000 !important;
-}
-
-/* Réduction du padding du conteneur principal */
-.eventDetail-content > div:not(.position-relative) {
-  padding: 0.9rem !important;
+.eventDetail-body {
+  padding: 1.25rem;
 }
 
 @media (min-width: 768px) {
-  .eventDetail-content > div:not(.position-relative) {
-    padding: 1.44rem !important;
+  .eventDetail-body {
+    padding: 2rem;
   }
 }
 
-/* Réduction proportionnelle des tailles de texte et espacements */
 .eventDetail-content h2 {
-  font-size: 1.44rem !important;
+  font-size: 1.5rem;
 }
 
-.eventDetail-content h3 {
-  font-size: 0.9rem !important;
+@media (min-width: 768px) {
+  .eventDetail-content h2 {
+    font-size: 1.75rem;
+  }
 }
 
-.eventDetail-content .fs-2 {
-  font-size: 1.44rem !important;
+/* Infos clés : icône + libellé + valeur */
+.eventDetail-info-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.75rem;
+  background-color: var(--color-background);
+  border-radius: var(--radius);
 }
 
-.eventDetail-content .fs-3 {
-  font-size: 1.08rem !important;
+.eventDetail-info-box > i {
+  font-size: 1.5rem;
 }
 
-.eventDetail-content .fs-4 {
-  font-size: 1.2rem !important;
+.eventDetail-info-label {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
 }
 
-.eventDetail-content .fs-5 {
-  font-size: 1.2rem !important;
+.eventDetail-info-value {
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
-.eventDetail-content .fs-6 {
-  font-size: 0.72rem !important;
+/* Bloc de réservation */
+.eventDetail-reservation {
+  padding: 1rem;
+  background-color: var(--color-background);
+  border-radius: var(--radius);
 }
 
-.eventDetail-content .btn {
-  padding: 0.36rem 0.72rem;
+.eventDetail-reservation-label {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
 }
 
-.eventDetail-content .btn-primary.w-100 {
-  padding: 0.54rem 0.9rem !important;
+.eventDetail-quantity {
+  min-width: 2.5rem;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
 }
 
-.eventDetail-content .mb-3 {
-  margin-bottom: 0.54rem !important;
-}
-
-.eventDetail-content .mb-4 {
-  margin-bottom: 0.72rem !important;
-}
-
-.eventDetail-content .pt-4 {
-  padding-top: 0.72rem !important;
-}
-
-.eventDetail-content .badge {
-  font-size: 0.72rem !important;
-  padding: 0.36rem 0.72rem !important;
-}
-
-.eventDetail-content .m-3 {
-  margin: 0.54rem !important;
-}
-
-.eventDetail-content .gap-3 {
-  gap: 0.54rem !important;
+/* Mobile : le bloc de réservation reste visible en bas de l'écran pendant le défilement */
+@media (max-width: 767px) {
+  .eventDetail-reservation {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    border-radius: var(--radius) var(--radius) 0 0;
+    background-color: white;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.12);
+    /* Le bloc déborde du padding du corps pour toucher les bords de l'écran */
+    margin: 0 -1.25rem -1.25rem;
+    padding: 0.75rem 1.25rem;
+  }
 }
 
 /* Forms */
@@ -636,7 +607,6 @@ p, span, a, td, th, li, label, input, textarea, select, .card-text {
 .profile-section {
   background-color: var(--color-background);
   border-radius: 0.375rem;
-  padding: 1rem;
 }
 
 /* Profile Header */
@@ -1039,8 +1009,84 @@ p, span, a, td, th, li, label, input, textarea, select, .card-text {
 
 /* État de chargement lors de la navigation */
 #app.loading {
-  opacity: 0.5;
   pointer-events: none;
+}
+
+/* Barre de progression discrète en haut de page pendant le changement de vue */
+#app.loading::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  z-index: 2000;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-accent),
+    transparent
+  );
+  background-size: 50% 100%;
+  background-repeat: no-repeat;
+  animation: loadingBar 1s ease-in-out infinite;
+}
+
+@keyframes loadingBar {
+  from {
+    background-position: -50% 0;
+  }
+  to {
+    background-position: 150% 0;
+  }
+}
+
+/* Skeleton des cartes d'événements */
+.eventCard-skeleton {
+  border: none;
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e6e1d4 25%, #f1ede2 50%, #e6e1d4 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-image {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+.skeleton-line {
+  height: 1rem;
+  border-radius: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+@keyframes skeletonShimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* Toasts en bas d'écran sur mobile (au-dessus de la navigation mobile) */
+@media (max-width: 767px) {
+  #toastContainer {
+    top: auto !important;
+    bottom: 70px;
+    left: 0;
+    right: 0;
+  }
+
+  #toastContainer .toast {
+    width: 100%;
+  }
 }
 
 /* Animation d'entrée des vues */
@@ -1092,7 +1138,7 @@ html {
   }
 
   .eventCard img {
-    height: 180px;
+    height: auto;
   }
 }
 
@@ -1164,11 +1210,18 @@ html {
    HOVER CARDS (Favoris dans Profile)
    ============================================ */
 
+/* Grille des cartes du profil (créés, réservations, favoris) : alignée à gauche, pleine largeur */
+.profile-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap: 1rem;
+  width: 100%;
+  align-self: flex-start;
+}
+
 /* Wrapper pour les cartes de favoris */
 .favorite-card-wrapper {
-  min-width: 450px;
-  max-width: 50%;
-  flex: 1 1 450px;
+  min-width: 0;
 }
 
 /* Cartes cliquables avec effet hover */
@@ -1177,299 +1230,458 @@ html {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15) !important;
 }
 
-/* Responsive pour favoris */
-@media (max-width: 576px) {
-  .favorite-card-wrapper {
-    min-width: 100%;
-    max-width: 100%;
-  }
+/* Cartes d'événement du profil (créés, favoris) : image en bandeau */
+.profile-event-card {
+  overflow: hidden;
+}
+
+.profile-card-image {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+  background-color: var(--color-background);
+}
+
+.profile-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.profile-event-card:hover .profile-card-image img {
+  transform: scale(1.05);
+}
+
+.profile-card-category {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  background-color: var(--color-primary);
+}
+
+.profile-card-status {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+.profile-card-category,
+.profile-card-status .badge {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 /* ============================================
    CALENDRIER
    ============================================ */
 
-/* Navigation du calendrier */
-.calendar-navigation {
-  background: white;
+/* Une couleur par catégorie d'événement (texte blanc, contraste AA vérifié) */
+.cat-medieval { --cat-color: #7a3e9d; }
+.cat-carnaval { --cat-color: #c2410c; }
+.cat-reconstitution { --cat-color: #0f5e59; }
+.cat-tradition { --cat-color: #8a6a1f; }
+.cat-religieuse { --cat-color: #1d4e89; }
+.cat-autre { --cat-color: #5c6b6a; }
+
+/* Barre d'outils : navigation, mois courant, mode d'affichage */
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: #fff;
   border-radius: 0.75rem;
-  padding: 1.5rem;
+  padding: 0.75rem 1rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 }
 
-.calendar-navigation h2 {
-  font-family: 'Cinzel', serif;
-  color: var(--color-primary);
-  font-size: 1.75rem;
+.calendar-toolbar-nav {
+  display: flex;
+  gap: 0.5rem;
 }
 
-/* Container du calendrier */
+.calendar-icon-btn {
+  width: 2.5rem;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.calendar-title {
+  font-family: "Cinzel", serif;
+  color: var(--color-primary);
+  font-size: 1.5rem;
+  text-align: center;
+  flex: 1 1 auto;
+}
+
+.calendar-view-switch .btn.active {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* Résumé du mois */
+.calendar-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  font-size: 0.95rem;
+}
+
+/* Légende = filtre par catégorie */
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.calendar-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border: 1.5px solid var(--cat-color);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.calendar-chip:hover {
+  background: color-mix(in srgb, var(--cat-color) 10%, #fff);
+}
+
+.calendar-chip-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--cat-color);
+}
+
+.calendar-chip.is-off {
+  opacity: 0.5;
+}
+
+.calendar-chip.is-off .calendar-chip-dot {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--cat-color);
+}
+
+/* Apparition douce à chaque changement de mois */
+.calendar-fade {
+  animation: calendarFade 0.25s ease;
+}
+
+@keyframes calendarFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Container de la grille */
 .calendar-container {
-  background: white;
+  background: #fff;
   border-radius: 0.75rem;
-  padding: 1.5rem;
+  padding: 1rem;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
 }
 
-/* En-têtes des jours */
-.calendar-header {
+.calendar-header,
+.calendar-body {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.5rem;
-  margin-bottom: 0.5rem;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.calendar-header {
+  margin-bottom: 0.4rem;
 }
 
 .calendar-day-name {
   text-align: center;
   font-weight: 700;
   color: var(--color-primary);
-  padding: 0.75rem;
-  font-size: 1rem;
+  padding: 0.5rem 0;
+  font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
-/* Corps du calendrier */
-.calendar-body {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 0.5rem;
-}
-
-/* Jour du calendrier */
+/* Case d'un jour (un <button> quand il y a des événements) */
 .calendar-day {
-  min-height: 120px;
-  border: 2px solid #e9ecef;
-  border-radius: 0.5rem;
-  padding: 0.5rem;
-  background: white;
-  transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  min-height: 110px;
+  width: 100%;
+  padding: 0.4rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   position: relative;
   overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
-.calendar-day.empty {
+.calendar-day.outside {
   background: #f8f9fa;
   border-color: transparent;
+  color: #adb5bd;
+}
+
+.calendar-day.has-events {
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--color-primary) 35%, #fff);
+  background: color-mix(in srgb, var(--color-primary) 4%, #fff);
+}
+
+.calendar-day.has-events:hover,
+.calendar-day.has-events:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(15, 94, 89, 0.18);
+  border-color: var(--color-primary);
 }
 
 .calendar-day.today {
   border-color: var(--color-accent);
-  background: #fff8e1;
-  box-shadow: 0 0 0 2px var(--color-accent) inset;
-}
-
-.calendar-day.has-events {
-  background: linear-gradient(135deg, rgba(15, 94, 89, 0.05) 0%, rgba(15, 94, 89, 0.1) 100%);
-  border-color: var(--color-primary);
-}
-
-.calendar-day.has-events:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 16px rgba(15, 94, 89, 0.3);
-  border-color: var(--color-primary-hover);
-}
-
-.calendar-day.has-events:hover .day-events {
-  opacity: 0.95;
+  box-shadow: 0 0 0 1px var(--color-accent) inset;
 }
 
 /* Numéro du jour */
 .day-number {
+  align-self: flex-start;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  line-height: 1.75rem;
+  padding: 0 0.3rem;
+  text-align: center;
+  border-radius: 999px;
   font-weight: 700;
+  font-size: 0.95rem;
   color: var(--color-text);
-  font-size: 1.1rem;
-  margin-bottom: 0.25rem;
-  font-family: 'Cinzel', serif;
+}
+
+.calendar-day.past .day-number {
+  color: #868e96;
 }
 
 .calendar-day.today .day-number {
-  color: var(--color-accent);
-  font-size: 1.3rem;
+  background: var(--color-primary-dark);
+  color: #fff;
 }
 
-/* Container des événements dans un jour */
+/* Pastilles d'événements dans une case */
 .day-events {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
-  overflow-y: auto;
-  max-height: 80px;
+  gap: 0.2rem;
+  min-width: 0;
 }
 
-/* Badge d'événement */
-.event-badge {
-  background: var(--color-primary);
-  color: white;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
-  font-size: 0.75rem;
-  font-weight: 600;
+.event-pill {
+  display: flex;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.35rem;
+  background: var(--cat-color);
+  color: #fff;
+  font-size: 0.72rem;
+  line-height: 1.3;
   white-space: nowrap;
+}
+
+.event-pill-time {
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.event-pill-text {
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: all 0.2s ease;
-  pointer-events: none;
 }
 
-/* Indicateur "plus d'événements" */
-.event-more-indicator {
-  background: var(--color-accent);
-  color: #5a4214;
-  padding: 0.25rem 0.5rem;
-  border-radius: 0.25rem;
-  font-size: 0.7rem;
+.event-more {
+  font-size: 0.75rem;
   font-weight: 700;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-}
-
-.event-more-indicator i {
-  font-size: 0.85rem;
-}
-
-/* Modal événements du jour */
-.modal-event-card {
-  padding: 1rem;
-  border: 1px solid #dee2e6;
-  border-radius: 0.5rem;
-  margin-bottom: 1rem;
-  transition: all 0.2s ease;
-  background: white;
-}
-
-.modal-event-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border-color: var(--color-primary);
-}
-
-.modal-event-card:last-child {
-  margin-bottom: 0;
-}
-
-.modal-event-title {
   color: var(--color-primary);
-  font-family: 'Cinzel', serif;
+  padding-left: 0.25rem;
+}
+
+/* Vue agenda : jours regroupés */
+.agenda-day {
+  margin-bottom: 1.5rem;
+}
+
+.agenda-day-title {
+  font-family: "Cinzel", serif;
   font-size: 1.1rem;
-  font-weight: 600;
-  margin-bottom: 0.5rem;
+  color: var(--color-primary);
+  text-transform: capitalize;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid color-mix(in srgb, var(--color-accent) 50%, #fff);
 }
 
-.modal-event-location {
+/* Carte d'événement (agenda et fenêtre du jour) */
+.agenda-card {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  background: #fff;
+  border-radius: 0.75rem;
+  border-left: 5px solid var(--cat-color);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+}
+
+.agenda-card-image {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  background: #f1f3f5;
+}
+
+.agenda-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.15rem;
+}
+
+.agenda-card-time {
+  font-weight: 700;
   color: var(--color-text);
+}
+
+.agenda-card-category {
+  font-weight: 600;
+  color: var(--cat-color);
+}
+
+.agenda-card-title {
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 0.25rem;
+  color: var(--color-text);
+}
+
+.agenda-card-line {
+  margin: 0;
   font-size: 0.9rem;
+  color: var(--color-text-muted);
 }
 
-.modal-event-location i {
-  color: var(--color-accent);
+.agenda-card-actions {
+  display: flex;
+  gap: 0.4rem;
 }
 
-.modal-event-description {
-  color: #6c757d;
-  font-size: 0.9rem;
-  margin-top: 0.5rem;
-  margin-bottom: 0;
-}
-
-/* Légende du calendrier */
-.legend-box {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-/* Responsive pour le calendrier */
-@media (max-width: 992px) {
+/* Tablette */
+@media (max-width: 991.98px) {
   .calendar-day {
-    min-height: 100px;
+    min-height: 92px;
   }
-  
-  .day-events {
-    max-height: 60px;
-  }
-  
-  .event-badge {
-    font-size: 0.7rem;
-    padding: 0.2rem 0.4rem;
-  }
-  
-  .calendar-day-name {
-    font-size: 0.9rem;
+}
+
+/* Téléphone : les pastilles deviennent des points colorés */
+@media (max-width: 575.98px) {
+  .calendar-container {
     padding: 0.5rem;
   }
-}
 
-@media (max-width: 768px) {
-  .calendar-day {
-    min-height: 80px;
+  .calendar-header,
+  .calendar-body {
+    gap: 0.2rem;
   }
-  
-  .day-number {
-    font-size: 0.9rem;
-  }
-  
-  .event-badge {
-    font-size: 0.65rem;
-    padding: 0.15rem 0.3rem;
-  }
-  
-  .calendar-day-name {
-    font-size: 0.75rem;
-    padding: 0.4rem 0.2rem;
-  }
-  
-  .day-events {
-    max-height: 50px;
-  }
-  
-  .calendar-navigation h2 {
-    font-size: 1.3rem;
-  }
-  
-  .calendar-navigation .btn {
-    font-size: 0.85rem;
-    padding: 0.375rem 0.75rem;
-  }
-}
 
-@media (max-width: 576px) {
-  .calendar-container {
-    padding: 0.75rem;
-  }
-  
-  .calendar-body,
-  .calendar-header {
-    gap: 0.25rem;
-  }
-  
   .calendar-day {
-    min-height: 60px;
+    min-height: 58px;
     padding: 0.25rem;
+    align-items: center;
   }
-  
+
   .day-number {
-    font-size: 0.8rem;
+    align-self: center;
+    font-size: 0.85rem;
   }
-  
-  .event-badge {
-    font-size: 0.6rem;
-    padding: 0.1rem 0.25rem;
-  }
-  
+
   .day-events {
-    max-height: 35px;
-    gap: 0.15rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.2rem;
   }
-  
-  .calendar-day-name {
+
+  .event-pill {
+    width: 0.55rem;
+    height: 0.55rem;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .event-pill-time,
+  .event-pill-text {
+    display: none;
+  }
+
+  .event-more {
+    padding: 0;
     font-size: 0.65rem;
-    padding: 0.3rem 0.1rem;
+  }
+
+  .calendar-title {
+    font-size: 1.25rem;
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .agenda-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+
+  .agenda-card-image {
+    width: 72px;
+    height: 72px;
+  }
+
+  .agenda-card-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Respect du réglage « réduire les animations » */
+@media (prefers-reduced-motion: reduce) {
+  .calendar-fade {
+    animation: none;
+  }
+
+  .calendar-day,
+  .calendar-chip {
+    transition: none;
+  }
+
+  .calendar-day.has-events:hover,
+  .calendar-day.has-events:focus-visible {
+    transform: none;
   }
 }
 
@@ -1508,8 +1720,7 @@ html {
 
 .leaflet-popup-content {
   margin: 1rem;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-weight: 600;
+  font-family: 'Source Sans 3', system-ui, sans-serif;
 }
 
 /* Cartes d'événements dans la liste */
@@ -1637,11 +1848,6 @@ html {
     justify-content: space-around;
   }
   
-  /* Cacher le bouton profile du header sur mobile car il est dans la nav mobile */
-  #btnProfile {
-    display: none !important;
-  }
-  
   /* Ajouter du padding en bas du body pour compenser la hauteur de la nav mobile */
   body {
     padding-bottom: 70px;
@@ -1675,4 +1881,604 @@ html {
 
 .mobile-nav-item span {
   font-weight: 600;
+}
+
+/* Accessibilité : anneau de focus visible au clavier */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Accessibilité : coupe les animations pour les utilisateurs qui le demandent */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Accueil : hero aéré avec accroche et appels à l'action */
+.hero {
+  padding: 3.5rem 1rem;
+  border-radius: var(--radius);
+  background: linear-gradient(
+    180deg,
+    rgba(15, 94, 89, 0.08) 0%,
+    rgba(196, 154, 82, 0.08) 100%
+  );
+  border: 1px solid rgba(15, 94, 89, 0.12);
+}
+
+.hero .page-title {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.hero .page-subtitle {
+  margin-bottom: 2rem;
+}
+
+@media (max-width: 767px) {
+  .hero {
+    padding: 2rem 1rem;
+  }
+
+  .hero .page-title {
+    font-size: 1.75rem;
+  }
+}
+
+/* Accueil : vidéos portrait décoratives dans les marges, de part et d'autre du contenu.
+   Affichées seulement quand la marge laissée par .container (1320px) est assez large. */
+.home-layout {
+  position: relative;
+}
+
+.home-side-video {
+  display: none;
+}
+
+@media (min-width: 1700px) {
+  .home-side-video {
+    /* Même décalage que le top du rail (3rem) : la vidéo ne bouge pas entre le haut de page et le défilement */
+    --side-video-top: calc(var(--home-header-height, 5.5rem) + 3rem);
+    display: block;
+    position: absolute;
+    /* Aligné sur le haut du hero et le bas de la liste (padding py-5 du container) */
+    top: 3rem;
+    bottom: 3rem;
+    width: calc((100% - 1320px) / 2);
+    padding-inline: 1.5rem;
+    pointer-events: none;
+  }
+
+  .home-side-video--left {
+    left: 0;
+  }
+
+  .home-side-video--right {
+    right: 0;
+  }
+
+  /* Reste visible pendant le défilement, sans dépasser sous le header ni dans le footer */
+  .home-side-video__frame {
+    position: sticky;
+    top: var(--side-video-top);
+    /* Toute la hauteur visible sous le header ; object-fit: cover recadre les côtés de la vidéo */
+    width: min(100%, 300px);
+    height: calc(100vh - var(--side-video-top) - 1.5rem);
+    margin-inline: auto;
+    border-radius: var(--radius);
+    border: 1px solid rgba(15, 94, 89, 0.12);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    background: linear-gradient(
+      180deg,
+      rgba(15, 94, 89, 0.08) 0%,
+      rgba(196, 154, 82, 0.08) 100%
+    );
+  }
+
+  .home-side-video__frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Atténuée pour rester décorative : le contenu central garde la priorité visuelle */
+    opacity: 0.9;
+    filter: saturate(0.85);
+  }
+}
+
+/* Accueil : barre compteur / réinitialiser / tri */
+.results-bar {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  grid-template-areas: "count reset sort";
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.results-count {
+  grid-area: count;
+}
+
+.results-reset {
+  grid-area: reset;
+  white-space: nowrap;
+}
+
+.results-reset[hidden] {
+  display: none;
+}
+
+.results-sort {
+  grid-area: sort;
+}
+
+/* Téléphone : compteur et réinitialisation sur la première ligne, tri pleine largeur dessous */
+@media (max-width: 575px) {
+  .results-bar {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "count reset"
+      "sort sort";
+  }
+
+  .results-sort .form-select {
+    flex: 1;
+  }
+}
+
+/* Onglet actif : bordure colorée (déjà en place) + fond blanc plein et ombre plus marquée */
+.stat-card-btn.active {
+  background: white;
+  transform: translateY(-2px);
+}
+
+.stat-card-btn:not(.active) {
+  opacity: 0.85;
+}
+
+.stat-card-btn:not(.active):hover,
+.stat-card-btn:not(.active):focus-visible {
+  opacity: 1;
+}
+
+/* États vides : icône dans un cercle coloré pour un rendu plus soigné */
+.empty-state-small > i {
+  width: 88px;
+  height: 88px;
+  line-height: 88px;
+  border-radius: 50%;
+  background: rgba(15, 94, 89, 0.08);
+  color: var(--color-primary) !important;
+  font-size: 2.5rem !important;
+  margin-bottom: 1rem !important;
+}
+
+.empty-state-small p {
+  color: var(--color-text-muted);
+}
+
+/* Création d'événement : indicateur d'étapes */
+.create-steps {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.create-step {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  background: white;
+  border: 1px solid #dee2e6;
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.create-step:hover {
+  border-color: var(--color-accent);
+}
+
+.create-step-number {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-background);
+  border: 2px solid #dee2e6;
+  font-size: 0.9rem;
+}
+
+.create-step.is-complete {
+  border-color: #198754;
+}
+
+.create-step.is-complete .create-step-number {
+  background: #198754;
+  border-color: #198754;
+  color: white;
+}
+
+@media (max-width: 575px) {
+  /* Sur téléphone : seuls les numéros restent, les libellés prendraient trop de place */
+  .create-step {
+    justify-content: center;
+  }
+
+  .create-step-label {
+    display: none;
+  }
+}
+
+/* Aperçu de l'image : même ratio que la carte d'événement */
+.image-preview-img {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-accent);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Pages statiques : sommaire et ancres sous le header collant */
+.toc-list {
+  padding-left: 1.25rem;
+}
+
+.toc-list li {
+  margin-bottom: 0.4rem;
+}
+
+.toc-list .btn-link {
+  text-decoration: none;
+}
+
+.toc-list .btn-link:hover {
+  text-decoration: underline;
+}
+
+[id^="toc-section-"] {
+  scroll-margin-top: 160px;
+}
+
+/* Header : lien actif souligné, bouton de connexion mis en valeur */
+.header .nav-link {
+  padding: 0.25rem 0;
+  border-bottom: 2px solid transparent;
+}
+
+.header .nav-link.active {
+  border-bottom-color: var(--color-accent);
+}
+
+.header-login-btn {
+  height: 42px;
+  padding: 0 1.25rem;
+  /* Même forme arrondie que la recherche et le menu compte */
+  border-radius: 999px !important;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(15, 94, 89, 0.3);
+}
+
+.header-login-btn:hover {
+  box-shadow: 0 4px 12px rgba(15, 94, 89, 0.4);
+}
+
+/* Footer : liens légaux alignés, séparés visuellement */
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.footer-legal a {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.footer-legal a:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.footer-section {
+  align-items: flex-start;
+}
+
+@media (max-width: 768px) {
+  .footer-section {
+    align-items: center;
+  }
+}
+
+/* Header : logo + onglets | recherche | actions, sur une ligne à partir de 992px */
+.header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.header-search {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.header-search .form-control {
+  height: 42px;
+  padding-left: 2.6rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background-color: var(--color-background);
+  color: var(--color-text);
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.header-search .form-control:hover {
+  border-color: rgba(15, 94, 89, 0.2);
+}
+
+.header-search .form-control:focus {
+  background-color: white;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.2rem rgba(15, 94, 89, 0.15);
+}
+
+.header-search-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+/* Suggestions sous le champ de recherche */
+.header-search-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
+  z-index: 1010;
+  padding: 0.4rem;
+  background-color: white;
+  border: 1px solid rgba(15, 94, 89, 0.12);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+
+.header-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(60vh, 26rem);
+  overflow-y: auto;
+}
+
+.header-search-result {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: calc(var(--radius) - 0.15rem);
+  cursor: pointer;
+}
+
+.header-search-result:hover,
+.header-search-result.active {
+  background-color: var(--color-background);
+}
+
+.header-search-result-img {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 0.15rem);
+  background-color: var(--color-background);
+}
+
+.header-search-result-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.header-search-result-title,
+.header-search-result-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.header-search-result-title {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.header-search-result-meta {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.header-search-empty {
+  margin: 0;
+  padding: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.header-search-all {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.55rem;
+  border: 0;
+  border-top: 1px solid #dee2e6;
+  border-radius: 0 0 calc(var(--radius) - 0.15rem) calc(var(--radius) - 0.15rem);
+  background: none;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.header-search-all:hover,
+.header-search-all:focus-visible {
+  background-color: var(--color-background);
+  color: var(--color-accent);
+}
+
+/* Sous 992px, la place manque à côté des onglets : la recherche passe sur sa propre ligne */
+@media (max-width: 991.98px) {
+  .header-search {
+    order: 3;
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .header-end {
+    margin-left: auto;
+  }
+}
+
+/* Menu compte : pastille burger + initiales, ouvre Mon profil / Déconnexion */
+.header-account-btn,
+.header-account-btn:hover,
+.header-account-btn:focus,
+.header-account-btn.show {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 42px;
+  padding: 0 0.3rem 0 0.9rem;
+  border: 1px solid #dee2e6;
+  border-radius: 999px;
+  background-color: white;
+  color: var(--color-primary);
+  font-size: 1.2rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.header-account-btn:hover,
+.header-account-btn.show {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.header-account-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.header-account-avatar {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.header-account-menu {
+  min-width: 12rem;
+  margin-top: 0.5rem !important;
+  padding: 0.4rem;
+  border: 1px solid rgba(15, 94, 89, 0.12);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+
+.header-account-menu .dropdown-item {
+  padding: 0.5rem 0.75rem;
+  border-radius: calc(var(--radius) - 0.15rem);
+  color: var(--color-text);
+}
+
+.header-account-menu .dropdown-item:hover,
+.header-account-menu .dropdown-item:focus {
+  background-color: var(--color-background);
+  color: var(--color-primary);
+}
+
+/* Choix de la langue : même pastille que le menu compte, globe + code de la langue */
+.header-language-btn,
+.header-language-btn:hover,
+.header-language-btn:focus,
+.header-language-btn.show {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 42px;
+  padding: 0 0.9rem;
+  border: 1px solid #dee2e6;
+  border-radius: 999px;
+  background-color: white;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.header-language-btn:hover,
+.header-language-btn.show {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.header-language-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.header-account-menu .dropdown-item.active {
+  background-color: var(--color-primary);
+  color: white;
+}
+
+/* Le rouge reste réservé à la déconnexion, et seulement dans le menu */
+.header-account-menu .header-account-logout {
+  color: #dc3545;
+}
+
+.header-account-menu .header-account-logout:hover,
+.header-account-menu .header-account-logout:focus {
+  background-color: rgba(220, 53, 69, 0.08);
+  color: #dc3545;
+}
+
+/* Lien d'accès rapide : invisible jusqu'à la navigation au clavier */
+.skip-link:focus {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  padding: 0.5rem 1rem;
+  background: var(--color-primary-dark);
+  color: #fff;
+  border-radius: 0.375rem;
 }

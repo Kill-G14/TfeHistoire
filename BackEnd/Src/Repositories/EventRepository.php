@@ -17,9 +17,18 @@ class EventRepository {
     return $this->pdo;
   }
 
+  // Savoir si un fichier image est déjà rattaché à un événement
+  public function isImageUsed(string $imageName): bool {
+    $query = "SELECT COUNT(*) FROM events WHERE image_event = :image_event";
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->bindParam(':image_event', $imageName);
+    $stmt->execute();
+    return (int) $stmt->fetchColumn() > 0;
+  }
+
   // Récupérer un événement par ID
   public function getEventById(int $id): ?Event {
-    $query = "SELECT * FROM events WHERE id = :id AND is_deleted = FALSE";
+    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events WHERE id = :id AND is_deleted = FALSE";
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
@@ -30,7 +39,7 @@ class EventRepository {
 
   // Récupérer tous les événements (approuvés uniquement)
   public function getAllEvents(): array {
-    $query = "SELECT * FROM events 
+    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
               WHERE is_deleted = FALSE AND is_approved = TRUE 
               ORDER BY date ASC";
     $stmt = $this->getPdo()->prepare($query);
@@ -39,9 +48,24 @@ class EventRepository {
     return $stmt->fetchAll();
   }
 
+  // Empreinte légère de la liste publique : change dès qu'un événement est ajouté,
+  // modifié, approuvé, rejeté ou supprimé (évite de renvoyer toute la liste pour comparer)
+  public function getPublicEventsFingerprint(): string {
+    $query = "SELECT COUNT(*) AS total,
+                     COALESCE(MAX(updated_at), '') AS last_update,
+                     COALESCE(SUM(UNIX_TIMESTAMP(updated_at)), 0) AS timestamps_sum
+              FROM events
+              WHERE is_deleted = FALSE AND is_approved = TRUE";
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->execute();
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    return $row['total'] . '|' . $row['last_update'] . '|' . $row['timestamps_sum'];
+  }
+
   // Récupérer tous les événements pour l'admin (tous les statuts)
   public function getAllEventsForAdmin(): array {
-    $query = "SELECT * FROM events 
+    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
               WHERE is_deleted = FALSE 
               ORDER BY created_at DESC";
     $stmt = $this->getPdo()->prepare($query);
@@ -52,7 +76,7 @@ class EventRepository {
 
   // Récupérer les événements en attente de modération
   public function getPendingEvents(): array {
-    $query = "SELECT * FROM events WHERE is_deleted = FALSE AND is_pending = TRUE ORDER BY created_at DESC";
+    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events WHERE is_deleted = FALSE AND is_pending = TRUE ORDER BY created_at DESC";
     $stmt = $this->getPdo()->prepare($query);
     $stmt->execute();
     $stmt->setFetchMode(PDO::FETCH_CLASS, Event::class);
@@ -61,7 +85,7 @@ class EventRepository {
 
   // Récupérer les événements par pays
   public function getEventsByCountry(string $country): array {
-    $query = "SELECT * FROM events 
+    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
               WHERE country = :country AND is_deleted = FALSE AND is_approved = TRUE 
               ORDER BY date ASC";
     $stmt = $this->getPdo()->prepare($query);
@@ -73,7 +97,7 @@ class EventRepository {
 
   // Récupérer les événements par catégorie
   public function getEventsByCategory(string $category): array {
-    $query = "SELECT * FROM events 
+    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
               WHERE category = :category AND is_deleted = FALSE AND is_approved = TRUE 
               ORDER BY date ASC";
     $stmt = $this->getPdo()->prepare($query);
@@ -85,7 +109,7 @@ class EventRepository {
 
   // Récupérer les événements par utilisateur
   public function getEventsByUserId(int $userId): array {
-    $query = "SELECT * FROM events 
+    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
               WHERE user_id = :user_id AND is_deleted = FALSE 
               ORDER BY date ASC";
     $stmt = $this->getPdo()->prepare($query);
@@ -117,11 +141,11 @@ class EventRepository {
     $stmt->bindParam(':category', $event->category);
     $stmt->bindParam(':ticket_quantity', $event->ticket_quantity, PDO::PARAM_INT);
     $stmt->bindParam(':image_event', $event->image_event);
-    
+
     if ($stmt->execute()) {
       return (int) $this->getPdo()->lastInsertId();
     }
-    
+
     return null;
   }
 
@@ -159,7 +183,7 @@ class EventRepository {
     $stmt->bindParam(':category', $event->category);
     $stmt->bindParam(':ticket_quantity', $event->ticket_quantity, PDO::PARAM_INT);
     $stmt->bindParam(':image_event', $event->image_event);
-    
+
     return $stmt->execute();
   }
 
@@ -192,7 +216,7 @@ class EventRepository {
   // Rechercher des événements
   public function searchEvents(string $search): array {
     $searchTerm = '%' . $search . '%';
-    $query = "SELECT * FROM events 
+    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
               WHERE (title LIKE :search 
               OR description LIKE :search 
               OR country LIKE :search 
@@ -200,7 +224,7 @@ class EventRepository {
               OR category LIKE :search)
               AND is_deleted = FALSE AND is_approved = TRUE
               ORDER BY date ASC";
-    
+
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':search', $searchTerm);
     $stmt->execute();
@@ -208,15 +232,18 @@ class EventRepository {
     return $stmt->fetchAll();
   }
 
-  // Mettre à jour la date et l'heure d'un événement
-  public function updateEventDateTime(int $eventId, string $newDate, string $newTime): bool {
-    $query = "UPDATE events 
-              SET date = :new_date, time = :new_time, has_pending_modification = FALSE, updated_at = NOW()
+  // Appliquer une modification approuvée (description NULL = demande antérieure, description inchangée)
+  public function applyEventModification(int $eventId, string $newDate, string $newTime, ?string $newDescription): bool {
+    $query = "UPDATE events
+              SET date = :new_date, time = :new_time,
+                  description = COALESCE(:new_description, description),
+                  has_pending_modification = FALSE, updated_at = NOW()
               WHERE id = :id AND is_deleted = FALSE";
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':id', $eventId, PDO::PARAM_INT);
     $stmt->bindParam(':new_date', $newDate);
     $stmt->bindParam(':new_time', $newTime);
+    $stmt->bindParam(':new_description', $newDescription);
     return $stmt->execute();
   }
 
@@ -262,7 +289,7 @@ class EventRepository {
 
   // Récupérer les utilisateurs ayant des réservations pour un événement
   public function getUsersWithReservations(int $eventId): array {
-    $query = "SELECT DISTINCT user.id, user.email, user.name, reservation.quantity, reservation.created_at as reservation_date
+    $query = "SELECT DISTINCT user.id, user.email, user.name, user.language, reservation.quantity, reservation.created_at as reservation_date
               FROM users user
               INNER JOIN reservations reservation ON user.id = reservation.user_id
               WHERE reservation.event_id = :event_id 

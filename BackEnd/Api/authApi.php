@@ -1,7 +1,7 @@
 <?php
 
 // Headers CORS
-header("Access-Control-Allow-Origin: *");
+require_once __DIR__ . '/cors.php';
 header("Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 header("Content-Type: application/json; charset=UTF-8");
@@ -67,6 +67,15 @@ switch ($request['action']) {
       break;
     }
     
+    // Les conditions d'utilisation doivent être acceptées (contrôle aussi côté serveur)
+    if (($request['accept_terms'] ?? false) !== true) {
+      $response = [
+        'success' => false,
+        'message' => 'Vous devez accepter les conditions d\'utilisation pour créer un compte'
+      ];
+      break;
+    }
+
     // Traiter l'inscription
     $response = $authService->register($request);
     
@@ -138,6 +147,19 @@ switch ($request['action']) {
     }
     break;
 
+  case 'updateLanguage':
+    if (!isset($request['token'])) {
+      $response = ['success' => false, 'message' => 'Token non fourni'];
+    } else {
+      $userId = $authService->checkToken($request['token']);
+      if (!$userId) {
+        $response = ['success' => false, 'message' => 'Token invalide'];
+      } else {
+        $response = $authService->updateLanguage($userId, $request['language'] ?? null);
+      }
+    }
+    break;
+
   case 'requestPasswordReset':
     // RATE LIMITING : Protection contre les abus de reset de mot de passe
     $email = $request['email'] ?? '';
@@ -151,7 +173,7 @@ switch ($request['action']) {
       break;
     }
     
-    $response = $passwordResetService->requestPasswordReset($email);
+    $response = $passwordResetService->requestPasswordReset($email, $request['language'] ?? null);
     
     // Enregistrer la tentative même en cas de succès (pour éviter l'énumération)
     RateLimiter::recordAttempt('password_reset', $email);

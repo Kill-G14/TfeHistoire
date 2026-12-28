@@ -1,5 +1,6 @@
 // Manager pour la gestion de l'authentification
 import { config } from "../config.js";
+import { t, getLanguage } from "../utils/i18n.js";
 
 class AuthManager {
   constructor() {
@@ -18,6 +19,8 @@ class AuthManager {
           action: "login",
           email: email,
           password: password,
+          // Langue du site retenue sur le compte : elle sert pour les e-mails
+          language: getLanguage(),
         }),
       });
 
@@ -25,13 +28,13 @@ class AuthManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
 
   // Inscription
-  async register(email, password, name) {
+  async register(email, password, name, acceptTerms = false) {
     try {
       const response = await fetch(`${this.apiUrl}/authApi.php`, {
         method: "POST",
@@ -42,7 +45,10 @@ class AuthManager {
           action: "register",
           email: email,
           password: password,
+          // Langue du site retenue sur le compte : elle sert pour les e-mails
+          language: getLanguage(),
           name: name,
+          accept_terms: acceptTerms,
         }),
       });
 
@@ -50,7 +56,7 @@ class AuthManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -60,7 +66,7 @@ class AuthManager {
     if (!token) {
       return {
         success: false,
-        message: "Token manquant",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -80,7 +86,7 @@ class AuthManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -90,7 +96,7 @@ class AuthManager {
     if (!token) {
       return {
         success: false,
-        message: "Token manquant",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -110,7 +116,7 @@ class AuthManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -120,7 +126,7 @@ class AuthManager {
     if (!token) {
       return {
         success: false,
-        message: "Token manquant",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -142,7 +148,7 @@ class AuthManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -158,6 +164,8 @@ class AuthManager {
         body: JSON.stringify({
           action: "requestPasswordReset",
           email: email,
+          // Langue du site au moment de la demande : celle de l'e-mail de réinitialisation
+          language: getLanguage(),
         }),
       });
 
@@ -165,7 +173,38 @@ class AuthManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
+      };
+    }
+  }
+
+  // Langue retenue sur le compte (langue des e-mails envoyés à l'utilisateur)
+  async updateLanguage(token, language) {
+    if (!token) {
+      return {
+        success: false,
+        message: t("common.notAuthenticated"),
+      };
+    }
+
+    try {
+      const response = await fetch(`${this.apiUrl}/authApi.php`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          action: "updateLanguage",
+          token: token,
+          language: language,
+        }),
+      });
+
+      return await response.json();
+    } catch (error) {
+      return {
+        success: false,
+        message: t("common.serverError"),
       };
     }
   }

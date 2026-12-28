@@ -1,5 +1,6 @@
 // Vue CreateEvent - Création d'événement
 
+import { config } from "../config.js";
 import { auth } from "../utils/auth.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
@@ -7,6 +8,7 @@ import EventManager from "../managers/EventManager.js";
 import { populateCountrySelect, countryCodes } from "../utils/countries.js";
 import {
   validateImageFile,
+  resizeImageForUpload,
   createImagePreview,
 } from "../validators/imageValidator.js";
 import {
@@ -14,12 +16,15 @@ import {
   clearFieldValidation,
 } from "../validators/formValidator.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { renderLoginRequiredPage } from "../components/loginModal.js";
+import { startModerationWatch } from "../utils/moderationWatcher.js";
+import { t } from "../utils/i18n.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "Créer un événement - MemoriaEventia",
-  description:
-    "Créez votre événement historique et partagez-le avec toute l'Europe",
+  title: t("createEvent.metaTitle"),
+  description: t("createEvent.metaDescription"),
+  noindex: true,
 };
 
 // Template HTML
@@ -28,18 +33,18 @@ const templateObjects = {};
 // Variables locales
 let createEventForm = null;
 let selectedImageFile = null;
+// Image choisie par l'utilisateur (avant réduction) : sert à recadrer une image portrait
+let originalImageFile = null;
 
 // Fonction mount (appelée lors du chargement de la vue)
 export async function mount(container, params) {
   // Vérifier si l'utilisateur est connecté
   if (!appState.get("isAuthenticated")) {
-    helpers.showToast(
-      "Vous devez être connecté pour créer un événement",
-      "error",
+    // Connexion puis retour automatique sur cette page (voir loginModal.js)
+    renderLoginRequiredPage(
+      container,
+      t("createEvent.loginRequired"),
     );
-    setTimeout(() => {
-      window.router.navigate("./");
-    }, 1500);
     return;
   }
 
@@ -51,7 +56,7 @@ export async function mount(container, params) {
 
   // Vérifier que le template est chargé
   if (!templateObjects["createEventView"]) {
-    helpers.showToast("Erreur de chargement de la page", "error");
+    helpers.showToast(t("calendar.pageLoadError"), "error");
     return;
   }
 
@@ -66,6 +71,61 @@ export async function mount(container, params) {
 
   // Attacher les événements
   attachEventListeners();
+
+  // Indicateur d'étapes
+  initSteps();
+}
+
+// Champs obligatoires de chaque étape : une étape est "complète" quand ils sont tous remplis
+const stepRequiredFields = {
+  "step-general": ["title", "description", "category", "imageEvent"],
+  "step-location": ["country", "city", "postalCode", "address"],
+  "step-datetime": ["date", "time"],
+  // Places et tarif : tout est optionnel, pas de coche
+  "step-places": [],
+};
+
+function isFieldFilled(fieldId) {
+  const field = document.getElementById(fieldId);
+  if (!field) return false;
+  if (field.type === "file") return field.files.length > 0;
+  return field.value.trim() !== "";
+}
+
+function updateSteps() {
+  document.querySelectorAll(".create-step").forEach((stepButton) => {
+    const fields = stepRequiredFields[stepButton.dataset.target] || [];
+    const isComplete = fields.length > 0 && fields.every(isFieldFilled);
+    const number = stepButton.querySelector(".create-step-number");
+
+    stepButton.classList.toggle("is-complete", isComplete);
+    if (number) {
+      // ✓ quand l'étape est complète, sinon son numéro
+      const index = Array.from(
+        document.querySelectorAll(".create-step"),
+      ).indexOf(stepButton);
+      number.textContent = isComplete ? "✓" : String(index + 1);
+    }
+  });
+}
+
+function initSteps() {
+  // Clic sur une étape : défilement vers la section correspondante
+  document.querySelectorAll(".create-step").forEach((stepButton) => {
+    stepButton.addEventListener("click", () => {
+      document
+        .getElementById(stepButton.dataset.target)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  const form = document.getElementById("createEventForm");
+  if (form) {
+    form.addEventListener("input", updateSteps);
+    form.addEventListener("change", updateSteps);
+  }
+
+  updateSteps();
 }
 
 // Fonction unmount (appelée avant de quitter la vue)
@@ -170,14 +230,14 @@ function clearAllValidation() {
 }
 
 // Fonction pour uploader l'image
-async function uploadImage(file) {
+async function uploadImage(file, token) {
   try {
     const formData = new FormData();
     formData.append("image", file);
+    // Le serveur n'accepte l'envoi que pour un utilisateur connecté
+    formData.append("token", token);
 
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     const response = await fetch(`${apiUrl}/uploadImageApi.php`, {
       method: "POST",
       body: formData,
@@ -187,8 +247,26 @@ async function uploadImage(file) {
   } catch (error) {
     return {
       success: false,
-      message: "Erreur de connexion au serveur",
+      message: t("common.serverError"),
     };
+  }
+}
+
+// Supprime côté serveur une image envoyée mais jamais rattachée à un événement
+async function deleteUploadedImage(filename, token) {
+  try {
+    const formData = new FormData();
+    formData.append("action", "delete");
+    formData.append("filename", filename);
+    formData.append("token", token);
+
+    const apiUrl = config.API_URL;
+    await fetch(`${apiUrl}/uploadImageApi.php`, {
+      method: "POST",
+      body: formData,
+    });
+  } catch (error) {
+    // Pas bloquant : l'image sera de toute façon remplacée au prochain envoi de l'utilisateur
   }
 }
 
@@ -243,7 +321,12 @@ async function tryGeocode(params) {
 // Gérer la suppression d'image
 function handleRemoveImage() {
   selectedImageFile = null;
-  uploadedImageFilename = null;
+  originalImageFile = null;
+
+  const framingControl = document.getElementById("framingControl");
+  if (framingControl) {
+    framingControl.style.display = "none";
+  }
 
   const imageInput = document.getElementById("imageEvent");
   const previewContainer = document.getElementById("imagePreview");
@@ -260,6 +343,9 @@ function handleRemoveImage() {
   if (previewContainer) {
     previewContainer.style.display = "none";
   }
+
+  // Vider le champ ne déclenche pas d'événement : on met l'indicateur d'étapes à jour
+  updateSteps();
 }
 
 // Gérer l'annulation
@@ -273,8 +359,10 @@ async function handleImageSelect(e) {
 
   if (!file) return;
 
-  // Valider le fichier image avec le validator dédié
-  const validation = await validateImageFile(file);
+  // Valider le fichier d'origine (type, signature) : il peut être lourd, il ne sera pas envoyé tel quel
+  const validation = await validateImageFile(file, {
+    maxSize: 25 * 1024 * 1024,
+  });
 
   if (!validation.valid) {
     helpers.showToast(validation.error, "error");
@@ -282,27 +370,84 @@ async function handleImageSelect(e) {
     return;
   }
 
-  // Stocker le fichier
-  selectedImageFile = file;
+  // Réduire l'image dans le navigateur : c'est ce fichier léger qui sera envoyé
+  const resized = await resizeImageForUpload(file);
+
+  if (!resized.file) {
+    helpers.showToast(resized.error, "error");
+    e.target.value = "";
+    return;
+  }
+
+  // Stocker le fichier réduit
+  selectedImageFile = resized.file;
+  originalImageFile = file;
 
   // Afficher l'aperçu avec la fonction utilitaire
   try {
-    const previewUrl = await createImagePreview(file);
+    const previewUrl = await createImagePreview(resized.file);
 
     const previewContainer = document.getElementById("imagePreview");
     const previewImg = document.getElementById("previewImg");
 
     if (previewImg) {
       previewImg.src = previewUrl;
+      previewImg.style.objectPosition = "50% 50%";
     }
+
+    // Image portrait : l'utilisateur peut choisir la partie visible dans le cadre 16/9
+    await setupFramingControl(file, previewImg);
 
     if (previewContainer) {
       previewContainer.style.display = "block";
     }
   } catch (error) {
-    helpers.showToast("Erreur lors de la création de l'aperçu", "error");
+    helpers.showToast(t("createEvent.previewError"), "error");
     e.target.value = "";
   }
+}
+
+// Affiche le curseur de cadrage pour une image portrait et l'applique à l'aperçu puis au fichier envoyé
+async function setupFramingControl(file, previewImg) {
+  const framingControl = document.getElementById("framingControl");
+  const framingRange = document.getElementById("framingRange");
+  if (!framingControl || !framingRange) return;
+
+  let isPortrait = false;
+  try {
+    const bitmap = await createImageBitmap(file);
+    isPortrait = bitmap.height > bitmap.width;
+    bitmap.close();
+  } catch (error) {
+    isPortrait = false;
+  }
+
+  framingControl.style.display = isPortrait ? "block" : "none";
+  framingRange.value = 50;
+  if (!isPortrait) return;
+
+  // L'aperçu utilise l'image d'origine pour que le cadrage soit visible en direct
+  if (previewImg) {
+    previewImg.src = await createImagePreview(file);
+  }
+
+  framingRange.oninput = () => {
+    if (previewImg) {
+      previewImg.style.objectPosition = `50% ${framingRange.value}%`;
+    }
+  };
+
+  // Au relâchement du curseur : on régénère le fichier envoyé avec le nouveau cadrage
+  framingRange.onchange = async () => {
+    const resized = await resizeImageForUpload(originalImageFile, {
+      portraitOffset: framingRange.value / 100,
+    });
+    if (resized.file) {
+      selectedImageFile = resized.file;
+    } else {
+      helpers.showToast(resized.error, "error");
+    }
+  };
 }
 
 // Gérer la soumission du formulaire
@@ -319,10 +464,10 @@ async function handleSubmit(e) {
     setFieldError(
       imageInput,
       imageError,
-      "Veuillez sélectionner une image pour votre événement",
+      t("createEvent.imageRequired"),
     );
     helpers.showToast(
-      "Veuillez sélectionner une image pour votre événement",
+      t("createEvent.imageRequired"),
       "error",
     );
     return;
@@ -333,7 +478,7 @@ async function handleSubmit(e) {
   if (submitBtn) {
     submitBtn.disabled = true;
     submitBtn.innerHTML =
-      '<i class="bi bi-hourglass-split"></i> Géolocalisation...';
+      `<i class="bi bi-hourglass-split"></i> ${t("createEvent.geolocating")}`;
   }
 
   // Étape 1 : Géocoder l'adresse pour obtenir latitude/longitude
@@ -351,12 +496,12 @@ async function handleSubmit(e) {
 
   if (!geocodeResult.success) {
     helpers.showToast(
-      "Adresse non localisée : l'événement sera créé mais n'apparaîtra pas sur la carte. Vous pourrez la corriger plus tard.",
+      t("createEvent.addressNotLocated"),
       "warning",
     );
   } else if (!geocodeResult.precise) {
     helpers.showToast(
-      "Adresse localisée approximativement (ville). Vous pouvez préciser l'adresse plus tard si besoin.",
+      t("createEvent.addressApproximate"),
       "info",
     );
   }
@@ -364,10 +509,9 @@ async function handleSubmit(e) {
   // Étape 2 : Créer l'événement SANS image
   if (submitBtn) {
     submitBtn.innerHTML =
-      '<i class="bi bi-hourglass-split"></i> Création de l\'événement...';
+      `<i class="bi bi-hourglass-split"></i> ${t("createEvent.creating")}`;
   }
 
-  // Tous les événements sont gratuits (système de réservations sans paiement)
   const ticketQuantityInput = document.getElementById("ticketQuantity");
   const eventData = {
     title: document.getElementById("title").value,
@@ -398,7 +542,7 @@ async function handleSubmit(e) {
 
     // Toast avec le message d'erreur général
     helpers.showToast(
-      createResult.message || "Erreur lors de la création de l'événement",
+      createResult.message || t("createEvent.createError"),
       "error",
     );
 
@@ -406,23 +550,26 @@ async function handleSubmit(e) {
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.innerHTML =
-        '<i class="bi bi-check-circle"></i> Créer l\'événement';
+        `<i class="bi bi-check-circle"></i> ${t("createEvent.submit")}`;
     }
     return; // STOP ICI - pas d'upload d'image
   }
 
+  // L'événement est en attente : surveiller sa validation par un admin
+  startModerationWatch();
+
   // Étape 3 : Upload de l'image (événement créé avec succès)
   if (submitBtn) {
     submitBtn.innerHTML =
-      '<i class="bi bi-hourglass-split"></i> Upload de l\'image...';
+      `<i class="bi bi-hourglass-split"></i> ${t("createEvent.uploading")}`;
   }
 
-  const uploadResult = await uploadImage(selectedImageFile);
+  const uploadResult = await uploadImage(selectedImageFile, token);
 
   if (!uploadResult.success) {
     // L'événement est créé mais sans image
     helpers.showToast(
-      "Événement créé mais l'image n'a pas pu être uploadée. Vous pouvez la modifier plus tard.",
+      t("createEvent.uploadFailed"),
       "warning",
     );
     setTimeout(() => {
@@ -434,10 +581,14 @@ async function handleSubmit(e) {
   // Étape 4 : Mettre à jour l'événement avec l'image
   if (submitBtn) {
     submitBtn.innerHTML =
-      '<i class="bi bi-hourglass-split"></i> Finalisation...';
+      `<i class="bi bi-hourglass-split"></i> ${t("createEvent.finalizing")}`;
   }
 
   const eventId = createResult.data?.id;
+  if (!eventId) {
+    // Pas d'identifiant d'événement : l'image ne pourra pas être rattachée
+    await deleteUploadedImage(uploadResult.data.filename, token);
+  }
   if (eventId) {
     // Envoyer tous les champs + l'image pour passer la validation backend
     const updateData = {
@@ -448,9 +599,12 @@ async function handleSubmit(e) {
     const updateResult = await EventManager.update(eventId, updateData, token);
 
     if (!updateResult.success) {
+      // L'image envoyée n'est rattachée à aucun événement : on la supprime du serveur
+      await deleteUploadedImage(uploadResult.data.filename, token);
+
       // L'événement est créé mais l'image n'a pas pu être associée
       helpers.showToast(
-        "Événement créé mais l'image n'a pas pu être associée. Vous pouvez la modifier plus tard.",
+        t("createEvent.attachFailed"),
         "warning",
       );
       setTimeout(() => {
@@ -461,7 +615,7 @@ async function handleSubmit(e) {
   }
 
   // Succès complet
-  helpers.showToast("Événement créé avec succès !", "success");
+  helpers.showToast(t("createEvent.success"), "success");
   setTimeout(() => {
     window.router.navigate("/profile?section=events");
   }, 1000);

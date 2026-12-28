@@ -20,7 +20,7 @@ class EventService {
   // Récupérer tous les événements
   public function getAllEvents(): array {
     $events = $this->eventRepository->getAllEvents();
-    
+
     $eventDTOs = array_map(function($event) {
       return (new EventDTO($event))->toArray();
     }, $events);
@@ -32,10 +32,18 @@ class EventService {
     ];
   }
 
+  // Empreinte de la liste publique : le front la compare avant de recharger les événements
+  public function getEventsFingerprint(): array {
+    return [
+      'success' => true,
+      'data' => ['fingerprint' => $this->eventRepository->getPublicEventsFingerprint()]
+    ];
+  }
+
   // Récupérer tous les événements pour l'admin (tous les statuts)
   public function getAllEventsForAdmin(): array {
     $events = $this->eventRepository->getAllEventsForAdmin();
-    
+
     $eventDTOs = array_map(function($event) {
       return (new EventDTO($event))->toArray();
     }, $events);
@@ -68,7 +76,7 @@ class EventService {
   // Récupérer les événements par pays
   public function getEventsByCountry(string $country): array {
     $events = $this->eventRepository->getEventsByCountry($country);
-    
+
     $eventDTOs = array_map(function($event) {
       return (new EventDTO($event))->toArray();
     }, $events);
@@ -83,7 +91,7 @@ class EventService {
   // Récupérer les événements par catégorie
   public function getEventsByCategory(string $category): array {
     $events = $this->eventRepository->getEventsByCategory($category);
-    
+
     $eventDTOs = array_map(function($event) {
       return (new EventDTO($event))->toArray();
     }, $events);
@@ -98,7 +106,7 @@ class EventService {
   // Récupérer les événements créés par un utilisateur
   public function getEventsByUserId(int $userId): array {
     $events = $this->eventRepository->getEventsByUserId($userId);
-    
+
     $eventDTOs = array_map(function($event) {
       return (new EventDTO($event))->toArray();
     }, $events);
@@ -278,7 +286,7 @@ class EventService {
   // Rechercher des événements
   public function searchEvents(string $search): array {
     $events = $this->eventRepository->searchEvents($search);
-    
+
     $eventDTOs = array_map(function($event) {
       return (new EventDTO($event))->toArray();
     }, $events);
@@ -293,7 +301,7 @@ class EventService {
   // Récupérer les événements en attente (admin)
   public function getPendingEvents(): array {
     $events = $this->eventRepository->getPendingEvents();
-    
+
     $eventDTOs = array_map(function($event) {
       return (new EventDTO($event))->toArray();
     }, $events);

@@ -9,12 +9,13 @@
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="loginModalLabel">Bienvenue</h5>
+          <h5 class="modal-title" id="loginModalLabel" data-i18n="login.welcome">Bienvenue</h5>
           <button
             type="button"
             class="btn-close"
             data-bs-dismiss="modal"
             aria-label="Close"
+            data-i18n-aria-label="common.close"
           ></button>
         </div>
         <div class="modal-body">
@@ -28,7 +29,7 @@
                 type="button"
                 role="tab"
               >
-                Connexion
+                <span data-i18n="login.loginTab">Connexion</span>
               </button>
             </li>
             <li class="nav-item flex-fill" role="presentation">
@@ -40,7 +41,7 @@
                 type="button"
                 role="tab"
               >
-                Inscription
+                <span data-i18n="login.registerTab">Inscription</span>
               </button>
             </li>
           </ul>
@@ -54,18 +55,19 @@
             >
               <form id="loginForm">
                 <div class="mb-3">
-                  <label for="loginEmail" class="form-label">Email</label>
+                  <label for="loginEmail" class="form-label" data-i18n="login.email">Email</label>
                   <input
                     type="email"
                     class="form-control"
                     id="loginEmail"
                     placeholder="votre@email.com"
+                    data-i18n-placeholder="login.emailPlaceholder"
                     required
                   />
                   <div class="invalid-feedback" id="loginEmailError"></div>
                 </div>
                 <div class="mb-3">
-                  <label for="loginPassword" class="form-label"
+                  <label for="loginPassword" class="form-label" data-i18n="login.password"
                     >Mot de passe</label
                   >
                   <input
@@ -82,11 +84,12 @@
                     href="#"
                     class="text-decoration-none small"
                     id="forgotPasswordLink"
+                    data-i18n="login.forgotPassword"
                     >Mot de passe oublié ?</a
                   >
                 </div>
                 <button type="submit" class="btn btn-primary w-100">
-                  Se connecter
+                  <span data-i18n="login.submit">Se connecter</span>
                 </button>
               </form>
             </div>
@@ -95,7 +98,7 @@
             <div class="tab-pane fade" id="register-content" role="tabpanel">
               <form id="registerForm">
                 <div class="mb-3">
-                  <label for="registerName" class="form-label"
+                  <label for="registerName" class="form-label" data-i18n="login.fullName"
                     >Nom complet</label
                   >
                   <input
@@ -103,23 +106,25 @@
                     class="form-control"
                     id="registerName"
                     placeholder="Jean Dupont"
+                    data-i18n-placeholder="login.fullNamePlaceholder"
                     required
                   />
                   <div class="invalid-feedback" id="registerNameError"></div>
                 </div>
                 <div class="mb-3">
-                  <label for="registerEmail" class="form-label">Email</label>
+                  <label for="registerEmail" class="form-label" data-i18n="login.email">Email</label>
                   <input
                     type="email"
                     class="form-control"
                     id="registerEmail"
                     placeholder="votre@email.com"
+                    data-i18n-placeholder="login.emailPlaceholder"
                     required
                   />
                   <div class="invalid-feedback" id="registerEmailError"></div>
                 </div>
                 <div class="mb-3">
-                  <label for="registerPassword" class="form-label"
+                  <label for="registerPassword" class="form-label" data-i18n="login.password"
                     >Mot de passe</label
                   >
                   <input
@@ -134,13 +139,35 @@
                     id="registerPasswordError"
                   ></div>
                 </div>
+                <div class="form-check mb-3">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="registerAcceptTerms"
+                    required
+                  />
+                  <label
+                    class="form-check-label small"
+                    for="registerAcceptTerms"
+                    data-i18n-html="login.acceptTerms"
+                  >
+                    J'ai lu et j'accepte les
+                    <a href="terms" target="_blank" rel="noopener"
+                      >conditions d'utilisation</a
+                    >
+                    et la
+                    <a href="privacy" target="_blank" rel="noopener"
+                      >politique de confidentialité</a
+                    >.
+                  </label>
+                </div>
                 <button
                   type="submit"
                   class="btn btn-primary w-100"
                   id="registerSubmitBtn"
                   disabled
                 >
-                  S'inscrire
+                  <span data-i18n="login.register">S'inscrire</span>
                 </button>
               </form>
             </div>
@@ -162,35 +189,37 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="forgotPasswordModalLabel">
-            <i class="bi bi-lock-fill me-2"></i>Réinitialiser le mot de passe
+            <i class="bi bi-lock-fill me-2"></i><span data-i18n="forgotPassword.title">Réinitialiser le mot de passe</span>
           </h5>
           <button
             type="button"
             class="btn-close"
             data-bs-dismiss="modal"
             aria-label="Close"
+            data-i18n-aria-label="common.close"
           ></button>
         </div>
         <div class="modal-body">
-          <p class="text-muted mb-4">
+          <p class="text-muted mb-4" data-i18n="forgotPassword.intro">
             Entrez votre adresse email pour réinitialiser votre mot de passe.
           </p>
           <form id="forgotPasswordForm">
             <div class="mb-3">
-              <label for="forgotEmail" class="form-label">Email</label>
+              <label for="forgotEmail" class="form-label" data-i18n="login.email">Email</label>
               <input
                 type="email"
                 class="form-control"
                 id="forgotEmail"
                 placeholder="votre@email.com"
+                data-i18n-placeholder="login.emailPlaceholder"
                 required
               />
               <div class="invalid-feedback" id="forgotEmailError"></div>
             </div>
             <div class="d-grid gap-2">
               <button type="submit" class="btn btn-primary">
-                <i class="bi bi-send me-2"></i>Envoyer le lien de
-                réinitialisation
+                <i class="bi bi-send me-2"></i><span data-i18n="forgotPassword.sendLink">Envoyer le lien de
+                réinitialisation</span>
               </button>
             </div>
           </form>

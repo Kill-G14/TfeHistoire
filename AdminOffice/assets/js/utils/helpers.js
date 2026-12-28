@@ -234,6 +234,13 @@ export const helpers = {
     });
   },
 
+  // Échapper un texte saisi par un utilisateur avant de l'insérer dans du HTML
+  escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text ?? "";
+    return div.innerHTML;
+  },
+
   // Afficher une modale d'information (alert)
   showAlert(title, message, type = "info", buttonText = "OK") {
     return new Promise((resolve) => {

@@ -3,6 +3,7 @@
 import { helpers } from "../utils/helpers.js";
 import { loadHTMLTemplate } from "../utils/templateLoader.js";
 import ContactManager from "../managers/ContactManager.js";
+import { t } from "../utils/i18n.js";
 import {
   setFieldError,
   clearFieldValidation,
@@ -10,9 +11,8 @@ import {
 
 // Métadonnées de la vue
 export const meta = {
-  title: "Contact - MemoriaEventia",
-  description:
-    "Contactez l'équipe MemoriaEventia pour toute question ou remarque.",
+  title: t("contact.metaTitle"),
+  description: t("contact.metaDescription"),
 };
 
 // Template HTML
@@ -39,9 +39,6 @@ export async function mount(container, params) {
 
   // Attacher les événements
   attachEventListeners();
-
-  // Scroll en haut de la page
-  window.scrollTo(0, 0);
 }
 
 // Fonction unmount (appelée avant de quitter la vue)
@@ -102,7 +99,7 @@ async function handleSubmit(e) {
   const submitBtn = contactForm.querySelector('button[type="submit"]');
   if (submitBtn) {
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Envoi en cours...';
+    submitBtn.innerHTML = `<i class="bi bi-hourglass-split"></i> ${t("common.sending")}`;
   }
 
   const data = {
@@ -120,28 +117,31 @@ async function handleSubmit(e) {
     }
 
     helpers.showToast(
-      result.message || "Erreur lors de l'envoi de votre message",
+      result.message || t("contact.error"),
       "error",
     );
 
     if (submitBtn) {
       submitBtn.disabled = false;
-      submitBtn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Envoyer le message';
+      submitBtn.innerHTML = `<i class="bi bi-send-fill me-2"></i>${t("contact.send")}`;
     }
     return;
   }
 
-  helpers.showToast(result.message || "Votre message a bien été envoyé", "success");
+  // Message du front : celui de l'API reste en français
+  helpers.showToast(t("contact.success"), "success");
   contactForm.reset();
 
   const successMessage = document.getElementById("contactSuccessMessage");
   if (successMessage) {
     successMessage.classList.remove("d-none");
+    // Le formulaire est long : on amène le message de succès à l'écran
+    successMessage.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   if (submitBtn) {
     submitBtn.disabled = false;
-    submitBtn.innerHTML = '<i class="bi bi-send-fill me-2"></i>Envoyer le message';
+    submitBtn.innerHTML = `<i class="bi bi-send-fill me-2"></i>${t("contact.send")}`;
   }
 }
 

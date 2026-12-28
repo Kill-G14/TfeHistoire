@@ -1,10 +1,33 @@
 // Manager pour la gestion des événements
 import { helpers } from "../utils/helpers.js";
 import { config } from "../config.js";
+import { t } from "../utils/i18n.js";
 
 class EventManager {
   constructor() {
     this.apiUrl = config.API_URL;
+  }
+
+  // Empreinte de la liste publique (très légère) : sert à savoir si un rechargement est utile
+  async getFingerprint() {
+    try {
+      const response = await fetch(`${this.apiUrl}/eventsApi.php`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          action: "getFingerprint",
+        }),
+      });
+
+      return await response.json();
+    } catch (error) {
+      return {
+        success: false,
+        message: t("common.serverError"),
+      };
+    }
   }
 
   // Récupérer tous les événements
@@ -31,7 +54,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -61,7 +84,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -71,7 +94,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -99,7 +122,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -109,7 +132,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -138,7 +161,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -148,7 +171,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -169,7 +192,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -199,7 +222,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -229,7 +252,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -259,7 +282,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -269,7 +292,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -296,17 +319,17 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
 
   // Demander une modification de date/heure pour un événement
-  async requestModification(eventId, newDate, newTime, token) {
+  async requestModification(eventId, newDate, newTime, newDescription, token) {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -322,6 +345,7 @@ class EventManager {
           event_id: eventId,
           new_date: newDate,
           new_time: newTime,
+          new_description: newDescription,
         }),
       });
 
@@ -329,7 +353,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -339,7 +363,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -361,7 +385,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }

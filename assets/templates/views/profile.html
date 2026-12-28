@@ -18,19 +18,28 @@
             data-bs-toggle="modal"
             data-bs-target="#changePasswordModal"
           >
-            Modifier le mot de passe
+            <span data-i18n="profile.changePassword">Modifier le mot de passe</span>
           </button>
         </div>
       </div>
     </div>
 
     <!-- Statistiques cliquables -->
-    <div class="row g-4 mb-4">
+    <div
+      class="row g-4 mb-4"
+      role="tablist"
+      aria-label="Sections du profil"
+      data-i18n-aria-label="profile.sections"
+    >
       <div class="col-md-4">
         <button
           class="profile-stat-card stat-card-btn w-100"
           data-section="events"
           type="button"
+          role="tab"
+          id="tab-events"
+          aria-controls="section-events"
+          aria-selected="false"
         >
           <div class="d-flex align-items-center gap-3">
             <div class="stat-icon">
@@ -38,7 +47,7 @@
             </div>
             <div>
               <h3 class="stat-number mb-0" id="statEvents">0</h3>
-              <p class="stat-label mb-0">Événements créés</p>
+              <p class="stat-label mb-0" data-i18n="profile.eventsCreated">Événements créés</p>
             </div>
           </div>
         </button>
@@ -48,6 +57,10 @@
           class="profile-stat-card stat-card-btn w-100"
           data-section="reservations"
           type="button"
+          role="tab"
+          id="tab-reservations"
+          aria-controls="section-reservations"
+          aria-selected="false"
         >
           <div class="d-flex align-items-center gap-3">
             <div class="stat-icon">
@@ -55,7 +68,7 @@
             </div>
             <div>
               <h3 class="stat-number mb-0" id="statReservations">0</h3>
-              <p class="stat-label mb-0">Réservations</p>
+              <p class="stat-label mb-0" data-i18n="profile.reservations">Réservations</p>
             </div>
           </div>
         </button>
@@ -65,6 +78,10 @@
           class="profile-stat-card stat-card-btn w-100 active"
           data-section="favorites"
           type="button"
+          role="tab"
+          id="tab-favorites"
+          aria-controls="section-favorites"
+          aria-selected="true"
         >
           <div class="d-flex align-items-center gap-3">
             <div class="stat-icon">
@@ -72,7 +89,7 @@
             </div>
             <div>
               <h3 class="stat-number mb-0" id="statFavorites">0</h3>
-              <p class="stat-label mb-0">Favoris</p>
+              <p class="stat-label mb-0" data-i18n="profile.favorites">Favoris</p>
             </div>
           </div>
         </button>
@@ -80,7 +97,9 @@
     </div>
 
     <!-- Section Mes Événements (cachée par défaut) -->
-    <div class="profile-section" id="section-events" style="display: none">
+    <div class="profile-section" id="section-events"
+      role="tabpanel"
+      aria-labelledby="tab-events" style="display: none">
       <div class="profile-section-card">
         <div class="section-header">
           <div
@@ -90,17 +109,17 @@
               <div class="section-icon">
                 <i class="bi bi-calendar-event text-primary"></i>
               </div>
-              <h2 class="section-title mb-0">Mes Événements</h2>
+              <h2 class="section-title mb-0" data-i18n="profile.myEvents">Mes Événements</h2>
             </div>
             <a href="/create-event" data-link class="btn btn-primary">
-              <i class="bi bi-plus-lg me-2"></i>Créer un événement
+              <i class="bi bi-plus-lg me-2"></i><span data-i18n="nav.createEvent">Créer un événement</span>
             </a>
           </div>
         </div>
         <div class="section-content" id="userEvents">
           <div class="empty-state-small">
             <i class="bi bi-calendar-x text-muted fs-1 mb-2"></i>
-            <p class="text-muted mb-3">
+            <p class="text-muted mb-3" data-i18n="profile.noEvents">
               Vous n'avez pas encore créé d'événements
             </p>
             <a
@@ -108,7 +127,7 @@
               data-link
               class="btn btn-outline-primary btn-sm"
             >
-              <i class="bi bi-plus-lg me-2"></i>Créer mon événement
+              <i class="bi bi-plus-lg me-2"></i><span data-i18n="profile.createMyEvent">Créer mon événement</span>
             </a>
           </div>
         </div>
@@ -119,6 +138,8 @@
     <div
       class="profile-section"
       id="section-reservations"
+      role="tabpanel"
+      aria-labelledby="tab-reservations"
       style="display: none"
     >
       <div class="profile-section-card">
@@ -127,17 +148,17 @@
             <div class="section-icon">
               <i class="bi bi-ticket-perforated text-success"></i>
             </div>
-            <h2 class="section-title mb-0">Mes Réservations</h2>
+            <h2 class="section-title mb-0" data-i18n="profile.myReservations">Mes Réservations</h2>
           </div>
         </div>
         <div class="section-content" id="userReservations">
           <div class="empty-state-small">
             <i class="bi bi-ticket text-muted fs-1 mb-2"></i>
-            <p class="text-muted mb-3">
+            <p class="text-muted mb-3" data-i18n="profile.noReservations">
               Vous n'avez pas encore de réservations
             </p>
             <a href="./" data-link class="btn btn-outline-primary btn-sm">
-              <i class="bi bi-search me-2"></i>Découvrir les événements
+              <i class="bi bi-search me-2"></i><span data-i18n="home.discover">Découvrir les événements</span>
             </a>
           </div>
         </div>
@@ -145,20 +166,22 @@
     </div>
 
     <!-- Section Mes Favoris (affichée par défaut) -->
-    <div class="profile-section" id="section-favorites">
+    <div class="profile-section" id="section-favorites"
+      role="tabpanel"
+      aria-labelledby="tab-favorites">
       <div class="profile-section-card">
         <div class="section-header">
           <div class="d-flex align-items-center gap-3 mb-3">
             <div class="section-icon">
               <i class="bi bi-heart-fill text-warning"></i>
             </div>
-            <h2 class="section-title mb-0">Mes Favoris</h2>
+            <h2 class="section-title mb-0" data-i18n="profile.myFavorites">Mes Favoris</h2>
           </div>
         </div>
         <div class="section-content" id="userFavorites">
           <div class="empty-state-small">
             <i class="bi bi-heart text-muted fs-1 mb-2"></i>
-            <p class="text-muted mb-0">Aucun événement en favoris</p>
+            <p class="text-muted mb-0" data-i18n="profile.noFavorites">Aucun événement en favoris</p>
           </div>
         </div>
       </div>
@@ -167,7 +190,7 @@
     <!-- Bouton retour -->
     <div class="text-center mt-5">
       <a href="./" data-link class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-2"></i>Retour à l'accueil
+        <i class="bi bi-arrow-left me-2"></i><span data-i18n="notFound.backHome">Retour à l'accueil</span>
       </a>
     </div>
   </div>
@@ -188,13 +211,14 @@
             id="changePasswordModalLabel"
           >
             <i class="bi bi-exclamation-triangle-fill"></i>
-            Réinitialiser le mot de passe
+            <span data-i18n="forgotPassword.title">Réinitialiser le mot de passe</span>
           </h5>
           <button
             type="button"
             class="btn-close btn-close-white"
             data-bs-dismiss="modal"
             aria-label="Close"
+            data-i18n-aria-label="common.close"
           ></button>
         </div>
         <div class="modal-body p-4">
@@ -205,7 +229,7 @@
                 style="font-size: 4rem; opacity: 0.8"
               ></i>
             </div>
-            <h6 class="text-dark mb-3">
+            <h6 class="text-dark mb-3" data-i18n="profile.resetQuestion">
               Êtes-vous sûr de vouloir réinitialiser votre mot de passe ?
             </h6>
           </div>
@@ -214,11 +238,11 @@
             <div class="d-flex align-items-start gap-2">
               <i class="bi bi-info-circle-fill text-warning fs-5"></i>
               <div>
-                <strong class="d-block mb-1"
+                <strong class="d-block mb-1" data-i18n="profile.resetCodeNotice"
                   >Un code de vérification sera envoyé à votre adresse
                   email.</strong
                 >
-                <small class="text-muted"
+                <small class="text-muted" data-i18n="profile.resetLogoutNotice"
                   >Vous serez déconnecté après la réinitialisation et devrez
                   vous reconnecter avec votre nouveau mot de passe.</small
                 >
@@ -232,14 +256,14 @@
             class="btn btn-outline-secondary"
             data-bs-dismiss="modal"
           >
-            <i class="bi bi-x-circle me-2"></i>Non
+            <i class="bi bi-x-circle me-2"></i><span data-i18n="common.no">Non</span>
           </button>
           <button
             type="button"
             class="btn btn-danger"
             id="btnConfirmPasswordReset"
           >
-            <i class="bi bi-check-circle me-2"></i>Oui
+            <i class="bi bi-check-circle me-2"></i><span data-i18n="common.yes">Oui</span>
           </button>
         </div>
       </div>

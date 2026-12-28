@@ -1,51 +1,95 @@
 <template id="homeView">
-  <div class="container py-5">
-    <!-- Hero Section -->
-    <div class="text-center mb-5">
-      <h1 class="page-title">Festivités Historiques d'Europe</h1>
-      <p class="page-subtitle">
-        Découvrez et participez aux plus grandes célébrations historiques à
-        travers l'Europe
-      </p>
+  <div class="home-layout">
+    <!-- Vidéos décoratives dans les marges (grands écrans uniquement, source chargée par home.js) -->
+    <div class="home-side-video home-side-video--left" aria-hidden="true">
+      <div class="home-side-video__frame">
+        <video
+          muted
+          loop
+          playsinline
+          preload="none"
+          disablepictureinpicture
+          data-src="assets/videos/01-village-artisanat.mp4"
+        ></video>
+      </div>
+    </div>
+    <div class="home-side-video home-side-video--right" aria-hidden="true">
+      <div class="home-side-video__frame">
+        <video
+          muted
+          loop
+          playsinline
+          preload="none"
+          disablepictureinpicture
+          data-src="assets/videos/02-voyage-aventure.mp4"
+        ></video>
+      </div>
     </div>
 
-    <!-- Filters -->
-    <div class="filterContainer mb-4">
-      <div class="mb-3">
-        <div class="position-relative">
-          <i
-            class="bi bi-search position-absolute top-50 translate-middle-y ms-3 text-muted"
-          ></i>
-          <input
-            type="text"
-            class="form-control ps-5"
-            id="searchInput"
-            placeholder="Rechercher un événement, une ville..."
-          />
+    <div class="container py-5">
+      <!-- Hero Section -->
+      <section class="hero text-center mb-5">
+        <h1 class="page-title" data-i18n="home.title">Festivités Historiques d'Europe</h1>
+        <p class="page-subtitle" data-i18n="home.subtitle">
+          Découvrez et participez aux plus grandes célébrations historiques à
+          travers l'Europe
+        </p>
+        <div class="hero-actions d-flex flex-wrap justify-content-center gap-3">
+          <a href="#eventsSection" class="btn btn-primary btn-lg" id="heroDiscover">
+            <i class="bi bi-compass me-2"></i><span data-i18n="home.discover">Découvrir les événements</span>
+          </a>
+          <a href="/create-event" data-link class="btn btn-outline-primary btn-lg">
+            <i class="bi bi-plus-circle me-2"></i><span data-i18n="home.propose">Proposer un événement</span>
+          </a>
         </div>
-      </div>
+      </section>
 
-      <div class="row g-3">
-        <div class="col-md-6">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-funnel text-muted"></i>
-            <select class="form-select" id="countrySelect">
-              <option value="all">Tous les pays</option>
+      <!-- Filters -->
+      <!-- La recherche texte est dans le header (components/header.html) -->
+      <div class="filterContainer mb-4">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-funnel text-muted"></i>
+              <select class="form-select" id="countrySelect">
+                <option value="all" data-i18n="filters.allCountries">Tous les pays</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <select class="form-select" id="categorySelect">
+              <option value="all" data-i18n="filters.allCategories">Toutes les catégories</option>
             </select>
           </div>
         </div>
+      </div>
 
-        <div class="col-md-6">
-          <select class="form-select" id="categorySelect">
-            <option value="all">Toutes les catégories</option>
+      <!-- Compteur de résultats et tri -->
+      <div class="results-bar mb-4" id="eventsSection">
+        <p class="mb-0 fw-semibold results-count" id="resultsCount" aria-live="polite"></p>
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm results-reset"
+          id="resetFiltersBtn"
+          hidden
+        >
+          <i class="bi bi-x-circle me-1"></i><span data-i18n="filters.reset">Réinitialiser les filtres</span>
+        </button>
+        <div class="results-sort d-flex align-items-center gap-2">
+          <label for="sortSelect" class="form-label mb-0 text-nowrap" data-i18n="home.sortBy">Trier par</label>
+          <select class="form-select" id="sortSelect">
+            <option value="date-asc" data-i18n="home.sortDateAsc">Date (la plus proche)</option>
+            <option value="date-desc" data-i18n="home.sortDateDesc">Date (la plus lointaine)</option>
+            <option value="city-asc" data-i18n="home.sortCity">Ville (A à Z)</option>
           </select>
         </div>
       </div>
-    </div>
 
-    <!-- Events List -->
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="eventsList">
-      <!-- Les cartes d'événements seront injectées ici -->
+      <!-- Events List -->
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="eventsList">
+        <!-- Les cartes d'événements seront injectées ici -->
+      </div>
     </div>
   </div>
 </template>

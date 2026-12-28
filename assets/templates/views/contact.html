@@ -7,8 +7,8 @@
           class="bi bi-envelope-fill text-primary"
           style="font-size: 4rem"
         ></i>
-        <h1 class="display-5 fw-bold text-primary mt-3">Contactez-nous</h1>
-        <p class="lead text-muted">
+        <h1 class="page-title mt-3" data-i18n="nav.contact">Contactez-nous</h1>
+        <p class="lead text-muted" data-i18n="contact.intro">
           Une question, une remarque ? Écrivez-nous, nous vous répondrons dès
           que possible.
         </p>
@@ -22,12 +22,12 @@
             class="alert alert-success d-none"
             role="alert"
           >
-            <i class="bi bi-check-circle-fill me-2"></i>Votre message a bien
-            été envoyé. Nous vous répondrons dans les meilleurs délais.
+            <i class="bi bi-check-circle-fill me-2"></i><span data-i18n="contact.successLong">Votre message a bien
+            été envoyé. Nous vous répondrons dans les meilleurs délais.</span>
           </div>
           <form id="contactForm" novalidate>
             <div class="mb-3">
-              <label for="contactName" class="form-label">Nom</label>
+              <label for="contactName" class="form-label" data-i18n="contact.name">Nom</label>
               <input
                 type="text"
                 class="form-control"
@@ -39,7 +39,7 @@
             </div>
 
             <div class="mb-3">
-              <label for="contactEmail" class="form-label">Email</label>
+              <label for="contactEmail" class="form-label" data-i18n="login.email">Email</label>
               <input
                 type="email"
                 class="form-control"
@@ -51,7 +51,7 @@
             </div>
 
             <div class="mb-3">
-              <label for="contactSubject" class="form-label">Sujet</label>
+              <label for="contactSubject" class="form-label" data-i18n="contact.subject">Sujet</label>
               <input
                 type="text"
                 class="form-control"
@@ -63,7 +63,7 @@
             </div>
 
             <div class="mb-4">
-              <label for="contactMessage" class="form-label">Message</label>
+              <label for="contactMessage" class="form-label" data-i18n="contact.message">Message</label>
               <textarea
                 class="form-control"
                 id="contactMessage"
@@ -76,7 +76,7 @@
 
             <div class="d-grid">
               <button type="submit" class="btn btn-primary btn-lg">
-                <i class="bi bi-send-fill me-2"></i>Envoyer le message
+                <i class="bi bi-send-fill me-2"></i><span data-i18n="contact.send">Envoyer le message</span>
               </button>
             </div>
           </form>

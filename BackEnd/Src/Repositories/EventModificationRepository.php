@@ -20,15 +20,17 @@ class EventModificationRepository {
   // Créer une demande de modification
   public function createModification(EventModification $modification): ?int {
     $query = "INSERT INTO event_modifications 
-              (event_id, new_date, new_time, old_date, old_time, status, created_at)
-              VALUES (:event_id, :new_date, :new_time, :old_date, :old_time, 'pending', NOW())";
-    
+              (event_id, new_date, new_time, old_date, old_time, new_description, old_description, status, created_at)
+              VALUES (:event_id, :new_date, :new_time, :old_date, :old_time, :new_description, :old_description, 'pending', NOW())";
+
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':event_id', $modification->event_id, PDO::PARAM_INT);
     $stmt->bindParam(':new_date', $modification->new_date);
     $stmt->bindParam(':new_time', $modification->new_time);
     $stmt->bindParam(':old_date', $modification->old_date);
     $stmt->bindParam(':old_time', $modification->old_time);
+    $stmt->bindParam(':new_description', $modification->new_description);
+    $stmt->bindParam(':old_description', $modification->old_description);
     
     $stmt->execute();
     $lastId = (int) $this->getPdo()->lastInsertId();

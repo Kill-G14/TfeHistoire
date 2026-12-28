@@ -1,5 +1,6 @@
 // Manager pour l'envoi des messages de contact
 import { config } from "../config.js";
+import { t } from "../utils/i18n.js";
 
 class ContactManager {
   constructor() {
@@ -27,7 +28,7 @@ class ContactManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }

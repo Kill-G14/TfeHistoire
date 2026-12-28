@@ -1,5 +1,6 @@
 // Vue Profile - Profil utilisateur
 
+import { config } from "../config.js";
 import { auth } from "../utils/auth.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
@@ -17,11 +18,17 @@ import {
   openResetPasswordModal,
 } from "../components/resetPasswordModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { renderLoginRequiredPage } from "../components/loginModal.js";
+import TicketManager from "../managers/TicketManager.js";
+import { startModerationWatch } from "../utils/moderationWatcher.js";
+import { t, getLanguage, translateCategory } from "../utils/i18n.js";
+import { translateCountry } from "../utils/countries.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "Mon Profil - MemoriaEventia",
-  description: "Gérez votre profil et consultez vos réservations",
+  title: t("profile.metaTitle"),
+  description: t("profile.metaDescription"),
+  noindex: true,
 };
 
 // Template HTML
@@ -32,17 +39,18 @@ let favoriteEvents = [];
 let createdEvents = [];
 let userReservations = [];
 
+// Désabonnement des mises à jour de modération (voir utils/moderationWatcher.js)
+let unsubscribeMyEvents = null;
+
 // Fonction mount (appelée lors du chargement de la vue)
 export async function mount(container, params) {
   // Vérifier si l'utilisateur est connecté
   if (!appState.get("isAuthenticated")) {
-    helpers.showToast(
-      "Vous devez être connecté pour accéder à votre profil",
-      "error",
+    // Connexion puis retour automatique sur le profil (voir loginModal.js)
+    renderLoginRequiredPage(
+      container,
+      t("profile.loginRequired"),
     );
-    setTimeout(() => {
-      window.router.navigate("./");
-    }, 1500);
     return;
   }
 
@@ -77,48 +85,147 @@ export async function mount(container, params) {
   }
 
   // Charger et afficher les données utilisateur
-  await Promise.all([loadFavorites(), loadCreatedEvents(), loadReservations()]);
+  await Promise.all([
+    loadFavorites(),
+    loadCreatedEvents(),
+    loadReservations(),
+  ]);
 
   // Écouter les changements de favoris
   appState.subscribe("favorites", loadFavorites);
+
+  // Réafficher les événements créés quand un admin les approuve ou les rejette (sans F5)
+  unsubscribeMyEvents = appState.subscribe("myEvents", displayMyEventsUpdate);
 
   // Rendre les fonctions globales pour les onclick
   window.openModifyEventModal = openModifyEventModal;
   window.openDeleteEventModal = openDeleteEventModal;
 }
 
+// Afficher ou masquer les billets (un par place) d'une réservation (fonction globale pour onclick)
+window.toggleTickets = async function (reservationId) {
+  const list = document.getElementById(`ticket-list-${reservationId}`);
+  const button = document.getElementById(`toggle-tickets-${reservationId}`);
+  if (!list || !button) return;
+
+  // Déjà chargés : on bascule simplement l'affichage
+  if (list.dataset.loaded === "true") {
+    const isHidden = list.classList.toggle("d-none");
+    button.setAttribute("aria-expanded", String(!isHidden));
+    return;
+  }
+
+  button.disabled = true;
+  const result = await TicketManager.getTickets(
+    reservationId,
+    auth.getToken(),
+  );
+  button.disabled = false;
+
+  if (!result.success) {
+    helpers.showToast(result.message || t("tickets.loadError"), "error");
+    return;
+  }
+
+  // Construction par le DOM : aucune donnée du serveur n'est injectée en HTML
+  list.replaceChildren();
+  result.data.tickets.forEach((ticket) => {
+    const card = document.createElement("div");
+    card.className =
+      "ticket-card d-flex align-items-center gap-3 border rounded p-2 mb-2";
+
+    const image = document.createElement("img");
+    image.src = ticket.qr_image;
+    image.alt = t("tickets.qrAlt", { seat: ticket.seat_number, total: ticket.seat_total });
+    image.width = 96;
+    image.height = 96;
+
+    const text = document.createElement("div");
+    const title = document.createElement("div");
+    title.className = "fw-bold";
+    title.textContent = t("tickets.seat", { seat: ticket.seat_number, total: ticket.seat_total });
+    const code = document.createElement("div");
+    code.className = "small text-muted";
+    code.textContent = ticket.code;
+
+    text.append(title, code);
+    card.append(image, text);
+    list.appendChild(card);
+  });
+
+  list.dataset.loaded = "true";
+  list.classList.remove("d-none");
+  button.setAttribute("aria-expanded", "true");
+};
+
+// Télécharger les billets d'une réservation en PDF (fonction globale pour onclick)
+window.downloadTicketsPdf = async function (reservationId) {
+  const button = document.getElementById(`download-tickets-${reservationId}`);
+  if (button) button.disabled = true;
+
+  const result = await TicketManager.downloadPdf(
+    reservationId,
+    auth.getToken(),
+  );
+
+  if (button) button.disabled = false;
+
+  if (!result.success) {
+    helpers.showToast(result.message, "error");
+    return;
+  }
+
+  // Téléchargement via un lien temporaire : le PDF n'est jamais à une URL publique
+  const url = URL.createObjectURL(result.blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = result.filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+};
+
 // Ouvrir la modal de modification d'événement
-function openModifyEventModal(eventId, currentDate, currentTime) {
+function openModifyEventModal(eventId) {
+  const event = createdEvents.find((e) => Number(e.id) === Number(eventId));
+  if (!event) return;
+
   const modalHtml = `
     <div class="modal fade" id="modifyEventModal" tabindex="-1">
-      <div class="modal-dialog">
+      <div class="modal-dialog modal-lg">
         <div class="modal-content">
           <div class="modal-header">
-            <h5 class="modal-title">Modifier la date et l'heure</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <h5 class="modal-title">${t("profile.modify.title")}</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="${t("common.close")}"></button>
           </div>
           <div class="modal-body">
             <div class="alert alert-info">
               <i class="bi bi-info-circle"></i>
-              Vous ne pouvez modifier que la date et l'heure de l'événement. La modification devra être validée par un administrateur.
+              ${t("profile.modify.notice")}
             </div>
             <form id="modifyEventForm">
-              <input type="hidden" id="modifyEventId" value="${eventId}">
-              <div class="mb-3">
-                <label for="modifyDate" class="form-label">Nouvelle date</label>
-                <input type="date" class="form-control" id="modifyDate" value="${currentDate}" required>
-                <div class="invalid-feedback"></div>
+              <input type="hidden" id="modifyEventId" value="${event.id}">
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="modifyDate" class="form-label">${t("eventDetail.date")}</label>
+                  <input type="date" class="form-control" id="modifyDate" value="${helpers.escapeHtml(event.date)}" required>
+                </div>
+                <div class="col-md-6">
+                  <label for="modifyTime" class="form-label">${t("eventDetail.time")}</label>
+                  <input type="time" class="form-control" id="modifyTime" value="${helpers.escapeHtml(event.time)}" required>
+                </div>
               </div>
               <div class="mb-3">
-                <label for="modifyTime" class="form-label">Nouvelle heure</label>
-                <input type="time" class="form-control" id="modifyTime" value="${currentTime}" required>
-                <div class="invalid-feedback"></div>
+                <label for="modifyDescription" class="form-label">${t("profile.modify.description")}</label>
+                <textarea class="form-control" id="modifyDescription" rows="8" minlength="10" required></textarea>
+                <div class="form-text">${t("profile.minChars", { min: 10 })}</div>
               </div>
             </form>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-            <button type="button" class="btn btn-primary" id="btnConfirmModify">Envoyer la demande</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-primary" id="btnConfirmModify">${t("profile.modify.submit")}</button>
           </div>
         </div>
       </div>
@@ -133,6 +240,9 @@ function openModifyEventModal(eventId, currentDate, currentTime) {
 
   // Ajouter la modal au DOM
   document.body.insertAdjacentHTML("beforeend", modalHtml);
+
+  // Description pré-remplie via value : pas d'interprétation HTML du texte saisi par l'utilisateur
+  document.getElementById("modifyDescription").value = event.description || "";
 
   // Afficher la modal
   const modalEl = document.getElementById("modifyEventModal");
@@ -152,10 +262,21 @@ async function handleModifyEvent(modal) {
   const eventId = document.getElementById("modifyEventId").value;
   const newDate = document.getElementById("modifyDate").value;
   const newTime = document.getElementById("modifyTime").value;
+  const newDescription = document
+    .getElementById("modifyDescription")
+    .value.trim();
 
   // Validation basique
-  if (!newDate || !newTime) {
-    helpers.showToast("Veuillez remplir tous les champs", "error");
+  if (!newDate || !newTime || !newDescription) {
+    helpers.showToast(t("profile.fillAllFields"), "error");
+    return;
+  }
+
+  if (newDescription.length < 10) {
+    helpers.showToast(
+      t("profile.modify.descriptionMin"),
+      "error",
+    );
     return;
   }
 
@@ -165,7 +286,7 @@ async function handleModifyEvent(modal) {
   today.setHours(0, 0, 0, 0);
 
   if (selectedDate < today) {
-    helpers.showToast("La date doit être dans le futur", "error");
+    helpers.showToast(t("profile.dateInFuture"), "error");
     return;
   }
 
@@ -174,16 +295,22 @@ async function handleModifyEvent(modal) {
     eventId,
     newDate,
     newTime,
+    newDescription,
     token,
   );
 
   if (result.success) {
-    helpers.showToast("Demande de modification envoyée avec succès", "success");
+    helpers.showToast(t("profile.modify.success"), "success");
     modal.hide();
     // Recharger les événements
     await loadCreatedEvents();
+    startModerationWatch();
   } else {
-    helpers.showToast(result.message || "Erreur lors de la demande", "error");
+    // Le détail des erreurs de validation est plus utile que « Données invalides »
+    const message = result.errors?.length
+      ? result.errors.join(" ")
+      : result.message;
+    helpers.showToast(message || t("profile.requestError"), "error");
   }
 }
 
@@ -194,36 +321,36 @@ function openDeleteEventModal(eventId, eventTitle) {
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title">Demander la suppression de l'événement</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            <h5 class="modal-title">${t("profile.delete.title")}</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="${t("common.close")}"></button>
           </div>
           <div class="modal-body">
             <div class="alert alert-warning">
               <i class="bi bi-exclamation-triangle"></i>
-              <strong>Attention !</strong> La suppression devra être validée par un administrateur.
+              ${t("profile.delete.notice")}
             </div>
-            <p><strong>Événement :</strong> ${eventTitle}</p>
+            <p><strong>${t("profile.delete.event")}</strong> ${helpers.escapeHtml(eventTitle)}</p>
             <p class="text-muted small">
-              Veuillez expliquer la raison de l'annulation. Ce message sera envoyé par email à tous les participants ayant réservé ou acheté des billets.
+              ${t("profile.delete.explain")}
             </p>
             <form id="deleteEventForm">
               <input type="hidden" id="deleteEventId" value="${eventId}">
               <div class="mb-3">
-                <label for="deletionMessage" class="form-label">Message d'excuse et d'explication <span class="text-danger">*</span></label>
+                <label for="deletionMessage" class="form-label">${t("profile.delete.messageLabel")} <span class="text-danger">*</span></label>
                 <textarea 
                   class="form-control" 
                   id="deletionMessage" 
                   rows="4" 
                   required
-                  placeholder="Exemple : Nous sommes sincèrement désolés mais en raison de circonstances imprévues, nous devons annuler cet événement..."></textarea>
-                <div class="form-text">Minimum 20 caractères</div>
+                  placeholder="${t("profile.delete.messagePlaceholder")}"></textarea>
+                <div class="form-text">${t("profile.minChars", { min: 20 })}</div>
                 <div class="invalid-feedback"></div>
               </div>
             </form>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-            <button type="button" class="btn btn-danger" id="btnConfirmDelete">Demander la suppression</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-danger" id="btnConfirmDelete">${t("profile.delete.submit")}</button>
           </div>
         </div>
       </div>
@@ -262,7 +389,7 @@ async function handleDeleteEvent(modal) {
   // Validation
   if (!deletionMessage || deletionMessage.length < 20) {
     helpers.showToast(
-      "Le message doit contenir au moins 20 caractères",
+      t("profile.delete.messageMin"),
       "error",
     );
     return;
@@ -276,18 +403,23 @@ async function handleDeleteEvent(modal) {
   );
 
   if (result.success) {
-    helpers.showToast("Demande de suppression envoyée avec succès", "success");
+    helpers.showToast(t("profile.delete.success"), "success");
     modal.hide();
     // Recharger les événements
     await loadCreatedEvents();
+    startModerationWatch();
   } else {
-    helpers.showToast(result.message || "Erreur lors de la demande", "error");
+    helpers.showToast(result.message || t("profile.requestError"), "error");
   }
 }
 
 // Fonction unmount (appelée avant de quitter la vue)
 export async function unmount() {
-  // Pas de nettoyage nécessaire pour cette vue simple
+  if (unsubscribeMyEvents) {
+    unsubscribeMyEvents();
+    unsubscribeMyEvents = null;
+  }
+
   // Nettoyer les fonctions globales
   delete window.openModifyEventModal;
   delete window.openDeleteEventModal;
@@ -335,11 +467,17 @@ function activateSection(section) {
   if (!targetElement) return;
 
   // Retirer la classe active de tous les boutons, puis l'ajouter au bon
-  statButtons.forEach((btn) => btn.classList.remove("active"));
+  statButtons.forEach((btn) => {
+    btn.classList.remove("active");
+    btn.setAttribute("aria-selected", "false");
+  });
   const matchingButton = document.querySelector(
     `.stat-card-btn[data-section="${section}"]`,
   );
-  if (matchingButton) matchingButton.classList.add("active");
+  if (matchingButton) {
+    matchingButton.classList.add("active");
+    matchingButton.setAttribute("aria-selected", "true");
+  }
 
   // Cacher toutes les sections puis afficher celle ciblée
   document.querySelectorAll(".profile-section").forEach((sec) => {
@@ -352,7 +490,7 @@ function activateSection(section) {
 async function handleConfirmPasswordReset() {
   const user = auth.getUser();
   if (!user || !user.email) {
-    helpers.showToast("Erreur : utilisateur non connecté", "error");
+    helpers.showToast(t("profile.notLoggedIn"), "error");
     return;
   }
 
@@ -362,13 +500,11 @@ async function handleConfirmPasswordReset() {
   // Désactiver le bouton
   btnConfirm.disabled = true;
   btnConfirm.innerHTML =
-    '<i class="bi bi-hourglass-split me-2"></i>Envoi en cours...';
+    `<i class="bi bi-hourglass-split me-2"></i>${t("common.sending")}`;
 
   try {
     // Envoyer la demande de réinitialisation
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     const response = await fetch(`${apiUrl}/authApi.php`, {
       method: "POST",
       headers: {
@@ -377,6 +513,8 @@ async function handleConfirmPasswordReset() {
       body: JSON.stringify({
         action: "requestPasswordReset",
         email: user.email,
+        // Langue du site au moment de la demande : celle de l'e-mail envoyé
+        language: getLanguage(),
       }),
     });
 
@@ -389,20 +527,25 @@ async function handleConfirmPasswordReset() {
       );
       if (modal) modal.hide();
 
-      // Attendre un peu puis ouvrir la modal de réinitialisation
-      setTimeout(() => {
+      // Ouvrir la modal de réinitialisation une fois la confirmation fermée
+      const openReset = () => {
         openResetPasswordModal(user.email);
-        helpers.showToast("Un code a été envoyé à votre email", "success");
-      }, 300);
+        helpers.showToast(t("profile.codeSent"), "success");
+      };
+      if (modal) {
+        helpers.closeModalThen(modal, openReset);
+      } else {
+        openReset();
+      }
     } else {
       helpers.showToast(data.message, "error");
       btnConfirm.disabled = false;
-      btnConfirm.innerHTML = '<i class="bi bi-check-circle me-2"></i>Oui';
+      btnConfirm.innerHTML = `<i class="bi bi-check-circle me-2"></i>${t("common.yes")}`;
     }
   } catch (error) {
-    helpers.showToast("Erreur de connexion au serveur", "error");
+    helpers.showToast(t("common.serverError"), "error");
     btnConfirm.disabled = false;
-    btnConfirm.innerHTML = '<i class="bi bi-check-circle me-2"></i>Oui';
+    btnConfirm.innerHTML = `<i class="bi bi-check-circle me-2"></i>${t("common.yes")}`;
   }
 }
 
@@ -413,7 +556,7 @@ function displayUserInfo() {
   const userEmailEl = document.getElementById("userEmail");
 
   if (userNameEl && user) {
-    userNameEl.textContent = user.name || "Utilisateur";
+    userNameEl.textContent = user.name || t("profile.defaultUserName");
   }
 
   if (userEmailEl && user) {
@@ -440,7 +583,7 @@ async function loadCreatedEvents() {
   eventsContainer.innerHTML = `
     <div class="text-center py-4">
       <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Chargement...</span>
+        <span class="visually-hidden">${t("common.loading")}</span>
       </div>
     </div>
   `;
@@ -462,10 +605,38 @@ async function loadCreatedEvents() {
     eventsContainer.innerHTML = `
       <div class="empty-state-small">
         <i class="bi bi-calendar-x text-muted fs-1 mb-2"></i>
-        <p class="text-muted mb-3">Vous n'avez pas encore créé d'événements</p>
+        <p class="text-muted mb-3">${t("profile.noEvents")}</p>
       </div>
     `;
   }
+}
+
+// Mise à jour poussée par la surveillance de modération : réaffichage sans loader
+function displayMyEventsUpdate(myEvents) {
+  if (JSON.stringify(myEvents) === JSON.stringify(createdEvents)) return;
+
+  if (myEvents.length === 0) {
+    createdEvents = [];
+    loadCreatedEvents(); // gère l'état vide
+    return;
+  }
+
+  createdEvents = myEvents;
+  displayCreatedEvents(createdEvents);
+  const statEvents = document.getElementById("statEvents");
+  if (statEvents) statEvents.textContent = createdEvents.length;
+}
+
+// Bandeau image en haut des cartes du profil : miniature, catégorie et badge optionnel (statut)
+// alt vide : le titre de l'événement est déjà lu juste en dessous
+function profileCardImage(event, badgeHtml = "") {
+  return `
+    <div class="profile-card-image">
+      <img src="${helpers.escapeHtml(event.thumbnail || event.image)}" alt="" loading="lazy" />
+      ${event.category ? `<span class="badge profile-card-category">${helpers.escapeHtml(translateCategory(event.category))}</span>` : ""}
+      ${badgeHtml ? `<div class="profile-card-status">${badgeHtml}</div>` : ""}
+    </div>
+  `;
 }
 
 // Afficher les événements créés
@@ -474,32 +645,33 @@ function displayCreatedEvents(events) {
   if (!eventsContainer) return;
 
   eventsContainer.innerHTML = `
-    <div class="d-flex flex-wrap gap-3">
+    <div class="profile-cards-grid">
       ${events
         .map((event) => {
           // Déterminer le statut de l'événement
           let statusBadge = "";
           if (event.deletion_requested) {
             statusBadge =
-              '<span class="badge bg-dark">En attente de suppression</span>';
+              `<span class="badge bg-dark"><i class="bi bi-trash me-1"></i>${t("profile.status.deletionPending")}</span>`;
           } else if (event.has_pending_modification) {
             statusBadge =
-              '<span class="badge bg-info">Modification en attente</span>';
+              `<span class="badge bg-info"><i class="bi bi-pencil me-1"></i>${t("profile.status.modificationPending")}</span>`;
           } else if (event.is_pending) {
-            statusBadge = '<span class="badge bg-warning">En attente</span>';
+            statusBadge =
+              `<span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>${t("profile.status.pending")}</span>`;
           } else if (event.is_approved) {
-            statusBadge = '<span class="badge bg-success">Approuvé</span>';
+            statusBadge =
+              `<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>${t("profile.status.approved")}</span>`;
           } else if (event.is_rejected) {
-            statusBadge = '<span class="badge bg-danger">Rejeté</span>';
+            statusBadge =
+              `<span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>${t("profile.status.rejected")}</span>`;
           }
-
-          const priceDisplay = "Gratuit";
 
           // Boutons d'action selon le statut
           let actionButtons = `
             <button class="btn btn-primary btn-sm flex-grow-1" 
                     onclick="event.stopPropagation(); viewCreatedEventDetails(${event.id})">
-              <i class="bi bi-eye"></i> Voir détails
+              <i class="bi bi-eye"></i> ${t("eventCard.details")}
             </button>
           `;
 
@@ -512,45 +684,39 @@ function displayCreatedEvents(events) {
             actionButtons = `
               <button class="btn btn-primary btn-sm" 
                       onclick="event.stopPropagation(); viewCreatedEventDetails(${event.id})">
-                <i class="bi bi-eye"></i> Détails
+                <i class="bi bi-eye"></i> ${t("map.details")}
               </button>
               <button class="btn btn-warning btn-sm" 
-                      onclick="event.stopPropagation(); openModifyEventModal(${event.id}, '${event.date}', '${event.time}')">
-                <i class="bi bi-pencil"></i> Modifier
+                      onclick="event.stopPropagation(); openModifyEventModal(${event.id})">
+                <i class="bi bi-pencil"></i> ${t("profile.modifyButton")}
               </button>
               <button class="btn btn-danger btn-sm" 
-                      onclick="event.stopPropagation(); openDeleteEventModal(${event.id}, '${event.title.replace(/'/g, "\\'")}')">
-                <i class="bi bi-trash"></i> Supprimer
+                      onclick="event.stopPropagation(); openDeleteEventModal(${event.id}, '${helpers.escapeHtml(event.title.replace(/\\/g, "\\\\").replace(/'/g, "\\'"))}')">
+                <i class="bi bi-trash"></i> ${t("profile.deleteButton")}
               </button>
             `;
           }
 
           return `
         <div class="favorite-card-wrapper" id="created-event-${event.id}">
-          <div class="card h-100 shadow-sm hover-card" 
-               onclick="viewCreatedEventDetails(${event.id})" 
+          <div class="card h-100 shadow-sm hover-card profile-event-card"
+               onclick="viewCreatedEventDetails(${event.id})"
                style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+            ${profileCardImage(event, statusBadge)}
             <div class="card-body">
-              <div class="d-flex justify-content-between align-items-start mb-3">
-                <h5 class="card-title text-primary mb-0">${event.title}</h5>
-                ${statusBadge}
-              </div>
-              
+              <h5 class="card-title text-primary mb-3">${helpers.escapeHtml(event.title)}</h5>
+
               <div class="mb-3">
                 <div class="d-flex align-items-center gap-2 mb-2">
                   <i class="bi bi-geo-alt text-muted"></i>
-                  <span class="small">${event.city}, ${event.country}</span>
+                  <span class="small">${helpers.escapeHtml(event.city)}, ${helpers.escapeHtml(translateCountry(event.country))}</span>
                 </div>
-                <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
                   <i class="bi bi-calendar3 text-muted"></i>
                   <span class="small">${helpers.formatDate(event.date)}</span>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                  <i class="bi bi-tag text-muted"></i>
-                  <span class="fw-bold text-primary small">${priceDisplay}</span>
-                </div>
               </div>
-              
+
               <div class="d-flex gap-2">
                 ${actionButtons}
               </div>
@@ -566,11 +732,11 @@ function displayCreatedEvents(events) {
 
 // Voir les détails d'un événement créé (fonction globale pour onclick)
 window.viewCreatedEventDetails = function (eventId) {
-  const event = createdEvents.find((e) => e.id === eventId);
+  const event = createdEvents.find((e) => Number(e.id) === Number(eventId));
   if (event) {
     showEventDetail(event);
   } else {
-    helpers.showToast("Événement non trouvé", "error");
+    helpers.showToast(t("profile.eventNotFound"), "error");
   }
 };
 
@@ -586,7 +752,7 @@ async function loadFavorites() {
   favoritesContainer.innerHTML = `
     <div class="text-center py-4">
       <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Chargement...</span>
+        <span class="visually-hidden">${t("common.loading")}</span>
       </div>
     </div>
   `;
@@ -602,9 +768,9 @@ async function loadFavorites() {
   } else {
     // Aucun favori
     favoritesContainer.innerHTML = `
-      <div class="text-center py-5">
+      <div class="empty-state-small">
         <i class="bi bi-heart text-muted fs-1 mb-2"></i>
-        <p class="text-muted mb-0">Aucun événement en favoris</p>
+        <p class="text-muted mb-0">${t("profile.noFavorites")}</p>
       </div>
     `;
   }
@@ -616,44 +782,38 @@ function displayFavorites(favorites) {
   if (!favoritesContainer) return;
 
   favoritesContainer.innerHTML = `
-    <div class="d-flex flex-wrap gap-3">
+    <div class="profile-cards-grid">
       ${favorites
         .map((event) => {
-          // Gérer le prix
-          const priceDisplay = "Gratuit";
-
           return `
         <div class="favorite-card-wrapper" id="favorite-card-${event.id}">
-          <div class="card h-100 shadow-sm hover-card" 
-               onclick="viewEventDetails(${event.id})" 
+          <div class="card h-100 shadow-sm hover-card profile-event-card"
+               onclick="viewEventDetails(${event.id})"
                style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+            ${profileCardImage(event)}
             <div class="card-body">
-              <h5 class="card-title text-primary mb-3">${event.title}</h5>
-              
+              <h5 class="card-title text-primary mb-3">${helpers.escapeHtml(event.title)}</h5>
+
               <div class="mb-3">
                 <div class="d-flex align-items-center gap-2 mb-2">
                   <i class="bi bi-geo-alt text-muted"></i>
-                  <span>${event.city}, ${event.country}</span>
+                  <span>${helpers.escapeHtml(event.city)}, ${helpers.escapeHtml(translateCountry(event.country))}</span>
                 </div>
-                <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
                   <i class="bi bi-calendar3 text-muted"></i>
                   <span>${helpers.formatDate(event.date)}</span>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                  <i class="bi bi-tag text-muted"></i>
-                  <span class="fw-bold text-primary">${priceDisplay}</span>
-                </div>
               </div>
-              
+
               <div class="d-flex gap-2">
                 <button class="btn btn-primary btn-sm flex-grow-1" 
                         onclick="event.stopPropagation(); viewEventDetails(${event.id})">
-                  <i class="bi bi-eye"></i> Voir détails
+                  <i class="bi bi-eye"></i> ${t("eventCard.details")}
                 </button>
                 <button class="btn btn-outline-danger btn-sm" 
                         onclick="event.stopPropagation(); removeFavoriteFromProfile(${event.id}, this)"
                         id="remove-fav-${event.id}"
-                        title="Retirer des favoris">
+                        title="${t("eventCard.removeFavorite")}">
                   <i class="bi bi-trash"></i>
                 </button>
               </div>
@@ -673,7 +833,7 @@ window.viewEventDetails = function (eventId) {
   if (event) {
     showEventDetail(event);
   } else {
-    helpers.showToast("Événement non trouvé", "error");
+    helpers.showToast(t("profile.eventNotFound"), "error");
   }
 };
 
@@ -686,12 +846,12 @@ window.removeFavoriteFromProfile = async function (eventId, btnElement) {
   // Désactiver le bouton pendant le traitement
   btnElement.disabled = true;
   btnElement.innerHTML =
-    '<span class="spinner-border spinner-border-sm"></span> Suppression...';
+    `<span class="spinner-border spinner-border-sm"></span> ${t("profile.removing")}`;
 
   const result = await FavoriteManager.remove(eventId, token);
 
   if (result.success) {
-    helpers.showToast("Retiré des favoris", "success");
+    helpers.showToast(t("eventCard.favoriteRemoved"), "success");
 
     // Mettre à jour le state
     const userFavorites = appState.get("favorites") || [];
@@ -716,9 +876,9 @@ window.removeFavoriteFromProfile = async function (eventId, btnElement) {
       loadFavorites();
     }
   } else {
-    helpers.showToast(result.message || "Erreur", "error");
+    helpers.showToast(result.message || t("common.error"), "error");
     btnElement.disabled = false;
-    btnElement.innerHTML = '<i class="bi bi-trash"></i> Retirer des favoris';
+    btnElement.innerHTML = `<i class="bi bi-trash"></i> ${t("eventCard.removeFavorite")}`;
   }
 };
 
@@ -734,7 +894,7 @@ async function loadReservations() {
   reservationsContainer.innerHTML = `
     <div class="text-center py-4">
       <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Chargement...</span>
+        <span class="visually-hidden">${t("common.loading")}</span>
       </div>
     </div>
   `;
@@ -743,7 +903,7 @@ async function loadReservations() {
   const result = await ReservationManager.getMyReservations(token);
 
   if (result.success && result.data && result.data.length > 0) {
-    // Filtrer pour ne garder que les réservations confirmées (exclure les annulées)
+    // Garder uniquement les réservations confirmées (exclure les annulées)
     userReservations = result.data.filter(
       (reservation) => reservation.status === "confirmed",
     );
@@ -761,9 +921,9 @@ async function loadReservations() {
       reservationsContainer.innerHTML = `
         <div class="empty-state-small">
           <i class="bi bi-ticket-perforated text-muted fs-1 mb-2"></i>
-          <p class="text-muted mb-3">Vous n'avez pas de réservations actives</p>
+          <p class="text-muted mb-3">${t("profile.noActiveReservations")}</p>
           <a href="/" data-link class="btn btn-primary btn-sm">
-            <i class="bi bi-calendar-event"></i> Découvrir des événements
+            <i class="bi bi-calendar-event"></i> ${t("home.discover")}
           </a>
         </div>
       `;
@@ -779,9 +939,9 @@ async function loadReservations() {
     reservationsContainer.innerHTML = `
       <div class="empty-state-small">
         <i class="bi bi-ticket-perforated text-muted fs-1 mb-2"></i>
-        <p class="text-muted mb-3">Vous n'avez pas encore de réservations</p>
+        <p class="text-muted mb-3">${t("profile.noReservations")}</p>
         <a href="/" data-link class="btn btn-primary btn-sm">
-          <i class="bi bi-calendar-event"></i> Découvrir des événements
+          <i class="bi bi-calendar-event"></i> ${t("home.discover")}
         </a>
       </div>
     `;
@@ -794,13 +954,13 @@ async function loadReservations() {
   }
 }
 
-// Afficher les réservations
+// Afficher les réservations (même carte que les favoris : cliquable pour voir l'événement)
 function displayReservations(reservations) {
   const reservationsContainer = document.getElementById("userReservations");
   if (!reservationsContainer) return;
 
   reservationsContainer.innerHTML = `
-    <div class="d-flex flex-column gap-3">
+    <div class="profile-cards-grid">
       ${reservations
         .map((reservation) => {
           // Déterminer le statut de la réservation
@@ -808,68 +968,104 @@ function displayReservations(reservations) {
           let statusClass = "";
 
           if (reservation.status === "confirmed") {
-            statusBadge = '<span class="badge bg-success">Confirmée</span>';
-            statusClass = "border-success";
+            statusBadge =
+              `<span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>${t("profile.status.confirmed")}</span>`;
           } else if (reservation.status === "cancelled") {
-            statusBadge = '<span class="badge bg-danger">Annulée</span>';
+            statusBadge =
+              `<span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>${t("profile.status.cancelled")}</span>`;
             statusClass = "border-danger";
           }
 
-          // Tous les événements sont gratuits
-          const priceDisplay = "Gratuit";
-
-          // Formater la date de réservation
           const reservationDate = helpers.formatDate(reservation.created_at);
-
-          // Formater la date de l'événement
           const eventDate = helpers.formatDate(reservation.event_date);
 
           return `
-        <div class="card ${statusClass}" style="border-width: 2px;">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-start mb-3">
-              <div>
-                <h6 class="card-title mb-1">${reservation.event_title}</h6>
-                <small class="text-muted">
-                  <i class="bi bi-calendar3"></i> Réservé le ${reservationDate}
-                </small>
+        <div class="favorite-card-wrapper" id="reservation-card-${reservation.id}">
+          <div class="card h-100 shadow-sm hover-card profile-event-card ${statusClass}"
+               onclick="viewReservationEventDetails(${reservation.event_id})"
+               style="cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+            ${profileCardImage(
+              { thumbnail: helpers.getImageUrl(reservation.event_image, 480) },
+              statusBadge,
+            )}
+            <div class="card-body">
+              <h5 class="card-title text-primary mb-3">${helpers.escapeHtml(reservation.event_title)}</h5>
+
+              <div class="mb-3">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-geo-alt text-muted"></i>
+                  <span>${helpers.escapeHtml(reservation.event_city)}, ${helpers.escapeHtml(reservation.event_address)}</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-calendar3 text-muted"></i>
+                  <span>${t("profile.dateAtTime", { date: eventDate, time: helpers.formatTime(reservation.event_time) })}</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-ticket-perforated text-muted"></i>
+                  <span>${t("reservation.seatCount", { count: reservation.quantity })}</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                  <i class="bi bi-clock-history text-muted"></i>
+                  <span class="small text-muted">${t("profile.reservedOn", { date: reservationDate })}</span>
+                </div>
+                ${
+                  reservation.organizer_name
+                    ? `<div class="d-flex align-items-center gap-2">
+                  <i class="bi bi-person-badge text-muted"></i>
+                  <span class="small">${t("profile.organizer")} ${helpers.escapeHtml(reservation.organizer_name)}${
+                    reservation.organizer_email
+                      ? ` &middot; <a href="mailto:${helpers.escapeHtml(reservation.organizer_email)}" onclick="event.stopPropagation()">${helpers.escapeHtml(reservation.organizer_email)}</a>`
+                      : ""
+                  }</span>
+                </div>`
+                    : ""
+                }
               </div>
-              ${statusBadge}
-            </div>
-            
-            <div class="mb-3">
-              <div class="d-flex align-items-center mb-2">
-                <i class="bi bi-calendar-event me-2 text-primary"></i>
-                <span>${eventDate} à ${helpers.formatTime(reservation.event_time)}</span>
+
+              ${
+                reservation.status === "confirmed"
+                  ? `
+              <div class="mb-3" onclick="event.stopPropagation()">
+                <div class="d-flex gap-2">
+                  <button class="btn btn-outline-primary btn-sm flex-grow-1"
+                          onclick="toggleTickets(${reservation.id})"
+                          id="toggle-tickets-${reservation.id}"
+                          aria-expanded="false"
+                          aria-controls="ticket-list-${reservation.id}">
+                    <i class="bi bi-qr-code"></i> ${t("tickets.show")}
+                  </button>
+                  <button class="btn btn-outline-secondary btn-sm"
+                          onclick="downloadTicketsPdf(${reservation.id})"
+                          id="download-tickets-${reservation.id}"
+                          title="${t("tickets.downloadPdf")}">
+                    <i class="bi bi-file-earmark-pdf"></i> PDF
+                  </button>
+                </div>
+                <div class="ticket-list d-none mt-3" id="ticket-list-${reservation.id}"></div>
               </div>
-              <div class="d-flex align-items-center mb-2">
-                <i class="bi bi-geo-alt me-2 text-primary"></i>
-                <span>${reservation.event_city} - ${reservation.event_address}</span>
-              </div>
-              <div class="d-flex align-items-center">
-                <i class="bi bi-ticket-perforated me-2 text-primary"></i>
-                <span>${reservation.quantity} place${reservation.quantity > 1 ? "s" : ""}</span>
-              </div>
-            </div>
-            
-            <div class="d-flex justify-content-between align-items-center border-top pt-3">
-              <span class="fw-bold">Prix</span>
-              <span class="fs-5 fw-bold text-primary">${priceDisplay}</span>
-            </div>
-            
-            ${
-              reservation.status === "confirmed"
-                ? `
-              <div class="d-grid gap-2 mt-3">
-                <button class="btn btn-outline-danger btn-sm" 
-                        onclick="cancelReservation(${reservation.id})"
-                        id="cancel-reservation-${reservation.id}">
-                  <i class="bi bi-x-circle"></i> Annuler la réservation
+              `
+                  : ""
+              }
+              <div class="d-flex gap-2">
+                <button class="btn btn-primary btn-sm flex-grow-1"
+                        onclick="event.stopPropagation(); viewReservationEventDetails(${reservation.event_id})">
+                  <i class="bi bi-eye"></i> ${t("eventCard.details")}
                 </button>
+                ${
+                  reservation.status === "confirmed"
+                    ? `
+                <button class="btn btn-outline-danger btn-sm"
+                        onclick="event.stopPropagation(); cancelReservation(${reservation.id})"
+                        id="cancel-reservation-${reservation.id}"
+                        title="${t("cancelReservation.title")}"
+                        aria-label="${t("cancelReservation.title")}">
+                  <i class="bi bi-x-circle"></i>
+                </button>
+                `
+                    : ""
+                }
               </div>
-            `
-                : ""
-            }
+            </div>
           </div>
         </div>
         `;
@@ -879,13 +1075,25 @@ function displayReservations(reservations) {
   `;
 }
 
+// Voir les détails de l'événement d'une réservation (fonction globale pour onclick)
+window.viewReservationEventDetails = async function (eventId) {
+  // Le détail attend un événement complet : la réservation ne contient qu'un résumé
+  const result = await EventManager.getById(eventId);
+
+  if (result.success && result.data) {
+    showEventDetail(result.data);
+  } else {
+    helpers.showToast(t("profile.eventUnavailable"), "error");
+  }
+};
+
 // Fonction globale pour annuler une réservation
 window.cancelReservation = function (reservationId) {
   // Trouver les informations de la réservation
   const reservation = userReservations.find((r) => r.id === reservationId);
 
   if (!reservation) {
-    helpers.showToast("Réservation introuvable", "error");
+    helpers.showToast(t("profile.reservationNotFound"), "error");
     return;
   }
 
@@ -899,30 +1107,33 @@ window.cancelReservation = function (reservationId) {
   // Ouvrir la modal de confirmation avec un callback
   openCancelReservationModal(reservationId, eventInfo, async (resId) => {
     const btnElement = document.getElementById(`cancel-reservation-${resId}`);
-    if (!btnElement || btnElement.disabled) return;
+    if (!btnElement || btnElement.disabled) return false;
 
     const token = auth.getToken();
     if (!token) {
-      helpers.showToast("Vous devez être connecté", "error");
-      return;
+      helpers.showToast(t("profile.mustBeLoggedIn"), "error");
+      return false;
     }
 
     // Désactiver le bouton pendant le traitement
     btnElement.disabled = true;
     btnElement.innerHTML =
-      '<span class="spinner-border spinner-border-sm"></span> Annulation...';
+      '<span class="spinner-border spinner-border-sm"></span>';
 
     const result = await ReservationManager.cancel(resId, token);
 
     if (result.success) {
-      helpers.showToast(result.message, "success");
+      // Message du front : celui de l'API reste en français
+      helpers.showToast(t("profile.reservationCancelled"), "success");
       // Recharger les réservations
       await loadReservations();
     } else {
       helpers.showToast(result.message, "error");
       btnElement.disabled = false;
       btnElement.innerHTML =
-        '<i class="bi bi-x-circle"></i> Annuler la réservation';
+        '<i class="bi bi-x-circle"></i>';
+      // La modal de confirmation reste ouverte
+      return false;
     }
   });
 };

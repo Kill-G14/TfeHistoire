@@ -1,6 +1,8 @@
+import { config } from "../config.js";
 import { helpers } from "../utils/helpers.js";
 import { openResetPasswordModal } from "./resetPasswordModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { t, getLanguage } from "../utils/i18n.js";
 
 const templateObjects = {};
 
@@ -85,19 +87,17 @@ async function handleSendCode() {
   }
 
   if (!email) {
-    showAlert("Veuillez entrer votre adresse email", "danger");
+    showAlert(t("forgotPassword.emailRequired"), "danger");
     return;
   }
 
   // Désactiver le bouton
   btnSend.disabled = true;
   btnSend.innerHTML =
-    '<i class="bi bi-hourglass-split me-2"></i>Envoi en cours...';
+    `<i class="bi bi-hourglass-split me-2"></i>${t("common.sending")}`;
 
   try {
-    const apiUrl =
-      window.__APP_CONFIG__?.API_URL ||
-      "https://memoriaeventia.com/BackEnd/Api";
+    const apiUrl = config.API_URL;
     const response = await fetch(`${apiUrl}/authApi.php`, {
       method: "POST",
       headers: {
@@ -106,40 +106,40 @@ async function handleSendCode() {
       body: JSON.stringify({
         action: "requestPasswordReset",
         email: email,
+        // Langue du site au moment de la demande : celle de l'e-mail envoyé
+        language: getLanguage(),
       }),
     });
 
     const data = await response.json();
 
     if (data.success) {
-      showAlert(data.message, "success");
+      // Le message de succès est un toast : l'alerte disparaît avec le modal
+      helpers.showToast(data.message, "success");
 
-      // Attendre 2 secondes puis ouvrir la modal de réinitialisation
-      setTimeout(() => {
-        // Fermer la modal actuelle
-        const modal = bootstrap.Modal.getInstance(
-          document.getElementById("forgotPasswordModal"),
-        );
-        if (modal) {
-          // Retirer le focus pour éviter les warnings aria-hidden
-          if (document.activeElement) {
-            document.activeElement.blur();
-          }
-          modal.hide();
-        }
+      // Retirer le focus pour éviter les warnings aria-hidden
+      if (document.activeElement) {
+        document.activeElement.blur();
+      }
 
-        // Ouvrir la modal de réinitialisation
+      // Fermer la modal actuelle puis ouvrir celle de réinitialisation
+      const modal = bootstrap.Modal.getInstance(
+        document.getElementById("forgotPasswordModal"),
+      );
+      if (modal) {
+        helpers.closeModalThen(modal, () => openResetPasswordModal(email));
+      } else {
         openResetPasswordModal(email);
-      }, 2000);
+      }
     } else {
       showAlert(data.message, "danger");
       btnSend.disabled = false;
-      btnSend.innerHTML = '<i class="bi bi-send-fill me-2"></i>Envoyer le code';
+      btnSend.innerHTML = `<i class="bi bi-send-fill me-2"></i>${t("forgotPassword.sendCode")}`;
     }
   } catch (error) {
-    showAlert("Erreur de connexion au serveur", "danger");
+    showAlert(t("common.serverError"), "danger");
     btnSend.disabled = false;
-    btnSend.innerHTML = '<i class="bi bi-send-fill me-2"></i>Envoyer le code';
+    btnSend.innerHTML = `<i class="bi bi-send-fill me-2"></i>${t("forgotPassword.sendCode")}`;
   }
 }
 

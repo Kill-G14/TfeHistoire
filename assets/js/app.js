@@ -9,12 +9,14 @@ import { loadMobileNav } from "./components/mobileNav.js";
 import { renderLoginModal } from "./components/loginModal.js";
 import { initReservationModal } from "./components/reservationModal.js";
 import { appState } from "./store/appState.js";
+import { initI18n, applyTranslations } from "./utils/i18n.js";
 import { auth } from "./utils/auth.js";
 import FavoriteManager from "./managers/FavoriteManager.js";
 import EventManager from "./managers/EventManager.js";
-
-// Exposer la configuration globalement pour un accès facile
-window.__APP_CONFIG__ = config;
+import {
+  startModerationWatch,
+  stopModerationWatch,
+} from "./utils/moderationWatcher.js";
 
 // Définition des routes
 const routes = {
@@ -28,6 +30,8 @@ const routes = {
   "/privacy": () => import("./views/privacy.js"),
   "/faq": () => import("./views/faq.js"),
   "/contact": () => import("./views/contact.js"),
+  "/ticket/verify": () => import("./views/ticketVerify.js"),
+  "/event/:id": () => import("./views/eventPage.js"),
 };
 
 // Instance du routeur
@@ -38,6 +42,10 @@ window.router = router;
 
 // Fonction init
 async function init() {
+  // Traductions chargées avant tout rendu : gabarits et vues en dépendent
+  await initI18n();
+  applyTranslations(document.body);
+
   // Vérifier l'authentification (valide le token auprès du serveur)
   if (auth.isLoggedIn()) {
     const session = await auth.validateSession();
@@ -45,24 +53,24 @@ async function init() {
     if (session.valid) {
       appState.set("user", session.user);
       appState.set("isAuthenticated", true);
-
-      // Charger les favoris de l'utilisateur
-      const token = auth.getToken();
-      const favoritesResult = await FavoriteManager.getByUser(token);
-      if (favoritesResult.success) {
-        appState.set("favorites", favoritesResult.data || []);
-      }
     }
   }
 
-  // Rendre les composants persistants
-  await renderHeader();
-  await renderFooter();
-  await loadMobileNav();
-  await renderLoginModal();
+  // Les composants persistants (header, footer, modals) et les favoris ne dépendent pas
+  // les uns des autres : ils se chargent en parallèle plutôt qu'à la file.
+  // Les favoris restent attendus avant le routeur : les cartes les lisent à l'affichage.
+  const favoritesLoading = appState.get("isAuthenticated")
+    ? loadUserFavorites()
+    : Promise.resolve();
 
-  // Précharger la modal de réservation
-  await initReservationModal();
+  await Promise.all([
+    renderHeader(),
+    renderFooter(),
+    loadMobileNav(),
+    renderLoginModal(),
+    initReservationModal(),
+    favoritesLoading,
+  ]);
 
   // Initialiser le routeur
   router.init();
@@ -72,12 +80,36 @@ async function init() {
 
   // Rafraîchir automatiquement les événements (approbation/rejet/suppression par un admin)
   startEventsPolling();
+
+  // Suivre la modération des événements de l'utilisateur connecté (lui seul est concerné)
+  if (appState.get("isAuthenticated")) {
+    startModerationWatch();
+  }
+}
+
+// Charger les favoris de l'utilisateur connecté (sans bloquer le démarrage)
+async function loadUserFavorites() {
+  const favoritesResult = await FavoriteManager.getByUser(auth.getToken());
+  if (favoritesResult.success) {
+    appState.set("favorites", favoritesResult.data || []);
+  }
 }
 
 // Sonder périodiquement les événements pour refléter les actions de modération sans reload
 function startEventsPolling() {
+  // Dernière empreinte connue : la liste complète n'est rechargée que si elle a changé
+  let lastFingerprint = null;
+
   setInterval(async () => {
     if (document.hidden) return; // ne pas solliciter le serveur si l'onglet n'est pas actif
+
+    const fingerprintResult = await EventManager.getFingerprint();
+    if (!fingerprintResult.success) return;
+
+    // Rien n'a changé depuis la dernière sonde : on évite de recharger toute la liste
+    const fingerprint = fingerprintResult.data.fingerprint;
+    if (fingerprint === lastFingerprint) return;
+    lastFingerprint = fingerprint;
 
     const result = await EventManager.getAll();
     if (result.success) {
@@ -102,9 +134,13 @@ async function handleUserChange(user) {
         appState.set("favorites", favoritesResult.data || []);
       }
     }
+
+    startModerationWatch();
   } else {
     appState.set("isAuthenticated", false);
     appState.set("favorites", []);
+    stopModerationWatch();
+    appState.set("myEvents", []);
   }
   // Mettre à jour le header
   renderHeader();

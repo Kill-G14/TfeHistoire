@@ -8,99 +8,116 @@
             <i class="bi bi-calendar-event-fill me-2"></i>
             MemoriaEventia
           </h5>
-          <p class="footer-text">
+          <p class="footer-text" data-i18n="footer.description">
             Découvrez et participez aux plus grandes célébrations historiques à
             travers l'Europe. Une plateforme dédiée aux événements culturels et
             patrimoniaux.
           </p>
           <div class="footer-social">
-            <a href="#" class="footer-social-link" aria-label="Facebook">
+            <a
+              href="https://www.facebook.com/profile.php?id=61590523659909"
+              class="footer-social-link"
+              aria-label="Facebook"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <i class="bi bi-facebook"></i>
             </a>
-            <a href="#" class="footer-social-link" aria-label="Instagram">
+            <a
+              href="https://www.instagram.com/memoriaeventia/"
+              class="footer-social-link"
+              aria-label="Instagram"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               <i class="bi bi-instagram"></i>
             </a>
-            <a href="#" class="footer-social-link" aria-label="Twitter">
-              <i class="bi bi-twitter"></i>
+            <a
+              href="https://x.com/MemoriaEventia"
+              class="footer-social-link"
+              aria-label="X (anciennement Twitter)"
+              data-i18n-aria-label="footer.xLabel"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <i class="bi bi-twitter-x"></i>
             </a>
           </div>
         </div>
 
         <!-- Section Navigation -->
         <div class="footer-section">
-          <h5 class="footer-title">Navigation</h5>
+          <h5 class="footer-title" data-i18n="footer.navigation">Navigation</h5>
           <ul class="footer-links">
             <li>
               <a href="./" data-link
-                ><i class="bi bi-chevron-right"></i> Événements</a
+                ><i class="bi bi-chevron-right"></i>
+                <span data-i18n="nav.events">Événements</span></a
               >
             </li>
             <li>
               <a href="calendar" data-link
-                ><i class="bi bi-chevron-right"></i> Calendrier</a
+                ><i class="bi bi-chevron-right"></i>
+                <span data-i18n="nav.calendar">Calendrier</span></a
               >
             </li>
             <li>
               <a href="map" data-link
-                ><i class="bi bi-chevron-right"></i> Carte interactive</a
+                ><i class="bi bi-chevron-right"></i>
+                <span data-i18n="footer.interactiveMap">Carte interactive</span></a
               >
             </li>
             <li>
               <a href="create-event" data-link
-                ><i class="bi bi-chevron-right"></i> Créer un événement</a
+                ><i class="bi bi-chevron-right"></i>
+                <span data-i18n="nav.createEvent">Créer un événement</span></a
               >
             </li>
             <li>
               <a href="profile" data-link
-                ><i class="bi bi-chevron-right"></i> Mon profil</a
+                ><i class="bi bi-chevron-right"></i>
+                <span data-i18n="nav.myProfile">Mon profil</span></a
               >
             </li>
           </ul>
         </div>
 
-        <!-- Section Informations -->
+        <!-- Section Aide : à propos, FAQ et contact regroupés -->
         <div class="footer-section">
-          <h5 class="footer-title">Informations</h5>
+          <h5 class="footer-title" data-i18n="footer.help">Aide</h5>
           <ul class="footer-links">
             <li>
               <a href="about" data-link
-                ><i class="bi bi-chevron-right"></i> À propos</a
-              >
-            </li>
-            <li>
-              <a href="terms" data-link
-                ><i class="bi bi-chevron-right"></i> Conditions d'utilisation</a
-              >
-            </li>
-            <li>
-              <a href="privacy" data-link
-                ><i class="bi bi-chevron-right"></i> Politique de
-                confidentialité</a
+                ><i class="bi bi-chevron-right"></i>
+                <span data-i18n="nav.about">À propos</span></a
               >
             </li>
             <li>
               <a href="faq" data-link
-                ><i class="bi bi-chevron-right"></i> FAQ</a
+                ><i class="bi bi-chevron-right"></i>
+                <span data-i18n="nav.faq">FAQ</span></a
+              >
+            </li>
+            <li>
+              <a href="contact" data-link
+                ><i class="bi bi-chevron-right"></i>
+                <span data-i18n="nav.contact">Contactez-nous</span></a
               >
             </li>
           </ul>
         </div>
 
-        <!-- Section Contact -->
+        <!-- Section Coordonnées -->
         <div class="footer-section">
-          <h5 class="footer-title">Contact</h5>
+          <h5 class="footer-title" data-i18n="footer.findUs">Nous trouver</h5>
           <ul class="footer-contact">
             <li>
-              <i class="bi bi-envelope-fill"></i>
-              <a href="contact" data-link>Contactez-nous</a>
-            </li>
-            <li>
               <i class="bi bi-geo-alt-fill"></i>
-              <span>7643 Fontenoy, Belgique</span>
+              <span data-i18n="footer.address">7643 Fontenoy, Belgique</span>
             </li>
             <li>
               <i class="bi bi-clock-fill"></i>
-              <span>Disponible 7j/7</span>
+              <span data-i18n="footer.availability">Disponible 7j/7</span>
             </li>
           </ul>
         </div>
@@ -109,14 +126,25 @@
       <!-- Copyright -->
       <div class="footer-bottom">
         <div class="footer-divider"></div>
+        <!-- Liens légaux : toujours à portée, en bas de page -->
+        <nav
+          class="footer-legal"
+          aria-label="Informations légales"
+          data-i18n-aria-label="footer.legalLabel"
+        >
+          <a href="terms" data-link data-i18n="nav.terms">Conditions d'utilisation</a>
+          <a href="privacy" data-link data-i18n="nav.privacy">Politique de confidentialité</a>
+        </nav>
         <div class="footer-copyright">
           <p>
-            <i class="bi bi-c-circle"></i> 2026 Tous droits réservés -
+            <i class="bi bi-c-circle"></i>
+            <span data-i18n="footer.rights">2026 Tous droits réservés -</span>
             <strong>Killian Godmont</strong>
           </p>
           <p class="footer-credits">
-            Développé avec <i class="bi bi-heart-fill text-danger"></i> pour la
-            culture européenne
+            <span data-i18n="footer.creditsBefore">Développé avec</span>
+            <i class="bi bi-heart-fill text-danger"></i>
+            <span data-i18n="footer.creditsAfter">pour la culture européenne</span>
           </p>
         </div>
       </div>

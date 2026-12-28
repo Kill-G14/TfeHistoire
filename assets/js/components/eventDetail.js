@@ -5,10 +5,53 @@ import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
 import { showReservationModal } from "./reservationModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { requireLogin } from "./loginModal.js";
+import { t, translateCategory } from "../utils/i18n.js";
+import { translateCountry } from "../utils/countries.js";
+import {
+  isEventFavorite,
+  setFavoriteButtonState,
+  toggleFavorite,
+} from "./eventCard.js";
 
 const templateObjects = {};
 let currentEvent = null;
 let quantity = 1;
+
+// Élément qui avait le focus avant l'ouverture : on le lui rend à la fermeture
+let previouslyFocusedElement = null;
+
+// Échap ferme le détail ; Tab reste à l'intérieur du panneau
+function handleDetailKeydown(keyboardEvent) {
+  // Un modal (connexion...) ouvert par-dessus le détail gère lui-même le clavier
+  if (document.querySelector(".modal.show")) return;
+
+  if (keyboardEvent.key === "Escape") {
+    closeEventDetail();
+    return;
+  }
+
+  if (keyboardEvent.key !== "Tab") return;
+
+  const overlay = document.getElementById("eventDetailOverlay");
+  if (!overlay) return;
+
+  const focusableElements = overlay.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+  );
+  if (focusableElements.length === 0) return;
+
+  const first = focusableElements[0];
+  const last = focusableElements[focusableElements.length - 1];
+
+  if (keyboardEvent.shiftKey && document.activeElement === first) {
+    keyboardEvent.preventDefault();
+    last.focus();
+  } else if (!keyboardEvent.shiftKey && document.activeElement === last) {
+    keyboardEvent.preventDefault();
+    first.focus();
+  }
+}
 
 export async function showEventDetail(event) {
   Object.assign(
@@ -42,6 +85,14 @@ export async function showEventDetail(event) {
 
   // Empêcher le scroll du body
   document.body.style.overflow = "hidden";
+
+  // Accessibilité : focus dans le panneau, Échap pour fermer
+  previouslyFocusedElement = document.activeElement;
+  document.addEventListener("keydown", handleDetailKeydown);
+  // Navigation du navigateur (retour) : le détail ne doit pas rester par-dessus la nouvelle page
+  window.addEventListener("popstate", closeEventDetail);
+  const closeButton = document.getElementById("closeDetailBtn");
+  if (closeButton) closeButton.focus();
 }
 
 function fillEventDetails(event) {
@@ -53,19 +104,17 @@ function fillEventDetails(event) {
   const detailDate = document.getElementById("detailDate");
   const detailTime = document.getElementById("detailTime");
   const detailTickets = document.getElementById("detailTickets");
-  const detailPrice = document.getElementById("detailPrice");
   const quantityEl = document.getElementById("quantity");
-  const totalPrice = document.getElementById("totalPrice");
 
   if (detailImage) {
     detailImage.src = event.image;
     detailImage.alt = event.title;
   }
-  if (detailCategory) detailCategory.textContent = event.category;
+  if (detailCategory) detailCategory.textContent = translateCategory(event.category);
   if (detailTitle) detailTitle.textContent = event.title;
   if (detailDescription) detailDescription.textContent = event.description;
   if (detailLocation)
-    detailLocation.textContent = `${event.city}, ${event.country}`;
+    detailLocation.textContent = `${event.city}, ${translateCountry(event.country)}`;
   if (detailDate) detailDate.textContent = helpers.formatDate(event.date);
   if (detailTime) detailTime.textContent = helpers.formatTime(event.time);
 
@@ -74,20 +123,18 @@ function fillEventDetails(event) {
     if (event.ticket_quantity > 0) {
       detailTickets.textContent = event.ticket_quantity;
     } else {
-      detailTickets.textContent = "Illimité";
+      detailTickets.textContent = t("eventDetail.unlimited");
     }
-  }
-
-  // Tous les événements sont gratuits
-  if (detailPrice) {
-    detailPrice.textContent = "0.00 €";
   }
 
   if (quantityEl) quantityEl.textContent = quantity;
 
-  // Le total est toujours 0 (gratuit)
-  if (totalPrice) {
-    totalPrice.textContent = "0.00 €";
+  // L'acheteur doit toujours savoir à qui il achète
+  const detailOrganizer = document.getElementById("detailOrganizer");
+  if (detailOrganizer) {
+    detailOrganizer.textContent = event.organizer_name
+      ? t("eventDetail.organizedBy", { name: event.organizer_name })
+      : "";
   }
 }
 
@@ -97,6 +144,16 @@ function attachDetailEvents() {
   const decreaseBtn = document.getElementById("decreaseQty");
   const increaseBtn = document.getElementById("increaseQty");
   const reserveBtn = document.getElementById("reserveBtn");
+  const favoriteBtn = document.getElementById("detailFavoriteBtn");
+
+  // Favori : même comportement que le cœur des cartes (connexion demandée si besoin)
+  if (favoriteBtn && currentEvent) {
+    favoriteBtn.dataset.eventId = currentEvent.id;
+    setFavoriteButtonState(favoriteBtn, isEventFavorite(currentEvent.id));
+    favoriteBtn.addEventListener("click", () => {
+      toggleFavorite(currentEvent.id, favoriteBtn);
+    });
+  }
 
   if (closeBtn) {
     closeBtn.addEventListener("click", closeEventDetail);
@@ -143,13 +200,8 @@ function attachDetailEvents() {
 
 function updateQuantityDisplay() {
   const quantityEl = document.getElementById("quantity");
-  const totalPrice = document.getElementById("totalPrice");
 
   if (quantityEl) quantityEl.textContent = quantity;
-  // Tous les événements sont gratuits, total toujours à 0
-  if (totalPrice) {
-    totalPrice.textContent = "0.00 €";
-  }
 }
 
 async function handleReservation() {
@@ -157,17 +209,12 @@ async function handleReservation() {
   const isAuthenticated = appState.get("isAuthenticated");
 
   if (!isAuthenticated) {
-    // Afficher la modale de connexion
-    helpers.showToast(
-      "Vous devez être connecté pour réserver un événement",
-      "warning",
-    );
+    // Connexion puis ouverture automatique de la réservation (sans reclic)
+    helpers.showToast(t("reservation.loginToReserve"), "warning");
+    const eventToReserve = currentEvent;
+    const quantityToReserve = quantity;
     closeEventDetail();
-    const loginModal = document.getElementById("loginModal");
-    if (loginModal) {
-      const modal = new bootstrap.Modal(loginModal);
-      modal.show();
-    }
+    requireLogin(() => showReservationModal(eventToReserve, quantityToReserve));
     return;
   }
 
@@ -198,4 +245,13 @@ export function closeEventDetail() {
 
   // Réactiver le scroll du body
   document.body.style.overflow = "";
+
+  document.removeEventListener("keydown", handleDetailKeydown);
+  window.removeEventListener("popstate", closeEventDetail);
+
+  // Rendre le focus à l'élément qui avait ouvert le détail
+  if (previouslyFocusedElement && previouslyFocusedElement.isConnected) {
+    previouslyFocusedElement.focus();
+  }
+  previouslyFocusedElement = null;
 }
