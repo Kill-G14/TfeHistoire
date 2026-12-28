@@ -19,11 +19,11 @@
           </a>
 
           <nav class="d-none d-md-flex align-items-center gap-3">
-            <a href="./" data-link class="nav-link" id="navHome">Événements</a>
-            <a href="calendar" data-link class="nav-link" id="navCalendar"
+            <a href="./" data-link class="nav-link" id="navHome" data-i18n="nav.events">Événements</a>
+            <a href="calendar" data-link class="nav-link" id="navCalendar" data-i18n="nav.calendar"
               >Calendrier</a
             >
-            <a href="map" data-link class="nav-link" id="navMap">Carte</a>
+            <a href="map" data-link class="nav-link" id="navMap" data-i18n="nav.map">Carte</a>
           </nav>
         </div>
 
@@ -35,7 +35,9 @@
             class="form-control"
             id="headerSearch"
             placeholder="Rechercher un événement, une ville..."
+            data-i18n-placeholder="header.searchPlaceholder"
             aria-label="Rechercher un événement ou une ville"
+            data-i18n-aria-label="header.searchLabel"
             autocomplete="off"
             role="combobox"
             aria-autocomplete="list"
@@ -49,8 +51,12 @@
           </div>
         </form>
 
-        <div class="d-flex align-items-center gap-2" id="headerActions">
-          <!-- Actions injectées dynamiquement -->
+        <div class="header-end d-flex align-items-center gap-2">
+          <!-- Choix de la langue (rempli par languageSelector.js depuis config.LANGUAGES) -->
+          <div class="dropdown" id="headerLanguage"></div>
+          <div class="d-flex align-items-center gap-2" id="headerActions">
+            <!-- Actions injectées dynamiquement -->
+          </div>
         </div>
       </div>
     </div>
@@ -77,7 +83,9 @@
       data-bs-toggle="dropdown"
       aria-expanded="false"
       aria-label="Menu du compte"
+      data-i18n-aria-label="header.accountMenu"
       title="Mon compte"
+      data-i18n-title="header.myAccount"
     >
       <i class="bi bi-list" aria-hidden="true"></i>
       <span class="header-account-avatar" id="headerAccountAvatar" aria-hidden="true">
@@ -87,13 +95,13 @@
     <ul class="dropdown-menu dropdown-menu-end header-account-menu">
       <li>
         <a class="dropdown-item" href="profile" data-link>
-          <i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil
+          <i class="bi bi-person me-2" aria-hidden="true"></i><span data-i18n="nav.myProfile">Mon profil</span>
         </a>
       </li>
       <li><hr class="dropdown-divider" /></li>
       <li>
         <button type="button" class="dropdown-item header-account-logout" id="btnLogout">
-          <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Déconnexion
+          <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i><span data-i18n="header.logout">Déconnexion</span>
         </button>
       </li>
     </ul>
@@ -106,6 +114,31 @@
     id="btnLogin"
   >
     <i class="bi bi-box-arrow-in-right"></i>
-    Connexion
+    <span data-i18n="header.login">Connexion</span>
   </button>
+</template>
+
+<!-- Choix de la langue : une entrée par langue de config.LANGUAGES (rempli par header.js) -->
+<template id="headerLanguageTemplate">
+  <button
+    type="button"
+    class="btn header-language-btn"
+    id="btnLanguage"
+    data-bs-toggle="dropdown"
+    aria-expanded="false"
+    aria-label="Choisir la langue"
+    data-i18n-aria-label="header.chooseLanguage"
+    title="Langue"
+    data-i18n-title="header.language"
+  >
+    <i class="bi bi-globe2" aria-hidden="true"></i>
+    <span class="text-uppercase" id="headerLanguageCode"></span>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end header-account-menu" id="headerLanguageList"></ul>
+</template>
+
+<template id="headerLanguageItemTemplate">
+  <li>
+    <button type="button" class="dropdown-item"></button>
+  </li>
 </template>
