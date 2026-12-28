@@ -7,6 +7,9 @@ import { config } from "../config.js";
 
 const templateObjects = {};
 
+// Le header est re-rendu à chaque changement d'utilisateur : l'abonnement à la recherche ne se fait qu'une fois
+let isSearchSyncSubscribed = false;
+
 export async function renderHeader() {
   Object.assign(
     templateObjects,
@@ -23,12 +26,15 @@ export async function renderHeader() {
   // Marquer le lien actif selon l'URL
   updateActiveNav();
 
+  // Barre de recherche
+  setupHeaderSearch();
+
   // Rendre les actions du header
   renderHeaderActions();
 }
 
-export function updateActiveNav() {
-  // On retire BASE_PATH pour comparer le même chemin en local (/tfeHistoire/) et en production (/)
+// Chemin courant sans BASE_PATH, pour comparer le même chemin en local (/tfeHistoire/) et en production (/)
+function getCurrentPath() {
   const basePath = config.BASE_PATH.replace(/\/$/, "");
   let currentPath = window.location.pathname;
   if (basePath && currentPath.startsWith(basePath)) {
@@ -37,20 +43,74 @@ export function updateActiveNav() {
   if (currentPath.length > 1 && currentPath.endsWith("/")) {
     currentPath = currentPath.slice(0, -1);
   }
+  return currentPath;
+}
+
+function isHomePath(path) {
+  return path === "/" || path === "" || path === "/index.html";
+}
+
+export function updateActiveNav() {
+  const currentPath = getCurrentPath();
   const navHome = document.getElementById("navHome");
   const navMap = document.getElementById("navMap");
 
   if (navHome) navHome.classList.remove("active");
   if (navMap) navMap.classList.remove("active");
 
-  if (
-    (currentPath === "/" || currentPath === "" || currentPath === "/index.html") &&
-    navHome
-  ) {
+  if (isHomePath(currentPath) && navHome) {
     navHome.classList.add("active");
   } else if (currentPath === "/map" && navMap) {
     navMap.classList.add("active");
   }
+}
+
+// La recherche passe par appState ("searchTerm") : l'accueil s'y abonne tant qu'il est affiché
+function setupHeaderSearch() {
+  const searchForm = document.getElementById("headerSearchForm");
+  const searchInput = document.getElementById("headerSearch");
+  if (!searchForm || !searchInput) return;
+
+  // Le terme survit au re-rendu du header (connexion, déconnexion)
+  searchInput.value = appState.get("searchTerm") || "";
+
+  searchInput.addEventListener("input", (e) => {
+    appState.set("searchTerm", e.target.value);
+  });
+
+  searchForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    // Hors de l'accueil, Entrée y mène avec la recherche déjà appliquée
+    if (!isHomePath(getCurrentPath())) {
+      window.router.navigate("./");
+      return;
+    }
+
+    document
+      .getElementById("eventsSection")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // Le terme peut être vidé ailleurs (bouton « Réinitialiser les filtres » de l'accueil)
+  if (!isSearchSyncSubscribed) {
+    appState.subscribe("searchTerm", (value) => {
+      const input = document.getElementById("headerSearch");
+      if (input && input.value !== (value || "")) {
+        input.value = value || "";
+      }
+    });
+    isSearchSyncSubscribed = true;
+  }
+}
+
+// Initiales affichées dans la pastille du menu compte (« Jean Dupont » → « JD »)
+function getInitials(name) {
+  const words = String(name || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "";
+  const first = words[0].charAt(0);
+  const last = words.length > 1 ? words[words.length - 1].charAt(0) : "";
+  return (first + last).toUpperCase();
 }
 
 function renderHeaderActions() {
@@ -69,15 +129,14 @@ function renderHeaderActions() {
 
   // Attacher les événements
   if (isLoggedIn) {
-    const btnProfile = document.getElementById("btnProfile");
-    const btnLogout = document.getElementById("btnLogout");
-
-    if (btnProfile) {
-      btnProfile.addEventListener("click", () => {
-        window.router.navigate("/profile");
-      });
+    // Sans nom exploitable, la pastille garde l'icône par défaut du template
+    const initials = getInitials(appState.get("user")?.name);
+    const avatar = document.getElementById("headerAccountAvatar");
+    if (avatar && initials) {
+      avatar.textContent = initials;
     }
 
+    const btnLogout = document.getElementById("btnLogout");
     if (btnLogout) {
       btnLogout.addEventListener("click", async () => {
         await auth.logout();

@@ -1,7 +1,7 @@
 <template id="headerTemplate">
   <header class="header">
     <div class="container py-3">
-      <div class="d-flex align-items-center justify-content-between">
+      <div class="header-bar">
         <div class="d-flex align-items-center gap-4">
           <a
             href="./"
@@ -27,6 +27,19 @@
           </nav>
         </div>
 
+        <!-- Recherche d'événements : filtre la liste de l'accueil (y renvoie depuis les autres pages) -->
+        <form class="header-search" id="headerSearchForm" role="search">
+          <i class="bi bi-search header-search-icon" aria-hidden="true"></i>
+          <input
+            type="search"
+            class="form-control"
+            id="headerSearch"
+            placeholder="Rechercher un événement, une ville..."
+            aria-label="Rechercher un événement ou une ville"
+            autocomplete="off"
+          />
+        </form>
+
         <div class="d-flex align-items-center gap-2" id="headerActions">
           <!-- Actions injectées dynamiquement -->
         </div>
@@ -36,22 +49,35 @@
 </template>
 
 <template id="headerActionsLoggedIn">
-  <button
-    class="btn header-icon-btn header-icon-btn-profile"
-    id="btnProfile"
-    title="Mon profil"
-    aria-label="Mon profil"
-  >
-    <i class="bi bi-person"></i>
-  </button>
-  <button
-    class="btn header-icon-btn header-icon-btn-logout"
-    id="btnLogout"
-    title="Se déconnecter"
-    aria-label="Se déconnecter"
-  >
-    <i class="bi bi-box-arrow-right"></i>
-  </button>
+  <div class="dropdown">
+    <button
+      type="button"
+      class="btn header-account-btn"
+      id="btnAccount"
+      data-bs-toggle="dropdown"
+      aria-expanded="false"
+      aria-label="Menu du compte"
+      title="Mon compte"
+    >
+      <i class="bi bi-list" aria-hidden="true"></i>
+      <span class="header-account-avatar" id="headerAccountAvatar" aria-hidden="true">
+        <i class="bi bi-person-fill"></i>
+      </span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-end header-account-menu">
+      <li>
+        <a class="dropdown-item" href="profile" data-link>
+          <i class="bi bi-person me-2" aria-hidden="true"></i>Mon profil
+        </a>
+      </li>
+      <li><hr class="dropdown-divider" /></li>
+      <li>
+        <button type="button" class="dropdown-item header-account-logout" id="btnLogout">
+          <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Déconnexion
+        </button>
+      </li>
+    </ul>
+  </div>
 </template>
 
 <template id="headerActionsLoggedOut">
