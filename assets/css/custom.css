@@ -2255,6 +2255,100 @@ html {
   pointer-events: none;
 }
 
+/* Suggestions sous le champ de recherche */
+.header-search-panel {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 0;
+  right: 0;
+  z-index: 1010;
+  padding: 0.4rem;
+  background-color: white;
+  border: 1px solid rgba(15, 94, 89, 0.12);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+}
+
+.header-search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: min(60vh, 26rem);
+  overflow-y: auto;
+}
+
+.header-search-result {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: calc(var(--radius) - 0.15rem);
+  cursor: pointer;
+}
+
+.header-search-result:hover,
+.header-search-result.active {
+  background-color: var(--color-background);
+}
+
+.header-search-result-img {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: calc(var(--radius) - 0.15rem);
+  background-color: var(--color-background);
+}
+
+.header-search-result-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.header-search-result-title,
+.header-search-result-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.header-search-result-title {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.header-search-result-meta {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.header-search-empty {
+  margin: 0;
+  padding: 0.75rem;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.header-search-all {
+  display: block;
+  width: 100%;
+  margin-top: 0.3rem;
+  padding: 0.55rem;
+  border: 0;
+  border-top: 1px solid #dee2e6;
+  border-radius: 0 0 calc(var(--radius) - 0.15rem) calc(var(--radius) - 0.15rem);
+  background: none;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.header-search-all:hover,
+.header-search-all:focus-visible {
+  background-color: var(--color-background);
+  color: var(--color-accent);
+}
+
 /* Sous 992px, la place manque à côté des onglets : la recherche passe sur sa propre ligne */
 @media (max-width: 991.98px) {
   .header-search {

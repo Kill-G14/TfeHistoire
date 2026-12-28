@@ -4,11 +4,23 @@ import { auth } from "../utils/auth.js";
 import { appState } from "../store/appState.js";
 import { loadTemplate } from "../utils/templateLoader.js";
 import { config } from "../config.js";
+import { filters } from "../utils/filters.js";
+import { helpers } from "../utils/helpers.js";
+import EventManager from "../managers/EventManager.js";
+import { showEventDetail } from "./eventDetail.js";
 
 const templateObjects = {};
 
 // Le header est re-rendu à chaque changement d'utilisateur : l'abonnement à la recherche ne se fait qu'une fois
 let isSearchSyncSubscribed = false;
+
+// Suggestions de la recherche
+const SUGGESTION_MIN_LENGTH = 2;
+const SUGGESTION_LIMIT = 6;
+let suggestions = [];
+let activeSuggestionIndex = -1;
+let eventsLoading = null;
+let hasFetchedEvents = false;
 
 export async function renderHeader() {
   Object.assign(
@@ -73,13 +85,27 @@ function setupHeaderSearch() {
 
   // Le terme survit au re-rendu du header (connexion, déconnexion)
   searchInput.value = appState.get("searchTerm") || "";
+  suggestions = [];
+  activeSuggestionIndex = -1;
 
   searchInput.addEventListener("input", (e) => {
     appState.set("searchTerm", e.target.value);
+    updateSuggestions();
+  });
+
+  searchInput.addEventListener("focus", updateSuggestions);
+  searchInput.addEventListener("keydown", handleSearchKeydown);
+
+  // Le focus quitte la recherche (clic ailleurs, Tab) : les suggestions se ferment
+  searchForm.addEventListener("focusout", (e) => {
+    if (!searchForm.contains(e.relatedTarget)) {
+      closeSuggestions();
+    }
   });
 
   searchForm.addEventListener("submit", (e) => {
     e.preventDefault();
+    closeSuggestions();
 
     // Hors de l'accueil, Entrée y mène avec la recherche déjà appliquée
     if (!isHomePath(getCurrentPath())) {
@@ -102,6 +128,166 @@ function setupHeaderSearch() {
     });
     isSearchSyncSubscribed = true;
   }
+}
+
+// Événements proposés : ceux du state, sinon chargés une seule fois
+// (arrivée directe sur une page qui ne les charge pas, comme le profil)
+async function getSearchableEvents() {
+  const events = appState.get("events") || [];
+  if (events.length > 0 || hasFetchedEvents) return events;
+
+  if (!eventsLoading) {
+    eventsLoading = EventManager.getAll()
+      .then((result) => {
+        hasFetchedEvents = true;
+        if (result.success && Array.isArray(result.data)) {
+          appState.set("events", result.data);
+        }
+        return appState.get("events") || [];
+      })
+      .finally(() => {
+        eventsLoading = null;
+      });
+  }
+  return eventsLoading;
+}
+
+async function updateSuggestions() {
+  const searchInput = document.getElementById("headerSearch");
+  const resultsList = document.getElementById("headerSearchResults");
+  const emptyMessage = document.getElementById("headerSearchEmpty");
+  const showAllButton = document.getElementById("headerSearchAll");
+  if (!searchInput || !resultsList || !emptyMessage || !showAllButton) return;
+
+  const term = searchInput.value.trim();
+  if (term.length < SUGGESTION_MIN_LENGTH) {
+    closeSuggestions();
+    return;
+  }
+
+  const events = await getSearchableEvents();
+
+  // La saisie a pu changer (ou le focus partir) pendant le chargement
+  if (searchInput.value.trim() !== term || document.activeElement !== searchInput) return;
+
+  // Même correspondance que la liste de l'accueil, les plus proches en premier
+  const matches = filters
+    .filterEventsCustom(events, term, "all", "all")
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+  suggestions = matches.slice(0, SUGGESTION_LIMIT);
+  activeSuggestionIndex = -1;
+  searchInput.removeAttribute("aria-activedescendant");
+
+  resultsList.innerHTML = "";
+  suggestions.forEach((event, index) => {
+    resultsList.appendChild(createSuggestionItem(event, index));
+  });
+
+  emptyMessage.hidden = matches.length > 0;
+  emptyMessage.textContent = `Aucun événement ne correspond à « ${term} »`;
+
+  showAllButton.hidden = matches.length === 0;
+  showAllButton.textContent =
+    matches.length > 1 ? `Voir les ${matches.length} résultats` : "Voir le résultat";
+
+  openSuggestions();
+}
+
+function createSuggestionItem(event, index) {
+  const item = templateObjects["headerSearchResultTemplate"]
+    .querySelector("li")
+    .cloneNode(true);
+
+  item.id = `headerSearchOption-${index}`;
+  item.querySelector(".header-search-result-img").src = event.thumbnail || event.image || "";
+  item.querySelector(".header-search-result-title").textContent = event.title;
+
+  const place = [event.city, event.country].filter(Boolean).join(", ");
+  const date = helpers.formatDate(event.date);
+  item.querySelector(".header-search-result-meta").textContent = [place, date]
+    .filter(Boolean)
+    .join(" · ");
+
+  // mousedown : garder le focus dans le champ, sinon focusout fermerait la liste avant le clic
+  item.addEventListener("mousedown", (e) => e.preventDefault());
+  item.addEventListener("click", () => selectSuggestion(index));
+
+  return item;
+}
+
+function selectSuggestion(index) {
+  const event = suggestions[index];
+  if (!event) return;
+
+  closeSuggestions();
+  showEventDetail(event);
+}
+
+function setActiveSuggestion(index) {
+  const searchInput = document.getElementById("headerSearch");
+  const items = document.querySelectorAll("#headerSearchResults .header-search-result");
+
+  activeSuggestionIndex = index;
+  items.forEach((item, itemIndex) => {
+    const isActive = itemIndex === index;
+    item.classList.toggle("active", isActive);
+    item.setAttribute("aria-selected", String(isActive));
+    if (isActive) item.scrollIntoView({ block: "nearest" });
+  });
+
+  if (searchInput) {
+    if (index >= 0) {
+      searchInput.setAttribute("aria-activedescendant", `headerSearchOption-${index}`);
+    } else {
+      searchInput.removeAttribute("aria-activedescendant");
+    }
+  }
+}
+
+// Flèches : parcourir les suggestions ; Entrée : ouvrir la suggestion choisie ; Échap : fermer
+function handleSearchKeydown(e) {
+  const panel = document.getElementById("headerSearchPanel");
+  const isOpen = panel && !panel.hidden;
+
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (!isOpen) {
+      updateSuggestions();
+      return;
+    }
+    if (suggestions.length === 0) return;
+
+    e.preventDefault();
+    const step = e.key === "ArrowDown" ? 1 : -1;
+    const nextIndex =
+      (activeSuggestionIndex + step + suggestions.length) % suggestions.length;
+    setActiveSuggestion(nextIndex);
+  } else if (e.key === "Enter" && isOpen && activeSuggestionIndex >= 0) {
+    e.preventDefault();
+    selectSuggestion(activeSuggestionIndex);
+  } else if (e.key === "Escape" && isOpen) {
+    // Sans preventDefault, Échap viderait aussi le champ (input type="search")
+    e.preventDefault();
+    closeSuggestions();
+  }
+}
+
+function openSuggestions() {
+  const panel = document.getElementById("headerSearchPanel");
+  const searchInput = document.getElementById("headerSearch");
+  if (panel) panel.hidden = false;
+  if (searchInput) searchInput.setAttribute("aria-expanded", "true");
+}
+
+function closeSuggestions() {
+  const panel = document.getElementById("headerSearchPanel");
+  const searchInput = document.getElementById("headerSearch");
+  if (panel) panel.hidden = true;
+  if (searchInput) {
+    searchInput.setAttribute("aria-expanded", "false");
+    searchInput.removeAttribute("aria-activedescendant");
+  }
+  activeSuggestionIndex = -1;
 }
 
 // Initiales affichées dans la pastille du menu compte (« Jean Dupont » → « JD »)
