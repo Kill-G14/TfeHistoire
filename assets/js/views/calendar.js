@@ -7,27 +7,22 @@ import { helpers } from "../utils/helpers.js";
 import { showEventDetail } from "../components/eventDetail.js";
 import { appState } from "../store/appState.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { t, getLocale, translateCategory } from "../utils/i18n.js";
+import { translateCountry } from "../utils/countries.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "Calendrier des Événements - MemoriaEventia",
-  description: "Découvrez tous les événements dans un calendrier interactif",
+  title: t("calendar.metaTitle"),
+  description: t("calendar.metaDescription"),
 };
 
-const MONTH_NAMES = [
-  "Janvier",
-  "Février",
-  "Mars",
-  "Avril",
-  "Mai",
-  "Juin",
-  "Juillet",
-  "Août",
-  "Septembre",
-  "Octobre",
-  "Novembre",
-  "Décembre",
-];
+// Mois et année dans la langue affichée (ex : « décembre 2026 »)
+function getMonthLabel() {
+  return new Date(viewYear, viewMonth, 1).toLocaleDateString(getLocale(), {
+    month: "long",
+    year: "numeric",
+  });
+}
 
 // Une couleur par catégorie (classes définies dans custom.css)
 const CATEGORY_CLASSES = {
@@ -110,7 +105,7 @@ export async function mount(container, params) {
   );
 
   if (!templateObjects["calendarView"]) {
-    helpers.showToast("Erreur de chargement de la page", "error");
+    helpers.showToast(t("calendar.pageLoadError"), "error");
     return;
   }
 
@@ -207,7 +202,7 @@ async function loadEvents() {
   if (result.success) {
     allEvents = result.data || [];
   } else {
-    helpers.showToast("Erreur de chargement des événements", "error");
+    helpers.showToast(t("home.loadError"), "error");
     allEvents = [];
   }
 }
@@ -280,7 +275,8 @@ function retriggerFade(element) {
 function renderToolbar() {
   const title = document.getElementById("currentMonthYear");
   if (title) {
-    title.textContent = `${MONTH_NAMES[viewMonth]} ${viewYear}`;
+    const monthLabel = getMonthLabel();
+    title.textContent = monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1);
   }
 
   const index = toMonthIndex(viewYear, viewMonth);
@@ -327,7 +323,7 @@ function renderLegend(monthEvents) {
     dot.setAttribute("aria-hidden", "true");
 
     const count = countByCategory[category] || 0;
-    const label = createElement("span", "", `${category} (${count})`);
+    const label = createElement("span", "", `${translateCategory(category)} (${count})`);
 
     chip.append(dot, label);
     legend.appendChild(chip);
@@ -345,14 +341,14 @@ function renderSummary(monthEvents, eventsByDay) {
   );
 
   if (summary) {
-    const monthLabel = MONTH_NAMES[viewMonth].toLowerCase();
+    const period = getMonthLabel();
     if (visibleCount === 0) {
-      summary.textContent = `Aucun événement en ${monthLabel} ${viewYear}.`;
+      summary.textContent = t("calendar.summaryEmpty", { period });
     } else {
       const filtered = activeCategories.size < CATEGORY_NAMES.length;
       summary.textContent =
-        `${visibleCount} événement${visibleCount > 1 ? "s" : ""} en ${monthLabel} ${viewYear}` +
-        (filtered ? " (filtre actif)" : "") +
+        t("calendar.summary", { count: visibleCount, period }) +
+        (filtered ? t("calendar.filterActive") : "") +
         ".";
     }
   }
@@ -375,7 +371,10 @@ function renderSummary(monthEvents, eventsByDay) {
   }
 
   nextButton.classList.remove("d-none");
-  nextButton.textContent = `Prochain : ${upcoming.title} (${helpers.formatDate(upcoming.date)})`;
+  nextButton.textContent = t("calendar.nextEvent", {
+    title: upcoming.title,
+    date: helpers.formatDate(upcoming.date),
+  });
   nextButton.dataset.dateKey = getEventDateKey(upcoming);
 }
 
@@ -424,14 +423,14 @@ function createDayCell(date, key, todayKey, isOutside, dayEvents) {
 
   if (!hasEvents) return cell;
 
-  const dayLabel = date.toLocaleDateString("fr-FR", {
+  const dayLabel = date.toLocaleDateString(getLocale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
   cell.setAttribute(
     "aria-label",
-    `${dayLabel}, ${dayEvents.length} événement${dayEvents.length > 1 ? "s" : ""}`,
+    `${dayLabel}, ${t("home.eventCount", { count: dayEvents.length })}`,
   );
 
   const pills = createElement("span", "day-events");
@@ -472,7 +471,7 @@ function renderAgenda(eventsByDay) {
     icon.setAttribute("aria-hidden", "true");
     empty.append(
       icon,
-      createElement("p", "text-muted mb-0", "Aucun événement ne correspond à ce mois."),
+      createElement("p", "text-muted mb-0", t("calendar.noEventsThisMonth")),
     );
     agenda.appendChild(empty);
     return;
@@ -487,13 +486,13 @@ function renderAgenda(eventsByDay) {
     const group = createElement("section", "agenda-day");
 
     const heading = createElement("h3", "agenda-day-title");
-    heading.textContent = date.toLocaleDateString("fr-FR", {
+    heading.textContent = date.toLocaleDateString(getLocale(), {
       weekday: "long",
       day: "numeric",
       month: "long",
     });
     if (key === todayKey) {
-      heading.appendChild(createElement("span", "badge bg-warning text-dark ms-2", "Aujourd'hui"));
+      heading.appendChild(createElement("span", "badge bg-warning text-dark ms-2", t("calendar.today")));
     }
     group.appendChild(heading);
 
@@ -523,7 +522,7 @@ function createEventCard(event, onOpenDetail) {
   const time = formatEventTime(event);
   if (time) meta.appendChild(createElement("span", "agenda-card-time", time));
   meta.appendChild(
-    createElement("span", "agenda-card-category", event.category || "Autre"),
+    createElement("span", "agenda-card-category", translateCategory(event.category || "Autre")),
   );
 
   const title = createElement("h4", "agenda-card-title", event.title);
@@ -531,13 +530,13 @@ function createEventCard(event, onOpenDetail) {
   const place = createElement("p", "agenda-card-line");
   const placeIcon = createElement("i", "bi bi-geo-alt me-1");
   placeIcon.setAttribute("aria-hidden", "true");
-  place.append(placeIcon, [event.city, event.country].filter(Boolean).join(", "));
+  place.append(placeIcon, [event.city, translateCountry(event.country)].filter(Boolean).join(", "));
 
   body.append(meta, title, place);
 
   const actions = createElement("div", "agenda-card-actions");
 
-  const detailButton = createElement("button", "btn btn-sm btn-primary", "Détails");
+  const detailButton = createElement("button", "btn btn-sm btn-primary", t("map.details"));
   detailButton.type = "button";
   detailButton.addEventListener("click", onOpenDetail);
 
@@ -555,7 +554,7 @@ function openDayEventsModal(date, dayEvents) {
 
   const modalDate = document.getElementById("modalDate");
   if (modalDate) {
-    modalDate.textContent = date.toLocaleDateString("fr-FR", {
+    modalDate.textContent = date.toLocaleDateString(getLocale(), {
       weekday: "long",
       year: "numeric",
       month: "long",

@@ -1,5 +1,6 @@
 // Manager pour les billets : QR codes de chaque place et téléchargement du PDF
 import { config } from "../config.js";
+import { t } from "../utils/i18n.js";
 
 class TicketManager {
   constructor() {
@@ -9,7 +10,7 @@ class TicketManager {
   // Appel commun : les billets exigent toujours le token de l'utilisateur
   async call(action, token, reservationId) {
     if (!token) {
-      return { response: null, message: "Non authentifié" };
+      return { response: null, message: t("common.notAuthenticated") };
     }
 
     try {
@@ -27,7 +28,7 @@ class TicketManager {
 
       return { response, message: null };
     } catch (error) {
-      return { response: null, message: "Erreur de connexion au serveur" };
+      return { response: null, message: t("common.serverError") };
     }
   }
 
@@ -59,7 +60,7 @@ class TicketManager {
 
       return await response.json();
     } catch (error) {
-      return { success: false, message: "Erreur de connexion au serveur" };
+      return { success: false, message: t("common.serverError") };
     }
   }
 
@@ -80,7 +81,7 @@ class TicketManager {
       const error = await response.json().catch(() => null);
       return {
         success: false,
-        message: error?.message || "Impossible de télécharger le billet",
+        message: error?.message || t("tickets.downloadError"),
       };
     }
 

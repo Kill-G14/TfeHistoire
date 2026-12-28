@@ -1,5 +1,6 @@
 // Manager pour la gestion des réservations
 import { config } from "../config.js";
+import { t } from "../utils/i18n.js";
 
 class ReservationManager {
   constructor() {
@@ -13,7 +14,7 @@ class ReservationManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -35,7 +36,7 @@ class ReservationManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -47,7 +48,7 @@ class ReservationManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -67,7 +68,7 @@ class ReservationManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -79,7 +80,7 @@ class ReservationManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -100,7 +101,7 @@ class ReservationManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -125,7 +126,7 @@ class ReservationManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -137,7 +138,7 @@ class ReservationManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -158,7 +159,7 @@ class ReservationManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }

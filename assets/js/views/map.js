@@ -8,12 +8,12 @@ import { loadTemplate } from "../utils/templateLoader.js";
 import { showEventDetail } from "../components/eventDetail.js";
 import { appState } from "../store/appState.js";
 import { loadLeaflet } from "../utils/leafletLoader.js";
+import { t } from "../utils/i18n.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "Carte des événements - MemoriaEventia",
-  description:
-    "Visualisez les événements historiques sur une carte interactive de l'Europe",
+  title: t("map.metaTitle"),
+  description: t("map.metaDescription"),
 };
 
 // Variables globales de la vue
@@ -91,7 +91,7 @@ async function initMap() {
   try {
     await loadLeaflet();
   } catch (error) {
-    helpers.showToast("La carte n'a pas pu être chargée, réessayez plus tard", "error");
+    helpers.showToast(t("map.loadMapError"), "error");
     return false;
   }
 
@@ -115,14 +115,14 @@ function getUserLocation() {
 
   if (!navigator.geolocation) {
     if (statusElement) {
-      statusElement.textContent = "Géolocalisation non supportée";
+      statusElement.textContent = t("map.geolocationUnsupported");
       statusElement.className = "small text-danger";
     }
     return;
   }
 
   if (statusElement) {
-    statusElement.textContent = "Localisation...";
+    statusElement.textContent = t("map.locating");
     statusElement.className = "small text-primary";
   }
 
@@ -149,13 +149,13 @@ function getUserLocation() {
       }
 
       if (statusElement) {
-        statusElement.textContent = "Position trouvée";
+        statusElement.textContent = t("map.positionFound");
         statusElement.className = "small text-success";
       }
     },
     (error) => {
       if (statusElement) {
-        statusElement.textContent = "Position non disponible";
+        statusElement.textContent = t("map.positionUnavailable");
         statusElement.className = "small text-warning";
       }
     },
@@ -195,12 +195,12 @@ async function locateFromAddress(searchText) {
   };
 
   if (searchText.trim().length < 2) {
-    setStatus("Saisissez une adresse ou une ville", "text-warning");
+    setStatus(t("map.enterAddress"), "text-warning");
     return;
   }
 
   if (button) button.disabled = true;
-  setStatus("Recherche de l'adresse...", "text-primary");
+  setStatus(t("map.searchingAddress"), "text-primary");
 
   try {
     const query = new URLSearchParams({
@@ -214,14 +214,14 @@ async function locateFromAddress(searchText) {
     const results = await response.json();
 
     if (!results || results.length === 0) {
-      setStatus("Adresse introuvable, essayez avec la ville", "text-warning");
+      setStatus(t("map.addressNotFound"), "text-warning");
       return;
     }
 
     applyUserPosition(parseFloat(results[0].lat), parseFloat(results[0].lon), 10);
-    setStatus("Position définie d'après votre adresse", "text-success");
+    setStatus(t("map.positionFromAddress"), "text-success");
   } catch (error) {
-    setStatus("Recherche impossible, réessayez plus tard", "text-danger");
+    setStatus(t("map.searchFailed"), "text-danger");
   } finally {
     if (button) button.disabled = false;
   }
@@ -249,7 +249,7 @@ function addUserMarker() {
     icon: userIcon,
   })
     .addTo(map)
-    .bindPopup("<b>Votre position</b>");
+    .bindPopup(`<b>${t("map.yourPosition")}</b>`);
 }
 
 // Réagir à un changement de la liste globale d'événements (polling)
@@ -287,7 +287,7 @@ async function loadEvents() {
     renderEventsList();
   } else {
     helpers.showToast(
-      result.message || "Erreur lors du chargement des événements",
+      result.message || t("home.loadError"),
       "error",
     );
     renderEventsList();
@@ -361,13 +361,13 @@ function addEventMarkers() {
 function createEventPopup(event) {
   const distanceText =
     event.distance !== undefined
-      ? `<p class="mb-2"><i class="bi bi-geo-alt me-1"></i><strong>${event.distance} km</strong> de vous</p>`
+      ? `<p class="mb-2"><i class="bi bi-geo-alt me-1"></i>${t("map.distanceFromYou", { distance: event.distance })}</p>`
       : "";
 
   const routeButton =
     userPosition && event.latitude && event.longitude
       ? `<button class="btn btn-sm btn-primary w-100" onclick="window.showRoute(${event.id})">
-         <i class="bi bi-signpost-2 me-1"></i>Voir l'itinéraire
+         <i class="bi bi-signpost-2 me-1"></i>${t("map.showRoute")}
        </button>`
       : "";
 
@@ -381,7 +381,7 @@ function createEventPopup(event) {
       <p class="mb-3 small">${event.description ? helpers.escapeHtml(event.description.substring(0, 100)) + "..." : ""}</p>
       <div class="d-grid gap-2">
         <button class="btn btn-sm btn-outline-primary w-100" onclick="window.showEventDetailFromMap(${event.id})">
-          <i class="bi bi-info-circle me-1"></i>Détails
+          <i class="bi bi-info-circle me-1"></i>${t("map.details")}
         </button>
         ${routeButton}
       </div>
@@ -440,8 +440,8 @@ function renderEventsList() {
     container.innerHTML = `
       <div class="text-center py-4">
         <i class="bi bi-inbox fs-1 text-muted"></i>
-        <p class="text-muted mt-3">Aucun événement trouvé dans cette zone</p>
-        <button class="btn btn-sm btn-primary" id="resetFilter">Réinitialiser les filtres</button>
+        <p class="text-muted mt-3">${t("map.noEventsInArea")}</p>
+        <button class="btn btn-sm btn-primary" id="resetFilter">${t("filters.reset")}</button>
       </div>
     `;
     return;
@@ -452,8 +452,8 @@ function renderEventsList() {
   const distanceNotice =
     hiddenCount > 0
       ? `<div class="alert alert-info small d-flex flex-wrap align-items-center justify-content-between gap-2">
-          <span>${hiddenCount} événement${hiddenCount > 1 ? "s" : ""} masqué${hiddenCount > 1 ? "s" : ""} (plus loin que ${document.getElementById("distanceFilter")?.value || 500} km).</span>
-          <button type="button" class="btn btn-sm btn-outline-primary" id="showAllDistances">Tout afficher</button>
+          <span>${t("map.hiddenEvents", { count: hiddenCount, distance: document.getElementById("distanceFilter")?.value || 500 })}</span>
+          <button type="button" class="btn btn-sm btn-outline-primary" id="showAllDistances">${t("map.showAll")}</button>
         </div>`
       : "";
 
@@ -478,15 +478,15 @@ function renderEventsList() {
         <p class="mb-3 small text-muted">${event.description ? helpers.escapeHtml(event.description.substring(0, 80)) + "..." : ""}</p>
         <div class="d-flex gap-2">
           <button class="btn btn-sm btn-outline-primary flex-grow-1 view-details" data-event-id="${event.id}">
-            <i class="bi bi-info-circle me-1"></i>Détails
+            <i class="bi bi-info-circle me-1"></i>${t("map.details")}
           </button>
           <button class="btn btn-sm btn-outline-secondary flex-grow-1 zoom-event" data-event-id="${event.id}">
-            <i class="bi bi-zoom-in me-1"></i>Carte
+            <i class="bi bi-zoom-in me-1"></i>${t("nav.map")}
           </button>
           ${
             userPosition && event.latitude && event.longitude
               ? `<button class="btn btn-sm btn-primary flex-grow-1 show-route" data-event-id="${event.id}">
-                 <i class="bi bi-signpost-2 me-1"></i>Route
+                 <i class="bi bi-signpost-2 me-1"></i>${t("map.route")}
                </button>`
               : ""
           }
@@ -534,13 +534,13 @@ function zoomToEvent(eventId) {
 // Afficher l'itinéraire vers un événement
 async function showRoute(eventId) {
   if (!userPosition) {
-    helpers.showToast("Position utilisateur non disponible", "error");
+    helpers.showToast(t("map.userPositionUnavailable"), "error");
     return;
   }
 
   const event = events.find((e) => e.id === eventId);
   if (!event || !event.latitude || !event.longitude) {
-    helpers.showToast("Position de l'événement non disponible", "error");
+    helpers.showToast(t("map.eventPositionUnavailable"), "error");
     return;
   }
 
@@ -557,7 +557,7 @@ async function showRoute(eventId) {
   }
 
   // Afficher un message de chargement
-  helpers.showToast("Calcul de l'itinéraire...", "info");
+  helpers.showToast(t("map.computingRoute"), "info");
 
   try {
     // Appeler le backend qui gérera l'appel à OpenRouteService
@@ -618,7 +618,7 @@ async function showRoute(eventId) {
           : `${minutes} min`;
 
       helpers.showToast(
-        `Itinéraire calculé : ${distance} km, environ ${durationText}`,
+        t("map.routeComputed", { distance, duration: durationText }),
         "success",
       );
 
@@ -628,12 +628,12 @@ async function showRoute(eventId) {
       displayGpsOptions(event, distance, durationText);
     } else {
       helpers.showToast(
-        result.message || "Impossible de calculer l'itinéraire",
+        result.message || t("map.routeFailed"),
         "error",
       );
     }
   } catch (error) {
-    helpers.showToast("Erreur lors du calcul de l'itinéraire", "error");
+    helpers.showToast(t("map.routeError"), "error");
   }
 }
 
@@ -652,7 +652,7 @@ function displayGpsOptions(event, distance, duration) {
   // Mise à jour des infos de l'itinéraire
   const routeInfo = document.getElementById("routeInfo");
   if (routeInfo) {
-    routeInfo.textContent = `Vers ${destination} - ${distance} km, ~${duration}`;
+    routeInfo.textContent = t("map.routeInfo", { destination, distance, duration });
   }
 
   // Position de destination

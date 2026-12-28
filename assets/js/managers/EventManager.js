@@ -1,6 +1,7 @@
 // Manager pour la gestion des événements
 import { helpers } from "../utils/helpers.js";
 import { config } from "../config.js";
+import { t } from "../utils/i18n.js";
 
 class EventManager {
   constructor() {
@@ -24,7 +25,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -53,7 +54,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -83,7 +84,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -93,7 +94,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -121,7 +122,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -131,7 +132,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -160,7 +161,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -170,7 +171,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -191,7 +192,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -221,7 +222,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -251,7 +252,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -281,7 +282,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -291,7 +292,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -318,7 +319,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -328,7 +329,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -352,7 +353,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -362,7 +363,7 @@ class EventManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -384,7 +385,7 @@ class EventManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }

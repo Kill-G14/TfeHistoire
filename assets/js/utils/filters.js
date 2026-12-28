@@ -1,6 +1,7 @@
 // Module de gestion des filtres pour les événements
 
-import { europeanCountries } from "./countries.js";
+import { getSortedCountries, translateCountry } from "./countries.js";
+import { t, translateCategory, getLocale } from "./i18n.js";
 
 export const filters = {
   // État actuel des filtres
@@ -111,7 +112,7 @@ export const filters = {
 
   // Obtenir les pays uniques depuis une liste d'événements
   // Obtenir les pays uniques depuis une liste d'événements
-  // Note: Non utilisé pour le filtre principal (qui utilise europeanCountries)
+  // Note: Non utilisé pour le filtre principal (qui utilise la liste complète des pays européens)
   // Conservé pour d'autres usages potentiels (statistiques, analytics, etc.)
   getUniqueCountries(events) {
     return [...new Set(events.map((e) => e.country))].sort();
@@ -127,8 +128,8 @@ export const filters = {
     return [...new Set(events.map((e) => e.city))].sort();
   },
 
-  // Populer un select avec des options
-  populateSelect(selectId, options, defaultText = "Tous") {
+  // Populer un select avec des options (getLabel : libellé affiché, la valeur reste celle enregistrée en base)
+  populateSelect(selectId, options, defaultText = t("filters.all"), getLabel = (option) => option) {
     const select = document.getElementById(selectId);
     if (!select) return;
 
@@ -139,7 +140,7 @@ export const filters = {
     options.forEach((option) => {
       const optionElement = document.createElement("option");
       optionElement.value = option;
-      optionElement.textContent = option;
+      optionElement.textContent = getLabel(option);
       select.appendChild(optionElement);
     });
   },
@@ -149,8 +150,8 @@ export const filters = {
     const defaultConfig = {
       countrySelectId: "countrySelect",
       categorySelectId: "categorySelect",
-      countryText: "Tous les pays",
-      categoryText: "Toutes les catégories",
+      countryText: t("filters.allCountries"),
+      categoryText: t("filters.allCategories"),
     };
 
     const finalConfig = { ...defaultConfig, ...config };
@@ -159,18 +160,22 @@ export const filters = {
     if (document.getElementById(finalConfig.countrySelectId)) {
       this.populateSelect(
         finalConfig.countrySelectId,
-        europeanCountries,
+        getSortedCountries(),
         finalConfig.countryText,
+        translateCountry,
       );
     }
 
-    // Populer le select des catégories
+    // Populer le select des catégories (triées selon leur nom traduit)
     if (document.getElementById(finalConfig.categorySelectId)) {
-      const categories = this.getUniqueCategories(events);
+      const categories = this.getUniqueCategories(events).sort((a, b) =>
+        translateCategory(a).localeCompare(translateCategory(b), getLocale()),
+      );
       this.populateSelect(
         finalConfig.categorySelectId,
         categories,
         finalConfig.categoryText,
+        translateCategory,
       );
     }
   },

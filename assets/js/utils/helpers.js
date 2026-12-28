@@ -1,12 +1,13 @@
 // Fonctions utilitaires
 import { config } from "../config.js";
+import { t, getLocale } from "./i18n.js";
 
 export const helpers = {
   // Formater une date
   formatDate(dateStr) {
     if (!dateStr) return "";
     const date = new Date(dateStr);
-    const formatted = date.toLocaleDateString("fr-FR", {
+    const formatted = date.toLocaleDateString(getLocale(), {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -30,14 +31,14 @@ export const helpers = {
     if (!toastContainer) return;
 
     const types = {
-      success: { bg: "bg-success", icon: "bi-check-circle", title: "Succès" },
-      error: { bg: "bg-danger", icon: "bi-exclamation-circle", title: "Erreur" },
+      success: { bg: "bg-success", icon: "bi-check-circle", title: t("toast.success") },
+      error: { bg: "bg-danger", icon: "bi-exclamation-circle", title: t("toast.error") },
       warning: {
         bg: "bg-warning text-dark",
         icon: "bi-exclamation-triangle",
-        title: "Attention",
+        title: t("toast.warning"),
       },
-      info: { bg: "bg-info", icon: "bi-info-circle", title: "Information" },
+      info: { bg: "bg-info", icon: "bi-info-circle", title: t("toast.info") },
     };
     const style = types[type] || types.info;
 
@@ -61,7 +62,7 @@ export const helpers = {
     closeButton.type = "button";
     closeButton.className = "btn-close btn-close-white";
     closeButton.setAttribute("data-bs-dismiss", "toast");
-    closeButton.setAttribute("aria-label", "Fermer");
+    closeButton.setAttribute("aria-label", t("common.close"));
 
     header.append(title, closeButton);
 
@@ -85,7 +86,7 @@ export const helpers = {
   },
 
   // Met un bouton en état de chargement (évite le double envoi) ; resetButton restaure l'état d'origine
-  setButtonLoading(button, text = "Chargement...") {
+  setButtonLoading(button, text = t("common.loading")) {
     if (!button || button.dataset.originalHtml !== undefined) return;
     button.dataset.originalHtml = button.innerHTML;
     button.disabled = true;

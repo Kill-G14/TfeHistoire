@@ -1,3 +1,5 @@
+import { t } from '../utils/i18n.js'
+
 // Validator pour l'authentification - Validation des données utilisateur
 
 /**
@@ -12,7 +14,7 @@ export function validateEmail(email) {
   if (trimmedEmail === '') {
     return {
       valid: false,
-      error: 'L\'email est requis'
+      error: t('validation.emailRequired')
     }
   }
   
@@ -22,7 +24,7 @@ export function validateEmail(email) {
   if (!emailRegex.test(trimmedEmail)) {
     return {
       valid: false,
-      error: 'L\'email n\'est pas valide'
+      error: t('validation.emailInvalid')
     }
   }
   
@@ -50,7 +52,7 @@ export function validatePassword(password, options = {}) {
   if (password === '' && required) {
     return {
       valid: false,
-      error: 'Le mot de passe est requis'
+      error: t('validation.passwordRequired')
     }
   }
   
@@ -64,7 +66,7 @@ export function validatePassword(password, options = {}) {
   if (password.length < minLength) {
     return {
       valid: false,
-      error: `Le mot de passe doit contenir au moins ${minLength} caractères`
+      error: t('validation.passwordMinLength', { min: minLength })
     }
   }
   
@@ -92,14 +94,14 @@ export function validateName(name, options = {}) {
   if (trimmedName === '') {
     return {
       valid: false,
-      error: 'Le nom est requis'
+      error: t('validation.nameRequired')
     }
   }
   
   if (trimmedName.length < minLength) {
     return {
       valid: false,
-      error: `Le nom doit contenir au moins ${minLength} caractères`
+      error: t('validation.nameMinLength', { min: minLength })
     }
   }
   
@@ -120,7 +122,7 @@ export function validatePasswordMatch(password, confirmPassword) {
   if (password !== confirmPassword) {
     return {
       valid: false,
-      error: 'Les mots de passe ne correspondent pas'
+      error: t('validation.passwordMismatch')
     }
   }
   

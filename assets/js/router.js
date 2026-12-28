@@ -3,6 +3,7 @@ import { config } from "./config.js";
 import { updateActiveNav } from "./components/mobileNav.js";
 import { updateActiveNav as updateHeaderActiveNav } from "./components/header.js";
 import { setPageMetadata, clearStructuredData } from "./utils/seo.js";
+import { t } from "./utils/i18n.js";
 
 export class Router {
   constructor(routes, appSelector) {
@@ -169,8 +170,8 @@ export class Router {
     this.appElement.innerHTML = `
       <div class="container text-center py-5">
         <h1 class="display-1">404</h1>
-        <p class="lead">Page non trouvée</p>
-        <a href="./" data-link class="btn btn-primary">Retour à l'accueil</a>
+        <p class="lead">${t("notFound.message")}</p>
+        <a href="./" data-link class="btn btn-primary">${t("notFound.backHome")}</a>
       </div>
     `;
   }

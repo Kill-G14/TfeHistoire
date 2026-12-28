@@ -1,9 +1,9 @@
 // Balises de référencement et de partage mises à jour à chaque changement de page
 // (la SPA ne recharge jamais le document : le routeur et les vues passent par ici).
 
+import { t } from "./i18n.js";
+
 const DEFAULT_TITLE = "MemoriaEventia";
-const DEFAULT_DESCRIPTION =
-  "Découvrez les événements historiques d'Europe";
 
 // Retrouve une balise <meta> ou la crée si elle n'existe pas encore
 function getMetaTag(attribute, name) {
@@ -32,7 +32,8 @@ function toAbsoluteUrl(url) {
  */
 export function setPageMetadata(meta = {}) {
   const title = meta.title || DEFAULT_TITLE;
-  const description = meta.description || DEFAULT_DESCRIPTION;
+  // Traduite ici, à l'appel : ce module est chargé avant les traductions
+  const description = meta.description || t("seo.defaultDescription");
   const pageUrl = window.location.origin + window.location.pathname;
 
   document.title = title;

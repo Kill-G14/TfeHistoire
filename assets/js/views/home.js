@@ -10,12 +10,12 @@ import { filters } from "../utils/filters.js";
 import { appState } from "../store/appState.js";
 import EventManager from "../managers/EventManager.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { t, getLocale } from "../utils/i18n.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "MemoriaEventia - Événements historiques d'Europe",
-  description:
-    "Découvrez et participez aux plus grandes célébrations historiques à travers l'Europe",
+  title: t("home.metaTitle"),
+  description: t("home.metaDescription"),
 };
 
 // Template HTML
@@ -88,7 +88,7 @@ function sortEvents(events) {
   const sorted = [...events];
 
   if (sortMode === "city-asc") {
-    sorted.sort((a, b) => (a.city || "").localeCompare(b.city || "", "fr"));
+    sorted.sort((a, b) => (a.city || "").localeCompare(b.city || "", getLocale()));
   } else {
     // Les dates sont au format AAAA-MM-JJ : la comparaison de texte suffit
     sorted.sort((a, b) => String(a.date).localeCompare(String(b.date)));
@@ -207,7 +207,7 @@ async function loadEvents() {
     filteredEvents = allEvents;
     appState.set("events", allEvents);
   } else {
-    helpers.showToast("Erreur lors du chargement des événements", "error");
+    helpers.showToast(t("home.loadError"), "error");
     allEvents = [];
     filteredEvents = [];
     // Pas de changement d'état en cas d'erreur : on remplace le skeleton nous-mêmes
@@ -222,7 +222,7 @@ async function displayEvents() {
   const resultsCount = document.getElementById("resultsCount");
   if (resultsCount) {
     const total = sortedEvents.length;
-    resultsCount.textContent = `${total} événement${total > 1 ? "s" : ""}`;
+    resultsCount.textContent = t("home.eventCount", { count: total });
   }
 
   // Le bouton de réinitialisation n'a de sens que si des filtres sont actifs

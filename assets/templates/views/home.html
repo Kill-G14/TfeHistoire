@@ -29,17 +29,17 @@
     <div class="container py-5">
       <!-- Hero Section -->
       <section class="hero text-center mb-5">
-        <h1 class="page-title">Festivités Historiques d'Europe</h1>
-        <p class="page-subtitle">
+        <h1 class="page-title" data-i18n="home.title">Festivités Historiques d'Europe</h1>
+        <p class="page-subtitle" data-i18n="home.subtitle">
           Découvrez et participez aux plus grandes célébrations historiques à
           travers l'Europe
         </p>
         <div class="hero-actions d-flex flex-wrap justify-content-center gap-3">
           <a href="#eventsSection" class="btn btn-primary btn-lg" id="heroDiscover">
-            <i class="bi bi-compass me-2"></i>Découvrir les événements
+            <i class="bi bi-compass me-2"></i><span data-i18n="home.discover">Découvrir les événements</span>
           </a>
           <a href="/create-event" data-link class="btn btn-outline-primary btn-lg">
-            <i class="bi bi-plus-circle me-2"></i>Proposer un événement
+            <i class="bi bi-plus-circle me-2"></i><span data-i18n="home.propose">Proposer un événement</span>
           </a>
         </div>
       </section>
@@ -52,14 +52,14 @@
             <div class="d-flex align-items-center gap-2">
               <i class="bi bi-funnel text-muted"></i>
               <select class="form-select" id="countrySelect">
-                <option value="all">Tous les pays</option>
+                <option value="all" data-i18n="filters.allCountries">Tous les pays</option>
               </select>
             </div>
           </div>
 
           <div class="col-md-6">
             <select class="form-select" id="categorySelect">
-              <option value="all">Toutes les catégories</option>
+              <option value="all" data-i18n="filters.allCategories">Toutes les catégories</option>
             </select>
           </div>
         </div>
@@ -74,14 +74,14 @@
           id="resetFiltersBtn"
           hidden
         >
-          <i class="bi bi-x-circle me-1"></i>Réinitialiser les filtres
+          <i class="bi bi-x-circle me-1"></i><span data-i18n="filters.reset">Réinitialiser les filtres</span>
         </button>
         <div class="results-sort d-flex align-items-center gap-2">
-          <label for="sortSelect" class="form-label mb-0 text-nowrap">Trier par</label>
+          <label for="sortSelect" class="form-label mb-0 text-nowrap" data-i18n="home.sortBy">Trier par</label>
           <select class="form-select" id="sortSelect">
-            <option value="date-asc">Date (la plus proche)</option>
-            <option value="date-desc">Date (la plus lointaine)</option>
-            <option value="city-asc">Ville (A à Z)</option>
+            <option value="date-asc" data-i18n="home.sortDateAsc">Date (la plus proche)</option>
+            <option value="date-desc" data-i18n="home.sortDateDesc">Date (la plus lointaine)</option>
+            <option value="city-asc" data-i18n="home.sortCity">Ville (A à Z)</option>
           </select>
         </div>
       </div>

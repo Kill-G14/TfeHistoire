@@ -1,12 +1,12 @@
 // Vue FAQ (Foire aux questions)
 
-import { loadHTMLTemplate } from "../utils/templateLoader.js";
+import { loadPageTemplate } from "../utils/templateLoader.js";
+import { t } from "../utils/i18n.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "FAQ - Questions fréquentes - MemoriaEventia",
-  description:
-    "Trouvez rapidement des réponses à vos questions sur MemoriaEventia : réservation, compte, événements et plus encore.",
+  title: t("pages.faqTitle"),
+  description: t("pages.faqDescription"),
 };
 
 // Template HTML
@@ -18,7 +18,8 @@ let currentCategory = "all";
 // Fonction mount (appelée lors du chargement de la vue)
 export async function mount(container, params) {
   // Charger le template
-  template = await loadHTMLTemplate("assets/templates/views/faq.html");
+  // Page rédigée dans chaque langue : assets/i18n/pages/<langue>/faq.html
+  template = await loadPageTemplate("faq");
 
   // Injecter le template
   container.innerHTML = template;
@@ -123,8 +124,7 @@ function updateEmptyMessage() {
     message = document.createElement("div");
     message.id = "faqEmptyMessage";
     message.className = "empty-state";
-    message.textContent =
-      "Aucune question ne correspond à votre recherche. Vous pouvez nous écrire depuis la page Contact.";
+    message.textContent = t("pages.faqNoResults");
     accordion.appendChild(message);
   } else if (hasVisibleItem && message) {
     message.remove();

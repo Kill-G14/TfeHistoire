@@ -1,3 +1,5 @@
+import { getLocale, t } from './i18n.js'
+
 // Liste complète des pays européens
 export const europeanCountries = [
   'Albanie',
@@ -106,13 +108,34 @@ export function populateCountrySelect(selectElement) {
   const defaultOption = selectElement.querySelector('option[value=""]')
   
   // Vider le select sauf l'option par défaut
-  selectElement.innerHTML = defaultOption ? defaultOption.outerHTML : '<option value="">Sélectionner un pays</option>'
+  selectElement.innerHTML = defaultOption ? defaultOption.outerHTML : `<option value="">${t('createEvent.selectCountry')}</option>`
 
-  // Ajouter tous les pays
-  europeanCountries.forEach(country => {
+  // Ajouter tous les pays : la valeur reste le nom français enregistré en base, seul le libellé est traduit
+  getSortedCountries().forEach(country => {
     const option = document.createElement('option')
     option.value = country
-    option.textContent = country
+    option.textContent = translateCountry(country)
     selectElement.appendChild(option)
   })
+}
+
+// Nom du pays dans la langue affichée (les pays sont enregistrés en français en base)
+export function translateCountry(country) {
+  const code = countryCodes[country]
+  if (!code) return country || ''
+
+  try {
+    const displayNames = new Intl.DisplayNames([getLocale()], { type: 'region' })
+    return displayNames.of(code.toUpperCase()) || country
+  } catch (error) {
+    // Navigateur trop ancien pour Intl.DisplayNames : on garde le nom français
+    return country
+  }
+}
+
+// Pays triés selon leur nom traduit, pour que les listes déroulantes restent alphabétiques
+export function getSortedCountries() {
+  return [...europeanCountries].sort((a, b) =>
+    translateCountry(a).localeCompare(translateCountry(b), getLocale())
+  )
 }

@@ -2,6 +2,7 @@ import { config } from "../config.js";
 import { helpers } from "../utils/helpers.js";
 import { openResetPasswordModal } from "./resetPasswordModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { t, getLanguage } from "../utils/i18n.js";
 
 const templateObjects = {};
 
@@ -86,14 +87,14 @@ async function handleSendCode() {
   }
 
   if (!email) {
-    showAlert("Veuillez entrer votre adresse email", "danger");
+    showAlert(t("forgotPassword.emailRequired"), "danger");
     return;
   }
 
   // Désactiver le bouton
   btnSend.disabled = true;
   btnSend.innerHTML =
-    '<i class="bi bi-hourglass-split me-2"></i>Envoi en cours...';
+    `<i class="bi bi-hourglass-split me-2"></i>${t("common.sending")}`;
 
   try {
     const apiUrl = config.API_URL;
@@ -105,6 +106,8 @@ async function handleSendCode() {
       body: JSON.stringify({
         action: "requestPasswordReset",
         email: email,
+        // Langue du site au moment de la demande : celle de l'e-mail envoyé
+        language: getLanguage(),
       }),
     });
 
@@ -131,12 +134,12 @@ async function handleSendCode() {
     } else {
       showAlert(data.message, "danger");
       btnSend.disabled = false;
-      btnSend.innerHTML = '<i class="bi bi-send-fill me-2"></i>Envoyer le code';
+      btnSend.innerHTML = `<i class="bi bi-send-fill me-2"></i>${t("forgotPassword.sendCode")}`;
     }
   } catch (error) {
-    showAlert("Erreur de connexion au serveur", "danger");
+    showAlert(t("common.serverError"), "danger");
     btnSend.disabled = false;
-    btnSend.innerHTML = '<i class="bi bi-send-fill me-2"></i>Envoyer le code';
+    btnSend.innerHTML = `<i class="bi bi-send-fill me-2"></i>${t("forgotPassword.sendCode")}`;
   }
 }
 

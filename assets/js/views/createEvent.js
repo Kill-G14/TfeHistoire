@@ -18,12 +18,12 @@ import {
 import { loadTemplate } from "../utils/templateLoader.js";
 import { renderLoginRequiredPage } from "../components/loginModal.js";
 import { startModerationWatch } from "../utils/moderationWatcher.js";
+import { t } from "../utils/i18n.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "Créer un événement - MemoriaEventia",
-  description:
-    "Créez votre événement historique et partagez-le avec toute l'Europe",
+  title: t("createEvent.metaTitle"),
+  description: t("createEvent.metaDescription"),
   noindex: true,
 };
 
@@ -43,7 +43,7 @@ export async function mount(container, params) {
     // Connexion puis retour automatique sur cette page (voir loginModal.js)
     renderLoginRequiredPage(
       container,
-      "Connectez-vous pour créer un événement.",
+      t("createEvent.loginRequired"),
     );
     return;
   }
@@ -56,7 +56,7 @@ export async function mount(container, params) {
 
   // Vérifier que le template est chargé
   if (!templateObjects["createEventView"]) {
-    helpers.showToast("Erreur de chargement de la page", "error");
+    helpers.showToast(t("calendar.pageLoadError"), "error");
     return;
   }
 
@@ -247,7 +247,7 @@ async function uploadImage(file, token) {
   } catch (error) {
     return {
       success: false,
-      message: "Erreur de connexion au serveur",
+      message: t("common.serverError"),
     };
   }
 }
@@ -402,7 +402,7 @@ async function handleImageSelect(e) {
       previewContainer.style.display = "block";
     }
   } catch (error) {
-    helpers.showToast("Erreur lors de la création de l'aperçu", "error");
+    helpers.showToast(t("createEvent.previewError"), "error");
     e.target.value = "";
   }
 }
@@ -464,10 +464,10 @@ async function handleSubmit(e) {
     setFieldError(
       imageInput,
       imageError,
-      "Veuillez sélectionner une image pour votre événement",
+      t("createEvent.imageRequired"),
     );
     helpers.showToast(
-      "Veuillez sélectionner une image pour votre événement",
+      t("createEvent.imageRequired"),
       "error",
     );
     return;
@@ -478,7 +478,7 @@ async function handleSubmit(e) {
   if (submitBtn) {
     submitBtn.disabled = true;
     submitBtn.innerHTML =
-      '<i class="bi bi-hourglass-split"></i> Géolocalisation...';
+      `<i class="bi bi-hourglass-split"></i> ${t("createEvent.geolocating")}`;
   }
 
   // Étape 1 : Géocoder l'adresse pour obtenir latitude/longitude
@@ -496,12 +496,12 @@ async function handleSubmit(e) {
 
   if (!geocodeResult.success) {
     helpers.showToast(
-      "Adresse non localisée : l'événement sera créé mais n'apparaîtra pas sur la carte. Vous pourrez la corriger plus tard.",
+      t("createEvent.addressNotLocated"),
       "warning",
     );
   } else if (!geocodeResult.precise) {
     helpers.showToast(
-      "Adresse localisée approximativement (ville). Vous pouvez préciser l'adresse plus tard si besoin.",
+      t("createEvent.addressApproximate"),
       "info",
     );
   }
@@ -509,7 +509,7 @@ async function handleSubmit(e) {
   // Étape 2 : Créer l'événement SANS image
   if (submitBtn) {
     submitBtn.innerHTML =
-      '<i class="bi bi-hourglass-split"></i> Création de l\'événement...';
+      `<i class="bi bi-hourglass-split"></i> ${t("createEvent.creating")}`;
   }
 
   const ticketQuantityInput = document.getElementById("ticketQuantity");
@@ -542,7 +542,7 @@ async function handleSubmit(e) {
 
     // Toast avec le message d'erreur général
     helpers.showToast(
-      createResult.message || "Erreur lors de la création de l'événement",
+      createResult.message || t("createEvent.createError"),
       "error",
     );
 
@@ -550,7 +550,7 @@ async function handleSubmit(e) {
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.innerHTML =
-        '<i class="bi bi-check-circle"></i> Créer l\'événement';
+        `<i class="bi bi-check-circle"></i> ${t("createEvent.submit")}`;
     }
     return; // STOP ICI - pas d'upload d'image
   }
@@ -561,7 +561,7 @@ async function handleSubmit(e) {
   // Étape 3 : Upload de l'image (événement créé avec succès)
   if (submitBtn) {
     submitBtn.innerHTML =
-      '<i class="bi bi-hourglass-split"></i> Upload de l\'image...';
+      `<i class="bi bi-hourglass-split"></i> ${t("createEvent.uploading")}`;
   }
 
   const uploadResult = await uploadImage(selectedImageFile, token);
@@ -569,7 +569,7 @@ async function handleSubmit(e) {
   if (!uploadResult.success) {
     // L'événement est créé mais sans image
     helpers.showToast(
-      "Événement créé mais l'image n'a pas pu être uploadée. Vous pouvez la modifier plus tard.",
+      t("createEvent.uploadFailed"),
       "warning",
     );
     setTimeout(() => {
@@ -581,7 +581,7 @@ async function handleSubmit(e) {
   // Étape 4 : Mettre à jour l'événement avec l'image
   if (submitBtn) {
     submitBtn.innerHTML =
-      '<i class="bi bi-hourglass-split"></i> Finalisation...';
+      `<i class="bi bi-hourglass-split"></i> ${t("createEvent.finalizing")}`;
   }
 
   const eventId = createResult.data?.id;
@@ -604,7 +604,7 @@ async function handleSubmit(e) {
 
       // L'événement est créé mais l'image n'a pas pu être associée
       helpers.showToast(
-        "Événement créé mais l'image n'a pas pu être associée. Vous pouvez la modifier plus tard.",
+        t("createEvent.attachFailed"),
         "warning",
       );
       setTimeout(() => {
@@ -615,7 +615,7 @@ async function handleSubmit(e) {
   }
 
   // Succès complet
-  helpers.showToast("Événement créé avec succès !", "success");
+  helpers.showToast(t("createEvent.success"), "success");
   setTimeout(() => {
     window.router.navigate("/profile?section=events");
   }, 1000);

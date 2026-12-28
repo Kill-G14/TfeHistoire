@@ -24,4 +24,12 @@ export const config = {
 
   // Base path pour le routing
   BASE_PATH: isProduction ? "/" : LOCAL_BASE_PATH,
+
+  // Langues proposées (une ligne + assets/i18n/<code>.json + assets/i18n/pages/<code>/ par langue)
+  LANGUAGES: [
+    { code: "fr", label: "Français", locale: "fr-FR" },
+  ],
+
+  // Langue de secours (texte des gabarits HTML et traductions manquantes)
+  DEFAULT_LANGUAGE: "fr",
 };

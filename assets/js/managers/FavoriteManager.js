@@ -1,5 +1,6 @@
 // Manager pour la gestion des favoris
 import { config } from "../config.js";
+import { t } from "../utils/i18n.js";
 
 class FavoriteManager {
   constructor() {
@@ -11,7 +12,7 @@ class FavoriteManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -31,7 +32,7 @@ class FavoriteManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -41,7 +42,7 @@ class FavoriteManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -61,7 +62,7 @@ class FavoriteManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -71,7 +72,7 @@ class FavoriteManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -92,7 +93,7 @@ class FavoriteManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -102,7 +103,7 @@ class FavoriteManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -123,7 +124,7 @@ class FavoriteManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }
@@ -133,7 +134,7 @@ class FavoriteManager {
     if (!token) {
       return {
         success: false,
-        message: "Non authentifié",
+        message: t("common.notAuthenticated"),
       };
     }
 
@@ -154,7 +155,7 @@ class FavoriteManager {
     } catch (error) {
       return {
         success: false,
-        message: "Erreur de connexion au serveur",
+        message: t("common.serverError"),
       };
     }
   }

@@ -1,6 +1,7 @@
 // Modal de confirmation d'annulation de réservation
 import { helpers } from "../utils/helpers.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { t } from "../utils/i18n.js";
 
 // Objet pour stocker le template
 const templateObjects = {};
@@ -85,7 +86,7 @@ function displayEventInfo(eventInfo) {
       </h6>
       <p class="card-text small text-muted mb-2">
         <i class="bi bi-geo-alt me-2"></i>
-        ${helpers.escapeHtml(eventInfo.location || "Non spécifié")}
+        ${helpers.escapeHtml(eventInfo.location || t("common.notSpecified"))}
       </p>
       <p class="card-text small text-muted mb-0">
         <i class="bi bi-clock me-2"></i>
@@ -101,14 +102,14 @@ async function handleConfirmCancel() {
   if (!confirmBtn || confirmBtn.disabled) return;
 
   if (!currentReservationId || !onConfirmCallback) {
-    helpers.showToast("Erreur lors de l'annulation", "error");
+    helpers.showToast(t("cancelReservation.error"), "error");
     return;
   }
 
   // Désactiver le bouton pendant le traitement
   confirmBtn.disabled = true;
   confirmBtn.innerHTML =
-    '<span class="spinner-border spinner-border-sm"></span> Annulation...';
+    `<span class="spinner-border spinner-border-sm"></span> ${t("cancelReservation.cancelling")}`;
 
   try {
     // Appeler le callback de confirmation (il renvoie false si l'annulation a échoué)
@@ -126,11 +127,11 @@ async function handleConfirmCancel() {
     }
     modalInstance.hide();
   } catch (error) {
-    helpers.showToast("Erreur lors de l'annulation", "error");
+    helpers.showToast(t("cancelReservation.error"), "error");
   } finally {
     // Réactiver le bouton
     confirmBtn.disabled = false;
-    confirmBtn.innerHTML = '<i class="bi bi-x-circle"></i> Oui, annuler';
+    confirmBtn.innerHTML = `<i class="bi bi-x-circle"></i> ${t("cancelReservation.confirm")}`;
   }
 }
 

@@ -1,13 +1,13 @@
 // Vue Conditions d'utilisation
 
-import { loadHTMLTemplate } from "../utils/templateLoader.js";
+import { loadPageTemplate } from "../utils/templateLoader.js";
+import { t } from "../utils/i18n.js";
 import { buildTableOfContents } from "../utils/tableOfContents.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "Conditions d'utilisation - MemoriaEventia",
-  description:
-    "Consultez les conditions générales d'utilisation de MemoriaEventia. Règles, responsabilités et droits des utilisateurs et organisateurs.",
+  title: t("pages.termsTitle"),
+  description: t("pages.termsDescription"),
 };
 
 // Template HTML
@@ -16,7 +16,8 @@ let template = "";
 // Fonction mount (appelée lors du chargement de la vue)
 export async function mount(container, params) {
   // Charger le template
-  template = await loadHTMLTemplate("assets/templates/views/terms.html");
+  // Page rédigée dans chaque langue : assets/i18n/pages/<langue>/terms.html
+  template = await loadPageTemplate("terms");
 
   // Injecter le template
   container.innerHTML = template;

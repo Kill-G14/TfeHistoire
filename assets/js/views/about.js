@@ -1,12 +1,12 @@
 // Vue À propos
 
-import { loadHTMLTemplate } from "../utils/templateLoader.js";
+import { loadPageTemplate } from "../utils/templateLoader.js";
+import { t } from "../utils/i18n.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "À propos - MemoriaEventia",
-  description:
-    "Découvrez MemoriaEventia, votre passerelle vers l'histoire vivante de l'Europe. Mission, valeurs et fonctionnement de notre plateforme.",
+  title: t("pages.aboutTitle"),
+  description: t("pages.aboutDescription"),
 };
 
 // Template HTML
@@ -15,7 +15,8 @@ let template = "";
 // Fonction mount (appelée lors du chargement de la vue)
 export async function mount(container, params) {
   // Charger le template
-  template = await loadHTMLTemplate("assets/templates/views/about.html");
+  // Page rédigée dans chaque langue : assets/i18n/pages/<langue>/about.html
+  template = await loadPageTemplate("about");
 
   // Injecter le template
   container.innerHTML = template;

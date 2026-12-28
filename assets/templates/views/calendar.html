@@ -2,8 +2,8 @@
   <div class="container py-4 py-md-5 calendar-page" style="max-width: 1200px">
     <!-- En-tête de la page -->
     <div class="text-center mb-4">
-      <h1 class="page-title mb-2">Calendrier des Événements</h1>
-      <p class="text-muted mb-0">Découvrez tous les événements à venir</p>
+      <h1 class="page-title mb-2" data-i18n="calendar.title">Calendrier des Événements</h1>
+      <p class="text-muted mb-0" data-i18n="calendar.subtitle">Découvrez tous les événements à venir</p>
     </div>
 
     <!-- Barre d'outils : navigation, mois courant, affichage -->
@@ -14,6 +14,7 @@
           class="btn btn-outline-primary calendar-icon-btn"
           id="prevMonth"
           aria-label="Mois précédent"
+          data-i18n-aria-label="calendar.previousMonth"
         >
           <i class="bi bi-chevron-left" aria-hidden="true"></i>
         </button>
@@ -22,11 +23,12 @@
           class="btn btn-outline-primary calendar-icon-btn"
           id="nextMonth"
           aria-label="Mois suivant"
+          data-i18n-aria-label="calendar.nextMonth"
         >
           <i class="bi bi-chevron-right" aria-hidden="true"></i>
         </button>
         <button type="button" class="btn btn-outline-primary" id="todayBtn">
-          Aujourd'hui
+          <span data-i18n="calendar.today">Aujourd'hui</span>
         </button>
       </div>
 
@@ -38,6 +40,7 @@
         class="btn-group calendar-view-switch"
         role="group"
         aria-label="Mode d'affichage"
+        data-i18n-aria-label="calendar.viewMode"
       >
         <button
           type="button"
@@ -45,7 +48,7 @@
           id="viewGridBtn"
           aria-pressed="true"
         >
-          <i class="bi bi-calendar3 me-1" aria-hidden="true"></i>Mois
+          <i class="bi bi-calendar3 me-1" aria-hidden="true"></i><span data-i18n="calendar.month">Mois</span>
         </button>
         <button
           type="button"
@@ -53,7 +56,7 @@
           id="viewAgendaBtn"
           aria-pressed="false"
         >
-          <i class="bi bi-list-ul me-1" aria-hidden="true"></i>Agenda
+          <i class="bi bi-list-ul me-1" aria-hidden="true"></i><span data-i18n="calendar.agenda">Agenda</span>
         </button>
       </div>
     </div>
@@ -74,18 +77,19 @@
       id="calendarLegend"
       role="group"
       aria-label="Filtrer par catégorie"
+      data-i18n-aria-label="calendar.filterByCategory"
     ></div>
 
     <!-- Vue mensuelle -->
     <div class="calendar-container calendar-fade" id="calendarGridView">
       <div class="calendar-header" aria-hidden="true">
-        <div class="calendar-day-name">Lun</div>
-        <div class="calendar-day-name">Mar</div>
-        <div class="calendar-day-name">Mer</div>
-        <div class="calendar-day-name">Jeu</div>
-        <div class="calendar-day-name">Ven</div>
-        <div class="calendar-day-name">Sam</div>
-        <div class="calendar-day-name">Dim</div>
+        <div class="calendar-day-name" data-i18n="calendar.days.mon">Lun</div>
+        <div class="calendar-day-name" data-i18n="calendar.days.tue">Mar</div>
+        <div class="calendar-day-name" data-i18n="calendar.days.wed">Mer</div>
+        <div class="calendar-day-name" data-i18n="calendar.days.thu">Jeu</div>
+        <div class="calendar-day-name" data-i18n="calendar.days.fri">Ven</div>
+        <div class="calendar-day-name" data-i18n="calendar.days.sat">Sam</div>
+        <div class="calendar-day-name" data-i18n="calendar.days.sun">Dim</div>
       </div>
       <div class="calendar-body" id="calendarDays"></div>
     </div>
@@ -96,7 +100,7 @@
     <!-- Bouton retour -->
     <div class="text-center mt-5">
       <a href="./" data-link class="btn btn-outline-secondary">
-        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i>Retour aux événements
+        <i class="bi bi-arrow-left me-2" aria-hidden="true"></i><span data-i18n="calendar.backToEvents">Retour aux événements</span>
       </a>
     </div>
   </div>
@@ -115,13 +119,15 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title" id="dayEventsModalLabel">
-            Événements du <span id="modalDate"></span>
+            <span data-i18n="calendar.eventsOf">Événements du</span>
+            <span id="modalDate"></span>
           </h5>
           <button
             type="button"
             class="btn-close"
             data-bs-dismiss="modal"
             aria-label="Fermer"
+            data-i18n-aria-label="common.close"
           ></button>
         </div>
         <div class="modal-body">
@@ -133,7 +139,7 @@
             class="btn btn-secondary"
             data-bs-dismiss="modal"
           >
-            Fermer
+            <span data-i18n="common.close">Fermer</span>
           </button>
         </div>
       </div>

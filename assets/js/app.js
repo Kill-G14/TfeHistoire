@@ -9,6 +9,7 @@ import { loadMobileNav } from "./components/mobileNav.js";
 import { renderLoginModal } from "./components/loginModal.js";
 import { initReservationModal } from "./components/reservationModal.js";
 import { appState } from "./store/appState.js";
+import { initI18n, applyTranslations } from "./utils/i18n.js";
 import { auth } from "./utils/auth.js";
 import FavoriteManager from "./managers/FavoriteManager.js";
 import EventManager from "./managers/EventManager.js";
@@ -41,6 +42,10 @@ window.router = router;
 
 // Fonction init
 async function init() {
+  // Traductions chargées avant tout rendu : gabarits et vues en dépendent
+  await initI18n();
+  applyTranslations(document.body);
+
   // Vérifier l'authentification (valide le token auprès du serveur)
   if (auth.isLoggedIn()) {
     const session = await auth.validateSession();
