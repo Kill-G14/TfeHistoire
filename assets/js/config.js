@@ -28,6 +28,7 @@ export const config = {
   // Langues proposées (une ligne + assets/i18n/<code>.json + assets/i18n/pages/<code>/ par langue)
   LANGUAGES: [
     { code: "fr", label: "Français", locale: "fr-FR" },
+    { code: "nl", label: "Nederlands", locale: "nl-BE" },
     { code: "en", label: "English", locale: "en-GB" },
     { code: "de", label: "Deutsch", locale: "de-DE" },
     { code: "es", label: "Español", locale: "es-ES" },
