@@ -27,6 +27,61 @@ let filteredEvents = [];
 let unsubscribe = null;
 let sortMode = "date-asc";
 
+// Vidéos des marges : même seuil que la media query CSS de .home-side-video
+const sideVideosQuery = window.matchMedia("(min-width: 1700px)");
+const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+let sideVideos = [];
+
+// Charge la source seulement quand les vidéos sont visibles (rien n'est téléchargé sur mobile)
+function syncSideVideos() {
+  sideVideos.forEach((video) => {
+    if (!sideVideosQuery.matches) {
+      video.pause();
+      return;
+    }
+
+    if (!video.getAttribute("src")) {
+      video.preload = "auto";
+      video.src = video.dataset.src;
+    }
+
+    // « Réduire les animations » : la première image reste affichée, sans lecture
+    if (reducedMotionQuery.matches) {
+      video.pause();
+    } else {
+      video.play().catch(() => {});
+    }
+  });
+}
+
+function setupSideVideos(container) {
+  sideVideos = [...container.querySelectorAll(".home-side-video video")];
+
+  // Hauteur réelle du header sticky, pour que les vidéos s'arrêtent juste en dessous
+  const header = document.getElementById("header");
+  const layout = container.querySelector(".home-layout");
+  if (header && layout) {
+    layout.style.setProperty("--home-header-height", `${header.offsetHeight}px`);
+  }
+
+  sideVideosQuery.addEventListener("change", syncSideVideos);
+  reducedMotionQuery.addEventListener("change", syncSideVideos);
+  syncSideVideos();
+}
+
+function teardownSideVideos() {
+  sideVideosQuery.removeEventListener("change", syncSideVideos);
+  reducedMotionQuery.removeEventListener("change", syncSideVideos);
+
+  // Libère le flux vidéo au départ de la vue
+  sideVideos.forEach((video) => {
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+  });
+  sideVideos = [];
+}
+
 // Trie une copie de la liste (la liste d'origine du state n'est jamais modifiée)
 function sortEvents(events) {
   const sorted = [...events];
@@ -68,6 +123,8 @@ export async function mount(container, params) {
   const clone = templateObjects["homeView"].cloneNode(true);
   container.innerHTML = "";
   container.appendChild(clone);
+
+  setupSideVideos(container);
 
   // Les filtres mémorisés d'une visite précédente ne correspondent plus aux champs vides
   filters.reset();
@@ -122,6 +179,8 @@ export async function unmount() {
   if (unsubscribe) {
     unsubscribe();
   }
+
+  teardownSideVideos();
 
   // Nettoyer les variables
   allEvents = [];

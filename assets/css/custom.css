@@ -1937,6 +1937,68 @@ html {
   }
 }
 
+/* Accueil : vidéos portrait décoratives dans les marges, de part et d'autre du contenu.
+   Affichées seulement quand la marge laissée par .container (1320px) est assez large. */
+.home-layout {
+  position: relative;
+}
+
+.home-side-video {
+  display: none;
+}
+
+@media (min-width: 1700px) {
+  .home-side-video {
+    /* Même décalage que le top du rail (3rem) : la vidéo ne bouge pas entre le haut de page et le défilement */
+    --side-video-top: calc(var(--home-header-height, 5.5rem) + 3rem);
+    display: block;
+    position: absolute;
+    /* Aligné sur le haut du hero et le bas de la liste (padding py-5 du container) */
+    top: 3rem;
+    bottom: 3rem;
+    width: calc((100% - 1320px) / 2);
+    padding-inline: 1.5rem;
+    pointer-events: none;
+  }
+
+  .home-side-video--left {
+    left: 0;
+  }
+
+  .home-side-video--right {
+    right: 0;
+  }
+
+  /* Reste visible pendant le défilement, sans dépasser sous le header ni dans le footer */
+  .home-side-video__frame {
+    position: sticky;
+    top: var(--side-video-top);
+    /* Toute la hauteur visible sous le header ; object-fit: cover recadre les côtés de la vidéo */
+    width: min(100%, 300px);
+    height: calc(100vh - var(--side-video-top) - 1.5rem);
+    margin-inline: auto;
+    border-radius: var(--radius);
+    border: 1px solid rgba(15, 94, 89, 0.12);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    background: linear-gradient(
+      180deg,
+      rgba(15, 94, 89, 0.08) 0%,
+      rgba(196, 154, 82, 0.08) 100%
+    );
+  }
+
+  .home-side-video__frame video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Atténuée pour rester décorative : le contenu central garde la priorité visuelle */
+    opacity: 0.9;
+    filter: saturate(0.85);
+  }
+}
+
 /* Accueil : barre compteur / réinitialiser / tri */
 .results-bar {
   display: grid;
