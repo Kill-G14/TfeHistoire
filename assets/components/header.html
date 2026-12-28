@@ -27,7 +27,7 @@
           </nav>
         </div>
 
-        <!-- Recherche d'événements : filtre la liste de l'accueil (y renvoie depuis les autres pages) -->
+        <!-- Recherche d'événements : suggestions sous le champ, et filtre la liste de l'accueil -->
         <form class="header-search" id="headerSearchForm" role="search">
           <i class="bi bi-search header-search-icon" aria-hidden="true"></i>
           <input
@@ -37,7 +37,16 @@
             placeholder="Rechercher un événement, une ville..."
             aria-label="Rechercher un événement ou une ville"
             autocomplete="off"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="headerSearchResults"
           />
+          <div class="header-search-panel" id="headerSearchPanel" hidden>
+            <ul class="header-search-results" id="headerSearchResults" role="listbox"></ul>
+            <p class="header-search-empty" id="headerSearchEmpty" hidden></p>
+            <button type="submit" class="header-search-all" id="headerSearchAll" hidden></button>
+          </div>
         </form>
 
         <div class="d-flex align-items-center gap-2" id="headerActions">
@@ -46,6 +55,17 @@
       </div>
     </div>
   </header>
+</template>
+
+<!-- Une suggestion de la recherche (rempli par header.js) -->
+<template id="headerSearchResultTemplate">
+  <li class="header-search-result" role="option" aria-selected="false">
+    <img class="header-search-result-img" src="" alt="" width="48" height="48" loading="lazy" />
+    <span class="header-search-result-text">
+      <span class="header-search-result-title"></span>
+      <span class="header-search-result-meta"></span>
+    </span>
+  </li>
 </template>
 
 <template id="headerActionsLoggedIn">
