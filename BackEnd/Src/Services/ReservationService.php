@@ -153,7 +153,8 @@ class ReservationService
                 'reservation_id' => $createdReservation->id,
                 'organizer_name' => $organizer->name ?? null,
                 'organizer_email' => $organizer->email ?? null,
-            ] + $ticketAttachment
+            ] + $ticketAttachment,
+            $user->language
         );
 
         return [
@@ -260,7 +261,8 @@ class ReservationService
             $this->emailService->sendReservationCancellation(
                 $user->email,
                 $user->name,
-                $eventData
+                $eventData,
+                $user->language
             );
         }
 

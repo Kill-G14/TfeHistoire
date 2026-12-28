@@ -289,7 +289,7 @@ class EventRepository {
 
   // Récupérer les utilisateurs ayant des réservations pour un événement
   public function getUsersWithReservations(int $eventId): array {
-    $query = "SELECT DISTINCT user.id, user.email, user.name, reservation.quantity, reservation.created_at as reservation_date
+    $query = "SELECT DISTINCT user.id, user.email, user.name, user.language, reservation.quantity, reservation.created_at as reservation_date
               FROM users user
               INNER JOIN reservations reservation ON user.id = reservation.user_id
               WHERE reservation.event_id = :event_id 

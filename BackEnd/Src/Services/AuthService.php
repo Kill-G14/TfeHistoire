@@ -8,6 +8,7 @@ use App\Repositories\UserRepository;
 use App\Validators\UserValidator;
 use App\Services\SessionService;
 use App\Utils\Logger;
+use App\Utils\Translator;
 
 class AuthService {
   private UserRepository $userRepository;
@@ -43,11 +44,12 @@ class AuthService {
     // Hasher le mot de passe
     $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
 
-    // Créer l'utilisateur
+    // Créer l'utilisateur (langue du site au moment de l'inscription, français par défaut)
     $userId = $this->userRepository->createUser(
       $data['email'],
       $hashedPassword,
-      $data['name']
+      $data['name'],
+      Translator::normalize($data['language'] ?? null)
     );
 
     if (!$userId) {
@@ -120,6 +122,12 @@ class AuthService {
       ];
     }
 
+    // Langue utilisée sur le site à la connexion : les e-mails suivront
+    $language = $data['language'] ?? null;
+    if (Translator::isSupported($language) && $language !== $user->language) {
+      $this->userRepository->updateLanguage($user->id, $language);
+    }
+
     // Créer une session et générer un token
     $token = $this->sessionService->createSession($user->id);
 
@@ -181,6 +189,29 @@ class AuthService {
     return [
       'success' => true,
       'data' => (new UserDTO($user))->toArray()
+    ];
+  }
+
+  // Changer la langue des e-mails (choisie dans le sélecteur de langue du site)
+  public function updateLanguage(int $userId, $language): array {
+    if (!Translator::isSupported($language)) {
+      return [
+        'success' => false,
+        'message' => 'Langue non prise en charge'
+      ];
+    }
+
+    if (!$this->userRepository->updateLanguage($userId, $language)) {
+      Logger::error('Failed to update user language', ['user_id' => $userId]);
+      return [
+        'success' => false,
+        'message' => 'Erreur lors de la mise à jour de la langue'
+      ];
+    }
+
+    return [
+      'success' => true,
+      'message' => 'Langue mise à jour'
     ];
   }
 

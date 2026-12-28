@@ -7,6 +7,8 @@ class User {
   public string $email;
   public string $password;
   public string $name;
+  // Langue des e-mails envoyés à l'utilisateur (voir Utils/Translator.php)
+  public string $language = 'fr';
   public bool $is_admin;
   public bool $is_organizer;
   public bool $is_moderator;
