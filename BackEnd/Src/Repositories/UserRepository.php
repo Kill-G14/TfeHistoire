@@ -40,13 +40,14 @@ class UserRepository {
   }
 
   // Créer un nouvel utilisateur
-  public function createUser(string $email, string $password, string $name): ?int {
-    $query = "INSERT INTO users (email, password, name, created_at, updated_at)
-              VALUES (:email, :password, :name, NOW(), NOW())";
+  public function createUser(string $email, string $password, string $name, string $language = 'fr'): ?int {
+    $query = "INSERT INTO users (email, password, name, language, created_at, updated_at)
+              VALUES (:email, :password, :name, :language, NOW(), NOW())";
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':email', $email);
     $stmt->bindParam(':password', $password);
     $stmt->bindParam(':name', $name);
+    $stmt->bindParam(':language', $language);
 
     if ($stmt->execute()) {
       return (int) $this->getPdo()->lastInsertId();
@@ -62,6 +63,16 @@ class UserRepository {
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':id', $id, PDO::PARAM_INT);
     $stmt->bindParam(':name', $name);
+    return $stmt->execute();
+  }
+
+  // Mettre à jour la langue des e-mails d'un utilisateur
+  public function updateLanguage(int $id, string $language): bool {
+    $query = "UPDATE users SET language = :language, updated_at = NOW()
+              WHERE id = :id AND is_deleted = FALSE";
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+    $stmt->bindParam(':language', $language);
     return $stmt->execute();
   }
 

@@ -7,36 +7,40 @@
         data-link
         href="./"
       >
-        <i class="bi bi-arrow-left me-2"></i>Retour
+        <i class="bi bi-arrow-left me-2"></i><span data-i18n="createEvent.back">Retour</span>
       </button>
 
       <div class="d-flex align-items-center gap-3 mb-2">
         <i class="bi bi-calendar-event fs-2 text-accent"></i>
-        <h1 class="page-title mb-0">Créer un événement historique</h1>
+        <h1 class="page-title mb-0" data-i18n="createEvent.title">Créer un événement historique</h1>
       </div>
-      <p class="text-muted">
+      <p class="text-muted" data-i18n="createEvent.intro">
         Partagez votre festivité historique avec toute l'Europe. Remplissez tous
         les détails pour offrir la meilleure expérience aux participants.
       </p>
     </div>
 
     <!-- Indicateur d'étapes : chaque étape mène à sa section et se coche une fois complète -->
-    <nav class="create-steps mb-4" aria-label="Étapes de création de l'événement">
+    <nav
+      class="create-steps mb-4"
+      aria-label="Étapes de création de l'événement"
+      data-i18n-aria-label="createEvent.steps"
+    >
       <button type="button" class="create-step" data-target="step-general">
         <span class="create-step-number">1</span>
-        <span class="create-step-label">Informations</span>
+        <span class="create-step-label" data-i18n="createEvent.stepInfo">Informations</span>
       </button>
       <button type="button" class="create-step" data-target="step-location">
         <span class="create-step-number">2</span>
-        <span class="create-step-label">Lieu</span>
+        <span class="create-step-label" data-i18n="eventDetail.location">Lieu</span>
       </button>
       <button type="button" class="create-step" data-target="step-datetime">
         <span class="create-step-number">3</span>
-        <span class="create-step-label">Date</span>
+        <span class="create-step-label" data-i18n="eventDetail.date">Date</span>
       </button>
       <button type="button" class="create-step" data-target="step-places">
         <span class="create-step-number">4</span>
-        <span class="create-step-label">Places</span>
+        <span class="create-step-label" data-i18n="createEvent.stepPlaces">Places</span>
       </button>
     </nav>
 
@@ -46,23 +50,24 @@
       <div class="form-section" id="step-general">
         <div class="form-section-title">
           <i class="bi bi-info-circle text-accent"></i>
-          Informations générales
+          <span data-i18n="createEvent.generalInfo">Informations générales</span>
         </div>
 
         <div class="mb-3">
-          <label for="title" class="form-label">Titre de l'événement *</label>
+          <label for="title" class="form-label" data-i18n="createEvent.titleLabel">Titre de l'événement *</label>
           <input
             type="text"
             class="form-control"
             id="title"
             placeholder="Ex: Carnaval de Venise 2026"
+            data-i18n-placeholder="createEvent.titlePlaceholder"
             required
           />
           <div class="invalid-feedback" id="titleError"></div>
         </div>
 
         <div class="mb-3">
-          <label for="description" class="form-label"
+          <label for="description" class="form-label" data-i18n="createEvent.descriptionLabel"
             >Description complète *</label
           >
           <textarea
@@ -70,6 +75,7 @@
             id="description"
             rows="5"
             placeholder="Décrivez votre événement en détail : programme, activités, particularités..."
+            data-i18n-placeholder="createEvent.descriptionPlaceholder"
             required
           ></textarea>
           <div class="invalid-feedback" id="descriptionError"></div>
@@ -77,25 +83,25 @@
 
         <div class="row g-3">
           <div class="col-md-6">
-            <label for="category" class="form-label">Catégorie *</label>
+            <label for="category" class="form-label" data-i18n="createEvent.categoryLabel">Catégorie *</label>
             <select class="form-select" id="category" required>
-              <option value="">Sélectionner une catégorie</option>
-              <option value="Festival Médiéval">Festival Médiéval</option>
-              <option value="Carnaval">Carnaval</option>
-              <option value="Reconstitution Historique">
+              <option value="" data-i18n="createEvent.selectCategory">Sélectionner une catégorie</option>
+              <option value="Festival Médiéval" data-i18n="categories.Festival Médiéval">Festival Médiéval</option>
+              <option value="Carnaval" data-i18n="categories.Carnaval">Carnaval</option>
+              <option value="Reconstitution Historique" data-i18n="categories.Reconstitution Historique">
                 Reconstitution Historique
               </option>
-              <option value="Fête Traditionnelle">Fête Traditionnelle</option>
-              <option value="Célébration Religieuse">
+              <option value="Fête Traditionnelle" data-i18n="categories.Fête Traditionnelle">Fête Traditionnelle</option>
+              <option value="Célébration Religieuse" data-i18n="categories.Célébration Religieuse">
                 Célébration Religieuse
               </option>
-              <option value="Autre">Autre</option>
+              <option value="Autre" data-i18n="categories.Autre">Autre</option>
             </select>
             <div class="invalid-feedback" id="categoryError"></div>
           </div>
 
           <div class="col-md-6">
-            <label for="imageEvent" class="form-label"
+            <label for="imageEvent" class="form-label" data-i18n="createEvent.imageLabel"
               >Image de l'événement *</label
             >
             <input
@@ -106,12 +112,12 @@
               required
             />
             <small class="text-muted d-block mt-1">
-              <i class="bi bi-info-circle"></i> Formats acceptés : JPG, PNG,
-              WEBP (max 25 MB)
+              <i class="bi bi-info-circle"></i>
+              <span data-i18n="createEvent.imageFormats">Formats acceptés : JPG, PNG, WEBP (max 25 MB)</span>
             </small>
             <div class="invalid-feedback" id="imageEventError"></div>
             <div id="imagePreview" class="mt-2" style="display: none">
-              <p class="small fw-semibold mb-1">
+              <p class="small fw-semibold mb-1" data-i18n="createEvent.previewLabel">
                 Aperçu tel qu'il apparaîtra sur la carte de l'événement
               </p>
               <img
@@ -119,11 +125,12 @@
                 class="image-preview-img"
                 src=""
                 alt="Aperçu"
+                data-i18n-alt="createEvent.preview"
                 loading="lazy"
               />
               <!-- Cadrage : proposé uniquement pour une image en format portrait -->
               <div id="framingControl" class="mt-2" style="display: none">
-                <label for="framingRange" class="form-label small mb-1"
+                <label for="framingRange" class="form-label small mb-1" data-i18n="createEvent.framing"
                   >Cadrage de l'image</label
                 >
                 <input
@@ -134,7 +141,7 @@
                   max="100"
                   value="50"
                 />
-                <div class="form-text">
+                <div class="form-text" data-i18n="createEvent.framingHelp">
                   Faites glisser pour choisir la partie visible : haut ↔ bas.
                 </div>
               </div>
@@ -143,7 +150,7 @@
                 class="btn btn-sm btn-outline-danger mt-2"
                 id="removeImage"
               >
-                <i class="bi bi-trash"></i> Retirer
+                <i class="bi bi-trash"></i> <span data-i18n="createEvent.removeImage">Retirer</span>
               </button>
             </div>
           </div>
@@ -154,26 +161,27 @@
       <div class="form-section" id="step-location">
         <div class="form-section-title">
           <i class="bi bi-geo-alt text-accent"></i>
-          Localisation
+          <span data-i18n="createEvent.location">Localisation</span>
         </div>
 
         <div class="row g-3">
           <div class="col-md-6">
-            <label for="country" class="form-label">Pays *</label>
+            <label for="country" class="form-label" data-i18n="createEvent.countryLabel">Pays *</label>
             <select class="form-select" id="country" required>
-              <option value="">Sélectionner un pays</option>
+              <option value="" data-i18n="createEvent.selectCountry">Sélectionner un pays</option>
               <!-- Options générées dynamiquement par JavaScript -->
             </select>
             <div class="invalid-feedback" id="countryError"></div>
           </div>
 
           <div class="col-md-6">
-            <label for="city" class="form-label">Ville *</label>
+            <label for="city" class="form-label" data-i18n="createEvent.cityLabel">Ville *</label>
             <input
               type="text"
               class="form-control"
               id="city"
               placeholder="Ex: Venise"
+              data-i18n-placeholder="createEvent.cityPlaceholder"
               required
             />
             <div class="invalid-feedback" id="cityError"></div>
@@ -182,24 +190,26 @@
 
         <div class="row g-3 mt-2">
           <div class="col-md-6">
-            <label for="postalCode" class="form-label">Code postal *</label>
+            <label for="postalCode" class="form-label" data-i18n="createEvent.postalCodeLabel">Code postal *</label>
             <input
               type="text"
               class="form-control"
               id="postalCode"
               placeholder="Ex: 75001"
+              data-i18n-placeholder="createEvent.postalCodePlaceholder"
               required
             />
             <div class="invalid-feedback" id="postalCodeError"></div>
           </div>
 
           <div class="col-md-6">
-            <label for="address" class="form-label">Adresse *</label>
+            <label for="address" class="form-label" data-i18n="createEvent.addressLabel">Adresse *</label>
             <input
               type="text"
               class="form-control"
               id="address"
               placeholder="Ex: Place de la République"
+              data-i18n-placeholder="createEvent.addressPlaceholder"
               required
             />
             <div class="invalid-feedback" id="addressError"></div>
@@ -211,18 +221,18 @@
       <div class="form-section" id="step-datetime">
         <div class="form-section-title">
           <i class="bi bi-clock text-accent"></i>
-          Date et horaires
+          <span data-i18n="createEvent.dateTime">Date et horaires</span>
         </div>
 
         <div class="row g-3">
           <div class="col-md-6">
-            <label for="date" class="form-label">Date de l'événement *</label>
+            <label for="date" class="form-label" data-i18n="createEvent.dateLabel">Date de l'événement *</label>
             <input type="date" class="form-control" id="date" required />
             <div class="invalid-feedback" id="dateError"></div>
           </div>
 
           <div class="col-md-6">
-            <label for="time" class="form-label">Heure de début *</label>
+            <label for="time" class="form-label" data-i18n="createEvent.timeLabel">Heure de début *</label>
             <input type="time" class="form-control" id="time" required />
             <div class="invalid-feedback" id="timeError"></div>
           </div>
@@ -233,12 +243,12 @@
       <div class="form-section" id="step-places">
         <div class="form-section-title">
           <i class="bi bi-people text-accent"></i>
-          Places
+          <span data-i18n="createEvent.stepPlaces">Places</span>
         </div>
 
         <div class="row g-3">
           <div class="col-md-6">
-            <label for="ticketQuantity" class="form-label"
+            <label for="ticketQuantity" class="form-label" data-i18n="createEvent.ticketLabel"
               >Nombre de places (optionnel)</label
             >
             <input
@@ -247,8 +257,9 @@
               id="ticketQuantity"
               min="0"
               placeholder="Illimité"
+              data-i18n-placeholder="eventDetail.unlimited"
             />
-            <div class="form-text">
+            <div class="form-text" data-i18n="createEvent.ticketHelp">
               Laissez vide ou 0 pour un nombre de places illimité.
             </div>
             <div class="invalid-feedback" id="ticketQuantityError"></div>
@@ -263,14 +274,14 @@
           class="btn btn-outline-secondary flex-fill"
           id="btnCancel"
         >
-          <i class="bi bi-x-circle"></i> Annuler
+          <i class="bi bi-x-circle"></i> <span data-i18n="common.cancel">Annuler</span>
         </button>
         <button type="submit" class="btn btn-primary flex-fill">
-          <i class="bi bi-check-circle"></i> Créer l'événement
+          <i class="bi bi-check-circle"></i> <span data-i18n="createEvent.submit">Créer l'événement</span>
         </button>
       </div>
 
-      <p class="form-text text-center mt-3">
+      <p class="form-text text-center mt-3" data-i18n-html="createEvent.responsibility">
         En publiant, vous restez responsable de votre événement :
         <a href="/terms" data-link>voir les conditions d'utilisation</a>.
       </p>

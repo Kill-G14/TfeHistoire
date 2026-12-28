@@ -1,3 +1,5 @@
+import { t } from '../utils/i18n.js'
+
 // Validator pour les images - Validation frontend des fichiers images
 
 /**
@@ -72,7 +74,7 @@ export async function validateImageFile(file, options = {}) {
   if (!allowedExtensions.includes(fileExtension)) {
     return {
       valid: false,
-      error: `Extension non autorisée. Utilisez ${allowedExtensions.join(', ').toUpperCase()} uniquement.`
+      error: t('image.extensionNotAllowed', { formats: allowedExtensions.join(', ').toUpperCase() })
     }
   }
 
@@ -80,7 +82,7 @@ export async function validateImageFile(file, options = {}) {
   if (!allowedMimeTypes.includes(file.type)) {
     return {
       valid: false,
-      error: `Type de fichier non autorisé. Utilisez ${allowedExtensions.join(', ').toUpperCase()} uniquement.`
+      error: t('image.typeNotAllowed', { formats: allowedExtensions.join(', ').toUpperCase() })
     }
   }
 
@@ -89,7 +91,7 @@ export async function validateImageFile(file, options = {}) {
     const maxSizeMB = (maxSize / (1024 * 1024)).toFixed(0)
     return {
       valid: false,
-      error: `L'image est trop lourde. Maximum ${maxSizeMB} MB.`
+      error: t('image.tooLarge', { max: maxSizeMB })
     }
   }
 
@@ -99,7 +101,7 @@ export async function validateImageFile(file, options = {}) {
   if (!magicBytesCheck.valid) {
     return {
       valid: false,
-      error: 'Le fichier n\'est pas une image valide. Le contenu ne correspond pas à un format d\'image autorisé.'
+      error: t('image.invalidContent')
     }
   }
   
@@ -115,7 +117,7 @@ export async function validateImageFile(file, options = {}) {
   if (expectedType !== magicBytesCheck.type) {
     return {
       valid: false,
-      error: `Le fichier semble être un ${magicBytesCheck.type} mais a une extension .${fileExtension}. Veuillez utiliser le bon format.`
+      error: t('image.extensionMismatch', { type: magicBytesCheck.type, extension: fileExtension })
     }
   }
 
@@ -147,7 +149,7 @@ export async function resizeImageForUpload(file, options = {}) {
   try {
     bitmap = await createImageBitmap(file)
   } catch (error) {
-    return { file: null, error: 'Impossible de lire cette image.' }
+    return { file: null, error: t('image.unreadable') }
   }
 
   // Zone de l'image d'origine conservée : tout, ou une bande 16/9 pour une image portrait
@@ -198,7 +200,7 @@ export async function resizeImageForUpload(file, options = {}) {
   }
 
   bitmap.close()
-  return { file: null, error: "Impossible de réduire cette image à une taille acceptable." }
+  return { file: null, error: t('image.resizeFailed') }
 }
 
 /**
@@ -216,7 +218,7 @@ export async function createImagePreview(file) {
     }
     
     reader.onerror = () => {
-      reject(new Error('Erreur lors de la lecture du fichier'))
+      reject(new Error(t('image.readError')))
     }
     
     reader.readAsDataURL(file)

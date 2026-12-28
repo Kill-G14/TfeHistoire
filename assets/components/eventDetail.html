@@ -20,6 +20,7 @@
           class="btn-favorite"
           id="detailFavoriteBtn"
           aria-label="Ajouter aux favoris"
+          data-i18n-aria-label="eventCard.addFavorite"
           aria-pressed="false"
         >
           <i class="bi bi-heart"></i>
@@ -29,6 +30,7 @@
           class="btn btn-light position-absolute top-0 end-0 m-3"
           id="closeDetailBtn"
           aria-label="Fermer le détail de l'événement"
+          data-i18n-aria-label="eventDetail.close"
         >
           <i class="bi bi-x-lg"></i>
         </button>
@@ -51,7 +53,7 @@
             <div class="eventDetail-info-box">
               <i class="bi bi-calendar3 text-accent"></i>
               <div>
-                <div class="eventDetail-info-label">Date</div>
+                <div class="eventDetail-info-label" data-i18n="eventDetail.date">Date</div>
                 <div class="eventDetail-info-value" id="detailDate"></div>
               </div>
             </div>
@@ -61,7 +63,7 @@
             <div class="eventDetail-info-box">
               <i class="bi bi-clock text-accent"></i>
               <div>
-                <div class="eventDetail-info-label">Heure</div>
+                <div class="eventDetail-info-label" data-i18n="eventDetail.time">Heure</div>
                 <div class="eventDetail-info-value" id="detailTime"></div>
               </div>
             </div>
@@ -71,7 +73,7 @@
             <div class="eventDetail-info-box">
               <i class="bi bi-geo-alt text-accent"></i>
               <div>
-                <div class="eventDetail-info-label">Lieu</div>
+                <div class="eventDetail-info-label" data-i18n="eventDetail.location">Lieu</div>
                 <div class="eventDetail-info-value" id="detailLocation"></div>
               </div>
             </div>
@@ -81,7 +83,7 @@
             <div class="eventDetail-info-box">
               <i class="bi bi-people text-accent"></i>
               <div>
-                <div class="eventDetail-info-label">Places disponibles</div>
+                <div class="eventDetail-info-label" data-i18n="eventDetail.availableSeats">Places disponibles</div>
                 <div class="eventDetail-info-value" id="detailTickets"></div>
               </div>
             </div>
@@ -91,17 +93,19 @@
         <!-- Réservation : collée en bas de l'écran sur mobile (voir custom.css) -->
         <div class="eventDetail-reservation" id="reservationSection">
           <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
-            <span class="eventDetail-reservation-label">Nombre de places</span>
+            <span class="eventDetail-reservation-label" data-i18n="eventDetail.seats">Nombre de places</span>
             <div
               class="d-flex align-items-center gap-2"
               role="group"
               aria-label="Nombre de places"
+              data-i18n-aria-label="eventDetail.seats"
             >
               <button
                 type="button"
                 class="btn btn-outline-secondary btn-sm"
                 id="decreaseQty"
                 aria-label="Diminuer le nombre de places"
+                data-i18n-aria-label="eventDetail.decreaseSeats"
               >
                 <i class="bi bi-dash-lg"></i>
               </button>
@@ -113,6 +117,7 @@
                 class="btn btn-outline-secondary btn-sm"
                 id="increaseQty"
                 aria-label="Augmenter le nombre de places"
+                data-i18n-aria-label="eventDetail.increaseSeats"
               >
                 <i class="bi bi-plus-lg"></i>
               </button>
@@ -125,7 +130,7 @@
             id="reserveBtn"
           >
             <i class="bi bi-ticket-perforated"></i>
-            <span id="reserveBtnLabel">Réserver maintenant</span>
+            <span id="reserveBtnLabel" data-i18n="eventDetail.reserveNow">Réserver maintenant</span>
           </button>
         </div>
       </div>

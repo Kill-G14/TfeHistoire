@@ -6,6 +6,8 @@ import { appState } from "../store/appState.js";
 import { showReservationModal } from "./reservationModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
 import { requireLogin } from "./loginModal.js";
+import { t, translateCategory } from "../utils/i18n.js";
+import { translateCountry } from "../utils/countries.js";
 import {
   isEventFavorite,
   setFavoriteButtonState,
@@ -108,11 +110,11 @@ function fillEventDetails(event) {
     detailImage.src = event.image;
     detailImage.alt = event.title;
   }
-  if (detailCategory) detailCategory.textContent = event.category;
+  if (detailCategory) detailCategory.textContent = translateCategory(event.category);
   if (detailTitle) detailTitle.textContent = event.title;
   if (detailDescription) detailDescription.textContent = event.description;
   if (detailLocation)
-    detailLocation.textContent = `${event.city}, ${event.country}`;
+    detailLocation.textContent = `${event.city}, ${translateCountry(event.country)}`;
   if (detailDate) detailDate.textContent = helpers.formatDate(event.date);
   if (detailTime) detailTime.textContent = helpers.formatTime(event.time);
 
@@ -121,7 +123,7 @@ function fillEventDetails(event) {
     if (event.ticket_quantity > 0) {
       detailTickets.textContent = event.ticket_quantity;
     } else {
-      detailTickets.textContent = "Illimité";
+      detailTickets.textContent = t("eventDetail.unlimited");
     }
   }
 
@@ -131,7 +133,7 @@ function fillEventDetails(event) {
   const detailOrganizer = document.getElementById("detailOrganizer");
   if (detailOrganizer) {
     detailOrganizer.textContent = event.organizer_name
-      ? `Organisé par ${event.organizer_name}`
+      ? t("eventDetail.organizedBy", { name: event.organizer_name })
       : "";
   }
 }
@@ -208,7 +210,7 @@ async function handleReservation() {
 
   if (!isAuthenticated) {
     // Connexion puis ouverture automatique de la réservation (sans reclic)
-    helpers.showToast("Connectez-vous pour réserver", "warning");
+    helpers.showToast(t("reservation.loginToReserve"), "warning");
     const eventToReserve = currentEvent;
     const quantityToReserve = quantity;
     closeEventDetail();

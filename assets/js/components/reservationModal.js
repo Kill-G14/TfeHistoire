@@ -6,6 +6,8 @@ import { auth } from "../utils/auth.js";
 import { appState } from "../store/appState.js";
 import { loadTemplate } from "../utils/templateLoader.js";
 import { requireLogin } from "./loginModal.js";
+import { t, getLocale } from "../utils/i18n.js";
+import { translateCountry } from "../utils/countries.js";
 
 // Objet pour stocker les templates
 const templateObjects = {};
@@ -29,7 +31,7 @@ export async function initReservationModal() {
 export async function showReservationModal(event, quantity = 1) {
   // Vérifier si l'utilisateur est connecté
   if (!appState.get("isAuthenticated")) {
-    helpers.showToast("Connectez-vous pour réserver", "warning");
+    helpers.showToast(t("reservation.loginToReserve"), "warning");
     // Connexion puis réouverture automatique de la réservation
     requireLogin(() => showReservationModal(event, quantity));
     return;
@@ -61,7 +63,7 @@ export async function showReservationModal(event, quantity = 1) {
   const eventInfo = document.getElementById("eventInfoReservation");
   if (eventInfo) {
     const eventDate = new Date(event.date);
-    const formattedDate = eventDate.toLocaleDateString("fr-FR", {
+    const formattedDate = eventDate.toLocaleDateString(getLocale(), {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -71,7 +73,7 @@ export async function showReservationModal(event, quantity = 1) {
     const organizerHtml = event.organizer_name
       ? `<div class="d-flex align-items-center">
             <i class="bi bi-person-badge text-muted me-2" style="width: 20px;"></i>
-            <span class="text-muted">Organisé par ${helpers.escapeHtml(event.organizer_name)}</span>
+            <span class="text-muted">${helpers.escapeHtml(t("eventDetail.organizedBy", { name: event.organizer_name }))}</span>
           </div>`
       : "";
 
@@ -91,12 +93,12 @@ export async function showReservationModal(event, quantity = 1) {
           </div>
           <div class="d-flex align-items-center">
             <i class="bi bi-geo-alt-fill text-muted me-2" style="width: 20px;"></i>
-            <span class="text-muted">${helpers.escapeHtml(event.city)}, ${helpers.escapeHtml(event.country)}</span>
+            <span class="text-muted">${helpers.escapeHtml(event.city)}, ${helpers.escapeHtml(translateCountry(event.country))}</span>
           </div>
           ${organizerHtml}
           <div class="d-flex align-items-center">
             <i class="bi bi-ticket-perforated-fill text-muted me-2" style="width: 20px;"></i>
-            <span class="text-muted">${quantity} place${quantity > 1 ? "s" : ""}</span>
+            <span class="text-muted">${t("reservation.seatCount", { count: quantity })}</span>
           </div>
         </div>
       </div>
@@ -133,7 +135,7 @@ async function handleConfirmReservation() {
   if (!confirmBtn) return;
 
   // Désactiver le bouton pendant le traitement
-  helpers.setButtonLoading(confirmBtn, "Réservation...");
+  helpers.setButtonLoading(confirmBtn, t("reservation.reserving"));
 
   const token = auth.getToken();
 
@@ -145,7 +147,8 @@ async function handleConfirmReservation() {
   );
 
   if (result.success) {
-    helpers.showToast(result.message, "success");
+    // Message du front : celui de l'API reste en français
+    helpers.showToast(t("reservation.success"), "success");
 
     // Réactiver le bouton
     helpers.resetButton(confirmBtn);

@@ -8,9 +8,9 @@
       >
         <div class="p-4">
           <h2 class="page-title mb-3">
-            <i class="bi bi-map me-2"></i>Carte interactive
+            <i class="bi bi-map me-2"></i><span data-i18n="footer.interactiveMap">Carte interactive</span>
           </h2>
-          <p class="text-muted mb-4">
+          <p class="text-muted mb-4" data-i18n="map.intro">
             Découvrez les événements autour de vous et calculez votre itinéraire
           </p>
 
@@ -18,11 +18,12 @@
           <div class="card mb-4">
             <div class="card-body">
               <h6 class="card-title mb-3">
-                <i class="bi bi-funnel me-2"></i>Filtrer par distance
+                <i class="bi bi-funnel me-2"></i><span data-i18n="map.filterByDistance">Filtrer par distance</span>
               </h6>
               <div class="mb-3">
                 <label for="distanceFilter" class="form-label">
-                  Distance maximale : <span id="distanceValue">500</span> km
+                  <span data-i18n="map.maxDistance">Distance maximale :</span>
+                  <span id="distanceValue">500</span> km
                 </label>
                 <input
                   type="range"
@@ -35,11 +36,11 @@
                 />
               </div>
               <div class="mb-3">
-                <label class="form-label">Trier par :</label>
+                <label class="form-label" for="sortBy" data-i18n="map.sortBy">Trier par :</label>
                 <select class="form-select" id="sortBy">
-                  <option value="distance">Distance (proche → loin)</option>
-                  <option value="name">Nom (A → Z)</option>
-                  <option value="date">Date</option>
+                  <option value="distance" data-i18n="map.sortDistance">Distance (proche → loin)</option>
+                  <option value="name" data-i18n="map.sortName">Nom (A → Z)</option>
+                  <option value="date" data-i18n="map.sortDate">Date</option>
                 </select>
               </div>
               <div class="d-flex gap-2 align-items-center">
@@ -47,17 +48,21 @@
                   class="btn btn-sm btn-outline-primary"
                   id="centerOnUser"
                 >
-                  <i class="bi bi-geo-alt-fill me-1"></i>Me localiser
+                  <i class="bi bi-geo-alt-fill me-1"></i><span data-i18n="map.locateMe">Me localiser</span>
                 </button>
                 <div id="locationStatus" class="small text-muted"></div>
               </div>
-              <p class="small text-muted mt-2 mb-0">
+              <p class="small text-muted mt-2 mb-0" data-i18n="map.desktopNotice">
                 Sur un ordinateur fixe, la localisation peut être imprécise.
                 Indiquez votre adresse ou votre ville pour calculer un
                 itinéraire exact.
               </p>
               <form id="manualLocationForm" class="mt-3" novalidate>
-                <label for="manualLocationInput" class="form-label small mb-1">
+                <label
+                  for="manualLocationInput"
+                  class="form-label small mb-1"
+                  data-i18n="map.myAddress"
+                >
                   Mon adresse ou ma ville
                 </label>
                 <div class="input-group input-group-sm">
@@ -66,6 +71,7 @@
                     class="form-control"
                     id="manualLocationInput"
                     placeholder="Ex. Rue de la Loi 16, Namur"
+                    data-i18n-placeholder="map.addressPlaceholder"
                     maxlength="150"
                     autocomplete="street-address"
                   />
@@ -74,7 +80,7 @@
                     type="submit"
                     id="manualLocationButton"
                   >
-                    <i class="bi bi-search me-1"></i>Valider
+                    <i class="bi bi-search me-1"></i><span data-i18n="map.validate">Valider</span>
                   </button>
                 </div>
               </form>
@@ -85,7 +91,7 @@
           <div class="card mb-4 d-none" id="gpsOptions">
             <div class="card-body">
               <h6 class="card-title mb-3">
-                <i class="bi bi-compass me-2"></i>Ouvrir dans votre GPS
+                <i class="bi bi-compass me-2"></i><span data-i18n="map.openInGps">Ouvrir dans votre GPS</span>
               </h6>
               <p class="small text-muted mb-3" id="routeInfo"></p>
               <div class="d-grid gap-2">
@@ -111,7 +117,7 @@
                   class="btn btn-outline-secondary btn-sm"
                   target="_blank"
                 >
-                  <i class="bi bi-apple me-2"></i>Apple Plans
+                  <i class="bi bi-apple me-2"></i><span data-i18n="map.appleMaps">Apple Plans</span>
                 </a>
               </div>
             </div>
@@ -121,9 +127,9 @@
           <div id="eventsList">
             <div class="text-center py-5">
               <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Chargement...</span>
+                <span class="visually-hidden" data-i18n="common.loading">Chargement...</span>
               </div>
-              <p class="text-muted mt-3">Chargement des événements...</p>
+              <p class="text-muted mt-3" data-i18n="map.loadingEvents">Chargement des événements...</p>
             </div>
           </div>
         </div>

@@ -3,11 +3,12 @@
 
 import TicketManager from "../managers/TicketManager.js";
 import { helpers } from "../utils/helpers.js";
+import { t } from "../utils/i18n.js";
 
 // Métadonnées de la vue
 export const meta = {
-  title: "Vérification d'un billet - MemoriaEventia",
-  description: "Vérifiez la validité d'un billet MemoriaEventia",
+  title: t("ticketVerify.metaTitle"),
+  description: t("ticketVerify.metaDescription"),
   noindex: true,
 };
 
@@ -37,7 +38,7 @@ function renderResult(resultContainer, result) {
     const alert = createElement(
       "div",
       "alert alert-warning mb-0",
-      result.message || "Vérification impossible, réessayez plus tard.",
+      result.message || t("ticketVerify.failed"),
     );
     alert.setAttribute("role", "alert");
     resultContainer.appendChild(alert);
@@ -65,7 +66,7 @@ function renderResult(resultContainer, result) {
     createElement(
       "h2",
       `h3 mb-1 ${data.valid ? "text-success" : "text-danger"}`,
-      data.valid ? "Billet valide" : "Billet invalide",
+      data.valid ? t("ticketVerify.valid") : t("ticketVerify.invalid"),
     ),
   );
 
@@ -77,20 +78,27 @@ function renderResult(resultContainer, result) {
   }
 
   body.appendChild(
-    createElement("p", "text-muted mb-3", `Place ${data.seat_number} sur ${data.seat_total}`),
+    createElement(
+      "p",
+      "text-muted mb-3",
+      t("ticketVerify.seat", { seat: data.seat_number, total: data.seat_total }),
+    ),
   );
 
   const details = createElement("div", "text-start");
   details.append(
-    createDetailRow("Événement", data.event_title),
+    createDetailRow(t("ticketVerify.event"), data.event_title),
     createDetailRow(
-      "Date",
-      `${helpers.formatDate(data.event_date)} à ${data.event_time}`,
+      t("eventDetail.date"),
+      t("profile.dateAtTime", {
+        date: helpers.formatDate(data.event_date),
+        time: data.event_time,
+      }),
     ),
-    createDetailRow("Ville", data.event_city),
-    createDetailRow("Organisateur", data.organizer_name || "-"),
-    createDetailRow("Titulaire", data.holder_initials),
-    createDetailRow("Référence", data.reference),
+    createDetailRow(t("ticketVerify.city"), data.event_city),
+    createDetailRow(t("ticketVerify.organizer"), data.organizer_name || "-"),
+    createDetailRow(t("ticketVerify.holder"), data.holder_initials),
+    createDetailRow(t("ticketVerify.reference"), data.reference),
   );
 
   body.appendChild(details);
@@ -103,13 +111,15 @@ async function verify(code, resultContainer, button) {
   if (!code.trim()) {
     renderResult(resultContainer, {
       success: true,
-      data: { valid: false, reason: "Saisissez le code inscrit sous le QR code." },
+      data: { valid: false, reason: t("ticketVerify.enterCode") },
     });
     return;
   }
 
   if (button) button.disabled = true;
-  resultContainer.replaceChildren(createElement("p", "text-muted text-center", "Vérification en cours…"));
+  resultContainer.replaceChildren(
+    createElement("p", "text-muted text-center", t("ticketVerify.checking")),
+  );
 
   const result = await TicketManager.verifyTicket(code.trim());
 
@@ -125,11 +135,11 @@ export async function mount(container, params) {
   wrapper.style.maxWidth = "560px";
 
   wrapper.append(
-    createElement("h1", "page-title text-center mb-2", "Vérifier un billet"),
+    createElement("h1", "page-title text-center mb-2", t("ticketVerify.title")),
     createElement(
       "p",
       "text-center text-muted mb-4",
-      "Scannez le QR code d'un billet ou saisissez le code inscrit en dessous.",
+      t("ticketVerify.intro"),
     ),
   );
 
@@ -142,12 +152,12 @@ export async function mount(container, params) {
   input.id = "ticketCodeInput";
   input.placeholder = "MEM-000018-1-XXXXXXXXXXXX";
   input.maxLength = 120;
-  input.setAttribute("aria-label", "Code du billet");
+  input.setAttribute("aria-label", t("ticketVerify.codeLabel"));
   input.autocomplete = "off";
 
   const button = createElement("button", "btn btn-primary");
   button.type = "submit";
-  button.textContent = "Vérifier";
+  button.textContent = t("ticketVerify.verify");
 
   form.append(input, button);
   wrapper.appendChild(form);

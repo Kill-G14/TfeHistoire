@@ -1,3 +1,5 @@
+import { t } from "./i18n.js";
+
 // Sommaire automatique pour les pages longues (conditions, confidentialité)
 
 // Construit un sommaire à partir des titres h2 de la page et l'insère avant la première section.
@@ -11,14 +13,14 @@ export function buildTableOfContents(container) {
 
   const nav = document.createElement("nav");
   nav.className = "card shadow-sm mb-4 toc-card";
-  nav.setAttribute("aria-label", "Sommaire");
+  nav.setAttribute("aria-label", t("toc.title"));
 
   const body = document.createElement("div");
   body.className = "card-body p-4";
 
   const title = document.createElement("h2");
   title.className = "h5 text-primary mb-3";
-  title.textContent = "Sommaire";
+  title.textContent = t("toc.title");
 
   const list = document.createElement("ol");
   list.className = "toc-list mb-0";

@@ -6,6 +6,8 @@ import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
 import { loadTemplate } from "../utils/templateLoader.js";
 import { requireLogin } from "./loginModal.js";
+import { t, translateCategory } from "../utils/i18n.js";
+import { translateCountry } from "../utils/countries.js";
 
 const templateObjects = {};
 
@@ -64,7 +66,7 @@ export async function renderEventCards(
       <div class="col-12">
         <div class="empty-state">
           <i class="bi bi-calendar-x fs-1 mb-3 d-block"></i>
-          <p class="fs-5">Aucun événement trouvé</p>
+          <p class="fs-5">${t("eventCard.noEvents")}</p>
         </div>
       </div>
     `;
@@ -74,7 +76,7 @@ export async function renderEventCards(
       const resetButton = document.createElement("button");
       resetButton.type = "button";
       resetButton.className = "btn btn-outline-primary";
-      resetButton.textContent = "Réinitialiser les filtres";
+      resetButton.textContent = t("filters.reset");
       resetButton.addEventListener("click", onResetFilters);
       container.querySelector(".empty-state").appendChild(resetButton);
     }
@@ -100,10 +102,10 @@ export async function renderEventCards(
       img.src = event.thumbnail || event.image;
       img.alt = event.title;
     }
-    if (category) category.textContent = event.category;
+    if (category) category.textContent = translateCategory(event.category);
     if (title) title.textContent = event.title;
     if (description) description.textContent = event.description;
-    if (location) location.textContent = `${event.city}, ${event.country}`;
+    if (location) location.textContent = `${event.city}, ${translateCountry(event.country)}`;
     if (date) date.textContent = helpers.formatDate(event.date);
     if (time) time.textContent = helpers.formatTime(event.time);
 
@@ -163,7 +165,7 @@ export function setFavoriteButtonState(btnElement, isFavorite) {
   btnElement.setAttribute("aria-pressed", String(isFavorite));
   btnElement.setAttribute(
     "aria-label",
-    isFavorite ? "Retirer des favoris" : "Ajouter aux favoris",
+    isFavorite ? t("eventCard.removeFavorite") : t("eventCard.addFavorite"),
   );
 
   const icon = btnElement.querySelector("i");
@@ -182,7 +184,7 @@ export async function toggleFavorite(eventId, btnElement) {
 
   // Si l'utilisateur n'est pas connecté : connexion puis ajout automatique
   if (!appState.get("isAuthenticated")) {
-    helpers.showToast("Connectez-vous pour ajouter des favoris", "warning");
+    helpers.showToast(t("eventCard.loginForFavorites"), "warning");
     requireLogin(() => toggleFavorite(eventId, btnElement));
     return;
   }
@@ -212,14 +214,14 @@ export async function toggleFavorite(eventId, btnElement) {
         );
       setFavoriteButtonState(btnElement, !wasFavorite);
       helpers.showToast(
-        wasFavorite ? "Retiré des favoris" : "Ajouté aux favoris",
+        wasFavorite ? t("eventCard.favoriteRemoved") : t("eventCard.favoriteAdded"),
         "success",
       );
     } else {
-      helpers.showToast(result.message || "Erreur", "error");
+      helpers.showToast(result.message || t("common.error"), "error");
     }
   } catch (error) {
-    helpers.showToast("Erreur réseau", "error");
+    helpers.showToast(t("common.networkError"), "error");
   } finally {
     btnElement.disabled = false;
   }

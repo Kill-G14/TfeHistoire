@@ -6,6 +6,7 @@ import { auth } from "./auth.js";
 import { helpers } from "./helpers.js";
 import { appState } from "../store/appState.js";
 import EventManager from "../managers/EventManager.js";
+import { t } from "./i18n.js";
 
 const CHECK_INTERVAL = 15000;
 
@@ -97,12 +98,12 @@ function notifyModerationChanges(previousEvents, freshEvents) {
 
     if (event.is_approved) {
       helpers.showToast(
-        `Votre événement « ${event.title} » a été approuvé`,
+        t("moderation.approved", { title: event.title }),
         "success",
       );
     } else if (event.is_rejected) {
       helpers.showToast(
-        `Votre événement « ${event.title} » a été rejeté`,
+        t("moderation.rejected", { title: event.title }),
         "warning",
       );
     }

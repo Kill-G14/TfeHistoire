@@ -9,11 +9,13 @@ import {
   setStructuredData,
   clearStructuredData,
 } from "../utils/seo.js";
+import { t } from "../utils/i18n.js";
+import { translateCountry } from "../utils/countries.js";
 
 // Métadonnées par défaut (remplacées une fois l'événement chargé)
 export const meta = {
-  title: "Événement - MemoriaEventia",
-  description: "Détails d'un événement historique sur MemoriaEventia",
+  title: t("eventPage.metaTitle"),
+  description: t("eventPage.metaDescription"),
 };
 
 // Crée un élément avec un texte (textContent : aucune donnée n'est injectée en HTML)
@@ -39,23 +41,23 @@ function renderNotFound(container) {
   const wrapper = createElement("div", "container py-5 text-center");
   wrapper.style.maxWidth = "640px";
   wrapper.append(
-    createElement("h1", "page-title mb-3", "Événement introuvable"),
+    createElement("h1", "page-title mb-3", t("eventPage.notFound")),
     createElement(
       "p",
       "text-muted mb-4",
-      "Cet événement n'existe pas ou n'est plus disponible.",
+      t("eventPage.notFoundText"),
     ),
   );
 
-  const link = createElement("a", "btn btn-primary", "Retour aux événements");
+  const link = createElement("a", "btn btn-primary", t("calendar.backToEvents"));
   link.href = "./";
   link.setAttribute("data-link", "");
   wrapper.appendChild(link);
 
   container.appendChild(wrapper);
   setPageMetadata({
-    title: "Événement introuvable - MemoriaEventia",
-    description: "Cet événement n'est plus disponible.",
+    title: t("eventPage.notFoundMetaTitle"),
+    description: t("eventPage.notFoundMetaDescription"),
     noindex: true,
   });
 }
@@ -100,7 +102,7 @@ function buildStructuredData(event, pageUrl) {
 // Fonction mount (appelée lors du chargement de la vue)
 export async function mount(container, params) {
   container.replaceChildren(
-    createElement("p", "text-muted text-center py-5", "Chargement de l'événement…"),
+    createElement("p", "text-muted text-center py-5", t("eventPage.loading")),
   );
 
   const eventId = Number(params?.id);
@@ -135,16 +137,24 @@ export async function mount(container, params) {
   infos.append(
     createInfoRow(
       "bi-calendar3",
-      `${helpers.formatDate(event.date)} à ${helpers.formatTime(event.time)}`,
+      t("profile.dateAtTime", {
+        date: helpers.formatDate(event.date),
+        time: helpers.formatTime(event.time),
+      }),
     ),
     createInfoRow(
       "bi-geo-alt",
-      [event.address, event.city, event.country].filter(Boolean).join(", "),
+      [event.address, event.city, translateCountry(event.country)]
+        .filter(Boolean)
+        .join(", "),
     ),
   );
   if (event.organizer_name) {
     infos.appendChild(
-      createInfoRow("bi-person-badge", `Organisé par ${event.organizer_name}`),
+      createInfoRow(
+        "bi-person-badge",
+        t("eventDetail.organizedBy", { name: event.organizer_name }),
+      ),
     );
   }
 
@@ -157,23 +167,23 @@ export async function mount(container, params) {
   const reserveButton = createElement("button", "btn btn-primary");
   reserveButton.type = "button";
   reserveButton.innerHTML = '<i class="bi bi-ticket-perforated me-2"></i>';
-  reserveButton.append("Voir le détail et réserver");
+  reserveButton.append(t("eventPage.reserve"));
   reserveButton.addEventListener("click", () => showEventDetail(event));
 
   const shareButton = createElement("button", "btn btn-outline-secondary");
   shareButton.type = "button";
   shareButton.innerHTML = '<i class="bi bi-link-45deg me-2"></i>';
-  shareButton.append("Copier le lien");
+  shareButton.append(t("eventPage.copyLink"));
   shareButton.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(pageUrl);
-      helpers.showToast("Lien copié", "success");
+      helpers.showToast(t("eventPage.linkCopied"), "success");
     } catch (error) {
-      helpers.showToast("Impossible de copier le lien", "error");
+      helpers.showToast(t("eventPage.copyFailed"), "error");
     }
   });
 
-  const backLink = createElement("a", "btn btn-link", "Tous les événements");
+  const backLink = createElement("a", "btn btn-link", t("eventPage.allEvents"));
   backLink.href = "./";
   backLink.setAttribute("data-link", "");
 

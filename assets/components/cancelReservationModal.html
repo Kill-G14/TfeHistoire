@@ -14,13 +14,14 @@
             id="cancelReservationModalLabel"
           >
             <i class="bi bi-exclamation-triangle-fill"></i>
-            Annuler la réservation
+            <span data-i18n="cancelReservation.title">Annuler la réservation</span>
           </h5>
           <button
             type="button"
             class="btn-close btn-close-white"
             data-bs-dismiss="modal"
             aria-label="Close"
+            data-i18n-aria-label="common.close"
           ></button>
         </div>
         <div class="modal-body p-4">
@@ -31,10 +32,10 @@
                 style="font-size: 4rem; opacity: 0.8"
               ></i>
             </div>
-            <h6 class="text-dark mb-3">
+            <h6 class="text-dark mb-3" data-i18n="cancelReservation.question">
               Êtes-vous sûr de vouloir annuler cette réservation ?
             </h6>
-            <p class="text-muted small mb-0">
+            <p class="text-muted small mb-0" data-i18n="cancelReservation.warning">
               Cette action est définitive et ne peut pas être annulée.
             </p>
           </div>
@@ -52,14 +53,14 @@
             class="btn btn-outline-secondary"
             data-bs-dismiss="modal"
           >
-            <i class="bi bi-arrow-left"></i> Non, garder
+            <i class="bi bi-arrow-left"></i> <span data-i18n="cancelReservation.keep">Non, garder</span>
           </button>
           <button
             type="button"
             class="btn btn-danger"
             id="confirmCancelReservation"
           >
-            <i class="bi bi-x-circle"></i> Oui, annuler
+            <i class="bi bi-x-circle"></i> <span data-i18n="cancelReservation.confirm">Oui, annuler</span>
           </button>
         </div>
       </div>

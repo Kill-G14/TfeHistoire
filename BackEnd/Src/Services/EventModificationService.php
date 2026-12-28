@@ -185,7 +185,8 @@ class EventModificationService {
           'new_date' => $modification->new_date,
           'new_time' => $modification->new_time
         ],
-        $organizer->email
+        $organizer->email,
+        $user['language'] ?? 'fr'
       );
     }
 
@@ -316,7 +317,8 @@ class EventModificationService {
           'country' => $event->country
         ],
         $finalMessage,
-        $organizer->email
+        $organizer->email,
+        $user['language'] ?? 'fr'
       );
     }
 

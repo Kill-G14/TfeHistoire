@@ -1,0 +1,513 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- En-tête -->
+      <div class="text-center mb-5">
+        <i class="bi bi-question-circle-fill text-primary" style="font-size: 4rem"></i>
+        <h1 class="page-title mt-3">Veelgestelde vragen (FAQ)</h1>
+        <p class="lead text-muted">Alle antwoorden op uw vragen over MemoriaEventia</p>
+      </div>
+
+      <!-- Recherche -->
+      <div class="card shadow-sm mb-5">
+        <div class="card-body p-4">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text border-0 bg-white">
+              <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text" class="form-control border-0" id="faqSearch" placeholder="Zoek een vraag..." aria-label="Zoek een vraag" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation catégories -->
+      <div class="mb-4">
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+          <button class="btn btn-outline-primary btn-sm active" data-category="all">
+            <i class="bi bi-grid-fill me-2"></i>Alle
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="general">
+            <i class="bi bi-info-circle-fill me-2"></i>Algemeen
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="account">
+            <i class="bi bi-person-fill me-2"></i>Account
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="booking">
+            <i class="bi bi-ticket-perforated-fill me-2"></i>Reserveren
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="organizer">
+            <i class="bi bi-megaphone-fill me-2"></i>Organisatoren
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="security">
+            <i class="bi bi-shield-fill-check me-2"></i>Veiligheid
+          </button>
+        </div>
+      </div>
+
+      <!-- Accordéon FAQ -->
+      <div class="accordion" id="faqAccordion">
+        <!-- Général -->
+        <div class="faq-item" data-category="general">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Wat is MemoriaEventia?
+              </button>
+            </h3>
+            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  <strong>MemoriaEventia</strong> is een online
+                  reserveringsplatform voor
+                  <strong>Europese historische en culturele evenementen</strong>.
+                  We brengen organisatoren van evenementen (historische
+                  reconstructies, erfgoedfestivals, feesten) in contact met
+                  duizenden geschiedenisliefhebbers in heel Europa.
+                </p>
+                <p class="mb-0">
+                  Met ons platform kunt u deze unieke evenementen gemakkelijk
+                  <strong>ontdekken, reserveren en bijwonen</strong> dankzij een
+                  interactieve kaart, een kalender en geavanceerde filters.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="general">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Is MemoriaEventia gratis?
+              </button>
+            </h3>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  <strong>Ja, het platform is gratis</strong> voor bezoekers. U
+                  kunt zonder inschrijvingskosten een account aanmaken,
+                  evenementen bekijken en plaatsen reserveren.
+                </p>
+                <p class="mb-0">
+                  Alle evenementen zijn gratis: een plaats reserveren kost
+                  niets. MemoriaEventia rekent geen commissie aan.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="general">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Welke soorten evenementen vindt u op MemoriaEventia?
+              </button>
+            </h3>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>We bieden een grote verscheidenheid aan historische evenementen:</p>
+                <ul>
+                  <li>
+                    <strong>Historische reconstructies</strong> (veldslagen,
+                    dagelijks leven)
+                  </li>
+                  <li><strong>Middeleeuwse en renaissancefestivals</strong></li>
+                  <li>
+                    <strong>Tentoonstellingen en musea</strong> (speciale
+                    evenementen)
+                  </li>
+                  <li>Historische <strong>herdenkingen</strong></li>
+                  <li>
+                    <strong>Voorstellingen</strong> (historisch theater,
+                    concerten)
+                  </li>
+                  <li>
+                    Historische <strong>lezingen</strong> en seminaries
+                  </li>
+                </ul>
+                <p class="mb-0">
+                  Al deze evenementen houden verband met de
+                  <strong>Europese geschiedenis en het Europese erfgoed</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compte -->
+        <div class="faq-item" data-category="account">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Hoe maak ik een account aan?
+              </button>
+            </h3>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <ol>
+                  <li>
+                    Klik bovenaan de pagina op de knop
+                    <strong>„Aanmelden”</strong>
+                  </li>
+                  <li>
+                    Kies het tabblad <strong>„Registreren”</strong> in het
+                    venster
+                  </li>
+                  <li>
+                    Vul uw
+                    <strong>naam, e-mailadres en wachtwoord</strong> in (min. 6
+                    tekens) en ga akkoord met de gebruiksvoorwaarden en het
+                    privacybeleid
+                  </li>
+                  <li>Klik op <strong>„Registreren”</strong></li>
+                  <li>
+                    U wordt automatisch aangemeld en blijft op de pagina waar u
+                    was
+                  </li>
+                </ol>
+                <p class="mb-0">
+                  <i class="bi bi-shield-check-fill text-success me-2"></i>
+                  Uw wachtwoord wordt
+                  <strong>versleuteld en veilig</strong> opgeslagen
+                  (bcrypt-hashing).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="account">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Ik ben mijn wachtwoord vergeten, wat nu?
+              </button>
+            </h3>
+            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>Zo stelt u uw wachtwoord opnieuw in:</p>
+                <ol>
+                  <li>
+                    Klik op <strong>„Wachtwoord vergeten?”</strong> in het
+                    aanmeldvenster
+                  </li>
+                  <li>Vul uw <strong>e-mailadres</strong> in</li>
+                  <li>
+                    U ontvangt een
+                    <strong>e-mail met een code van 6 cijfers</strong>
+                  </li>
+                  <li>
+                    Voer deze code in en kies een nieuw wachtwoord
+                    (<strong>min. 8 tekens</strong>)
+                  </li>
+                </ol>
+                <p>
+                  Bent u aangemeld, dan kunt u ook in uw profiel op
+                  <strong>„Wachtwoord wijzigen”</strong> klikken: u ontvangt dan
+                  op dezelfde manier een code.
+                </p>
+                <p class="mb-0">
+                  <i class="bi bi-info-circle-fill text-info me-2"></i>
+                  De herstelcode is <strong>10 minuten</strong> geldig. Hebt u
+                  de e-mail niet ontvangen? Kijk in uw spammap of neem contact op
+                  met de ondersteuning.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="account">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Hoe verwijder ik mijn account?
+              </button>
+            </h3>
+            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  Om uw account te verwijderen, moet u
+                  <strong>contact opnemen met onze ondersteuning</strong>:
+                </p>
+                <ul>
+                  <li>
+                    Stuur een e-mail naar
+                    <a href="mailto:contact@memoriaeventia.com"><strong>contact@memoriaeventia.com</strong></a>
+                  </li>
+                  <li>
+                    Vermeld de
+                    <strong>voornaam, achternaam en het e-mailadres</strong> van
+                    het account
+                  </li>
+                  <li>
+                    Ons team behandelt uw aanvraag binnen
+                    <strong>48-72 uur</strong>
+                  </li>
+                </ul>
+                <p class="text-danger mb-0">
+                  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                  <strong>Let op:</strong> Deze actie is
+                  <strong>onomkeerbaar</strong>. Al uw persoonsgegevens worden
+                  definitief verwijderd.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Réservation -->
+        <div class="faq-item" data-category="booking">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq7">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Hoe reserveer ik tickets?
+              </button>
+            </h3>
+            <div id="faq7" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <ol>
+                  <li>
+                    Bekijk de evenementen via de
+                    <strong>kaart, de kalender of de filters</strong>
+                  </li>
+                  <li>Klik op een evenement om de details te zien</li>
+                  <li>
+                    Kies het gewenste
+                    <strong>aantal tickets</strong>
+                  </li>
+                  <li>
+                    Klik op <strong>„Nu reserveren”</strong> (als u nog niet
+                    aangemeld bent, wordt u gevraagd om u aan te melden)
+                  </li>
+                  <li>
+                    Bevestig in het venster dat verschijnt door op
+                    <strong>„Reserveren”</strong> te klikken
+                  </li>
+                  <li>
+                    Zodra de reservering bevestigd is, ontvangt u automatisch:
+                    <ul class="mt-2">
+                      <li>
+                        <strong>Een bevestigingsmail</strong> met alle details
+                        en uw <strong>tickets als pdf</strong>
+                      </li>
+                      <li>
+                        <strong>Toegang tot uw reservering</strong> in uw
+                        gebruikersprofiel
+                      </li>
+                    </ul>
+                  </li>
+                </ol>
+                <p class="mb-0">
+                  <i class="bi bi-envelope-check-fill text-success me-2"></i>
+                  De bevestigingsmail wordt verstuurd zodra de reservering
+                  bevestigd is.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="booking">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq8">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Waar vind ik mijn tickets na het reserveren?
+              </button>
+            </h3>
+            <div id="faq8" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  Uw reserveringen zijn op
+                  <strong>2 manieren</strong> beschikbaar:
+                </p>
+                <ul>
+                  <li>
+                    <strong>Per e-mail</strong>: u ontvangt automatisch een
+                    <strong>bevestigingsmail</strong> met uw tickets als pdf (één
+                    per plaats, met een QR-code)
+                  </li>
+                  <li>
+                    <strong>In uw profiel</strong>: ga naar „Mijn profiel” →
+                    „Mijn reserveringen” en klik op „Mijn tickets bekijken” of
+                    download ze als pdf (aanmelden vereist)
+                  </li>
+                </ul>
+                <p class="mb-0">
+                  <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                  Toon op de dag van het evenement de QR-code van elke plaats.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="booking">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq9">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Kan ik mijn reservering annuleren?
+              </button>
+            </h3>
+            <div id="faq9" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  De annuleringsvoorwaarden worden
+                  <strong>bepaald door de organisator</strong> van elk
+                  evenement. MemoriaEventia treedt enkel op als tussenpersoon.
+                </p>
+                <p>
+                  U kunt uw reservering annuleren via uw profiel: de plaatsen
+                  komen dan weer vrij.
+                </p>
+                <p>
+                  Voor vragen neemt u
+                  <strong>rechtstreeks contact op met de organisator</strong>
+                  via de gegevens bij het evenement, in uw bevestigingsmail of op
+                  uw ticket.
+                </p>
+                <p class="mb-0">
+                  <i class="bi bi-info-circle-fill text-info me-2"></i>
+                  Als de <strong>organisator het evenement annuleert</strong> of
+                  de datum of het uur wijzigt, wordt u per e-mail verwittigd.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Organisateurs -->
+        <div class="faq-item" data-category="organizer">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq10">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Hoe publiceer ik een evenement op MemoriaEventia?
+              </button>
+            </h3>
+            <div id="faq10" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p><strong>Stap 1: Uw evenement aanmaken</strong></p>
+                <ol>
+                  <li>Meld u aan bij uw MemoriaEventia-account</li>
+                  <li>
+                    Klik op <strong>„Evenement voorstellen”</strong> op de
+                    startpagina, of op <strong>„Evenement aanmaken”</strong> in
+                    uw profiel of onderaan de pagina
+                  </li>
+                  <li>
+                    Vul het formulier in (titel, beschrijving, categorie,
+                    afbeelding, adres, datum en uur, optioneel het aantal
+                    plaatsen)
+                  </li>
+                  <li>Klik op <strong>„Evenement aanmaken”</strong></li>
+                </ol>
+                <p>
+                  <i class="bi bi-clock-fill text-warning me-2"></i>
+                  Uw evenement wordt vóór publicatie
+                  <strong>binnen 48-72 uur door ons team gecontroleerd</strong>.
+                </p>
+                <p class="mb-0">
+                  <i class="bi bi-pencil-fill text-primary me-2"></i>
+                  Daarna kunt u vanuit uw profiel vragen om de datum, het uur of
+                  de beschrijving te wijzigen, of om het evenement te
+                  verwijderen: elke aanvraag wordt door een beheerder
+                  goedgekeurd.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="organizer">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq11">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Welke commissie rekent MemoriaEventia aan?
+              </button>
+            </h3>
+            <div id="faq11" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  <strong>Geen.</strong> MemoriaEventia is een platform dat
+                  organisatoren en deelnemers met elkaar in contact brengt: alle
+                  evenementen zijn gratis, er wordt geen commissie aangerekend en
+                  er worden geen betalingen geïnd.
+                </p>
+                <p class="mb-0">
+                  <i class="bi bi-info-circle text-primary me-2"></i>
+                  Voor vragen over een evenement neemt u contact op met de
+                  organisator.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sécurité -->
+        <div class="faq-item" data-category="security">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq13">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Zijn de reserveringen veilig?
+              </button>
+            </h3>
+            <div id="faq13" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  <strong>De reserveringen zijn beveiligd</strong> op ons
+                  platform.
+                </p>
+                <p><strong>Veiligheidsgaranties:</strong></p>
+                <ul>
+                  <li>
+                    <i class="bi bi-shield-fill-check text-success me-2"></i><strong>256-bit SSL/TLS</strong>-versleuteling
+                  </li>
+                  <li>
+                    <i class="bi bi-shield-fill-check text-success me-2"></i>Bescherming van persoonsgegevens
+                  </li>
+                  <li>
+                    <i class="bi bi-shield-fill-check text-success me-2"></i>Beveiligd reserveringssysteem
+                  </li>
+                </ul>
+                <p class="mb-0">
+                  MemoriaEventia beschermt uw persoonsgegevens in
+                  overeenstemming met de AVG.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pas trouvé la réponse -->
+      <div class="card border-primary shadow-sm mt-5">
+        <div class="card-body p-4 p-md-5 text-center">
+          <i class="bi bi-headset text-primary fs-1 mb-3"></i>
+          <h3 class="h4 mb-3">Geen antwoord gevonden?</h3>
+          <p class="text-muted mb-4">
+            Ons ondersteuningsteam helpt u graag. We antwoorden binnen
+            <strong>maximaal 24-48 uur</strong>.
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="mailto:contact@memoriaeventia.com" class="btn btn-primary">
+              <i class="bi bi-envelope-fill me-2"></i>Ondersteuning contacteren
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

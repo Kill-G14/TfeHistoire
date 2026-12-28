@@ -147,6 +147,19 @@ switch ($request['action']) {
     }
     break;
 
+  case 'updateLanguage':
+    if (!isset($request['token'])) {
+      $response = ['success' => false, 'message' => 'Token non fourni'];
+    } else {
+      $userId = $authService->checkToken($request['token']);
+      if (!$userId) {
+        $response = ['success' => false, 'message' => 'Token invalide'];
+      } else {
+        $response = $authService->updateLanguage($userId, $request['language'] ?? null);
+      }
+    }
+    break;
+
   case 'requestPasswordReset':
     // RATE LIMITING : Protection contre les abus de reset de mot de passe
     $email = $request['email'] ?? '';
@@ -160,7 +173,7 @@ switch ($request['action']) {
       break;
     }
     
-    $response = $passwordResetService->requestPasswordReset($email);
+    $response = $passwordResetService->requestPasswordReset($email, $request['language'] ?? null);
     
     // Enregistrer la tentative même en cas de succès (pour éviter l'énumération)
     RateLimiter::recordAttempt('password_reset', $email);

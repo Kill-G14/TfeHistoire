@@ -15,6 +15,7 @@ import {
 } from "../validators/formValidator.js";
 import { openForgotPasswordModal } from "./forgotPasswordModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
+import { t } from "../utils/i18n.js";
 
 const templateObjects = {};
 let modalInstance = null;
@@ -69,7 +70,7 @@ export function renderLoginRequiredPage(container, message) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "btn btn-primary";
-  button.textContent = "Se connecter";
+  button.textContent = t("login.submit");
   button.addEventListener("click", () => {
     // Le modal fermé sans connexion a effacé la page demandée : on la mémorise à nouveau
     saveRedirectAfterLogin(window.location.pathname + window.location.search);
@@ -154,12 +155,12 @@ function attachLoginEvents() {
     const email = document.getElementById("loginEmail").value;
     const password = document.getElementById("loginPassword").value;
 
-    helpers.setButtonLoading(submitButton, "Connexion...");
+    helpers.setButtonLoading(submitButton, t("login.loggingIn"));
     const result = await auth.login(email, password);
     helpers.resetButton(submitButton);
 
     if (result.success) {
-      helpers.showToast("Connexion réussie !", "success");
+      helpers.showToast(t("login.success"), "success");
 
       // Mettre à jour l'état global
       appState.set("user", result.data.user);
@@ -167,7 +168,7 @@ function attachLoginEvents() {
 
       continueAfterLogin();
     } else {
-      helpers.showToast(result.message || "Erreur de connexion", "error");
+      helpers.showToast(result.message || t("login.error"), "error");
     }
   });
 }
@@ -187,12 +188,12 @@ function attachRegisterEvents() {
     // Déjà en cours d'envoi : on ignore le double clic
     if (submitButton.dataset.originalHtml !== undefined) return;
 
-    helpers.setButtonLoading(submitButton, "Inscription...");
+    helpers.setButtonLoading(submitButton, t("login.registering"));
     const result = await auth.register(email, password, name, true);
     helpers.resetButton(submitButton);
 
     if (result.success) {
-      helpers.showToast(`Bienvenue ${name} !`, "success");
+      helpers.showToast(t("login.welcomeName", { name }), "success");
 
       // Mettre à jour l'état global
       appState.set("user", result.data.user);
@@ -200,7 +201,7 @@ function attachRegisterEvents() {
 
       continueAfterLogin();
     } else {
-      helpers.showToast(result.message || "Erreur d'inscription", "error");
+      helpers.showToast(result.message || t("login.registerError"), "error");
     }
   });
 }

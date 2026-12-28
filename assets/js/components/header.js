@@ -8,6 +8,9 @@ import { filters } from "../utils/filters.js";
 import { helpers } from "../utils/helpers.js";
 import EventManager from "../managers/EventManager.js";
 import { showEventDetail } from "./eventDetail.js";
+import { t, getLanguage, setLanguage } from "../utils/i18n.js";
+import AuthManager from "../managers/AuthManager.js";
+import { translateCountry } from "../utils/countries.js";
 
 const templateObjects = {};
 
@@ -41,8 +44,51 @@ export async function renderHeader() {
   // Barre de recherche
   setupHeaderSearch();
 
+  // Choix de la langue
+  renderLanguageSelector();
+
   // Rendre les actions du header
   renderHeaderActions();
+}
+
+// Une entrée par langue déclarée dans config.LANGUAGES : rien à toucher ici pour en ajouter une
+function renderLanguageSelector() {
+  const container = document.getElementById("headerLanguage");
+  if (!container) return;
+
+  container.innerHTML = "";
+  container.appendChild(templateObjects["headerLanguageTemplate"].cloneNode(true));
+
+  const currentLanguage = getLanguage();
+  document.getElementById("headerLanguageCode").textContent = currentLanguage;
+
+  const list = document.getElementById("headerLanguageList");
+  config.LANGUAGES.forEach((language) => {
+    const item = templateObjects["headerLanguageItemTemplate"]
+      .querySelector("li")
+      .cloneNode(true);
+    const button = item.querySelector("button");
+
+    button.textContent = language.label;
+    button.lang = language.code;
+    if (language.code === currentLanguage) {
+      button.classList.add("active");
+      button.setAttribute("aria-current", "true");
+    }
+
+    button.addEventListener("click", () => selectLanguage(language.code));
+    list.appendChild(item);
+  });
+}
+
+async function selectLanguage(code) {
+  // Connecté : la langue est retenue sur le compte, pour que les e-mails arrivent dans cette langue
+  const token = auth.getToken();
+  if (appState.get("isAuthenticated") && token) {
+    await AuthManager.updateLanguage(token, code);
+  }
+
+  setLanguage(code);
 }
 
 // Chemin courant sans BASE_PATH, pour comparer le même chemin en local (/tfeHistoire/) et en production (/)
@@ -185,11 +231,10 @@ async function updateSuggestions() {
   });
 
   emptyMessage.hidden = matches.length > 0;
-  emptyMessage.textContent = `Aucun événement ne correspond à « ${term} »`;
+  emptyMessage.textContent = t("header.noResult", { term });
 
   showAllButton.hidden = matches.length === 0;
-  showAllButton.textContent =
-    matches.length > 1 ? `Voir les ${matches.length} résultats` : "Voir le résultat";
+  showAllButton.textContent = t("header.showResults", { count: matches.length });
 
   openSuggestions();
 }
@@ -203,7 +248,7 @@ function createSuggestionItem(event, index) {
   item.querySelector(".header-search-result-img").src = event.thumbnail || event.image || "";
   item.querySelector(".header-search-result-title").textContent = event.title;
 
-  const place = [event.city, event.country].filter(Boolean).join(", ");
+  const place = [event.city, translateCountry(event.country)].filter(Boolean).join(", ");
   const date = helpers.formatDate(event.date);
   item.querySelector(".header-search-result-meta").textContent = [place, date]
     .filter(Boolean)
