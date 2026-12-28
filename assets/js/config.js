@@ -28,6 +28,10 @@ export const config = {
   // Langues proposées (une ligne + assets/i18n/<code>.json + assets/i18n/pages/<code>/ par langue)
   LANGUAGES: [
     { code: "fr", label: "Français", locale: "fr-FR" },
+    { code: "en", label: "English", locale: "en-GB" },
+    { code: "de", label: "Deutsch", locale: "de-DE" },
+    { code: "es", label: "Español", locale: "es-ES" },
+    { code: "it", label: "Italiano", locale: "it-IT" },
   ],
 
   // Langue de secours (texte des gabarits HTML et traductions manquantes)

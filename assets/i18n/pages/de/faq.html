@@ -1,0 +1,518 @@
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <!-- En-tête -->
+      <div class="text-center mb-5">
+        <i class="bi bi-question-circle-fill text-primary" style="font-size: 4rem"></i>
+        <h1 class="page-title mt-3">Häufig gestellte Fragen (FAQ)</h1>
+        <p class="lead text-muted">Alle Antworten auf Ihre Fragen zu MemoriaEventia</p>
+      </div>
+
+      <!-- Recherche -->
+      <div class="card shadow-sm mb-5">
+        <div class="card-body p-4">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text border-0 bg-white">
+              <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text" class="form-control border-0" id="faqSearch" placeholder="Frage suchen..." aria-label="Nach einer Frage suchen" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation catégories -->
+      <div class="mb-4">
+        <div class="d-flex flex-wrap gap-2 justify-content-center">
+          <button class="btn btn-outline-primary btn-sm active" data-category="all">
+            <i class="bi bi-grid-fill me-2"></i>Alle
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="general">
+            <i class="bi bi-info-circle-fill me-2"></i>Allgemein
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="account">
+            <i class="bi bi-person-fill me-2"></i>Konto
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="booking">
+            <i class="bi bi-ticket-perforated-fill me-2"></i>Reservierung
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="organizer">
+            <i class="bi bi-megaphone-fill me-2"></i>Veranstalter
+          </button>
+          <button class="btn btn-outline-primary btn-sm" data-category="security">
+            <i class="bi bi-shield-fill-check me-2"></i>Sicherheit
+          </button>
+        </div>
+      </div>
+
+      <!-- Accordéon FAQ -->
+      <div class="accordion" id="faqAccordion">
+        <!-- Général -->
+        <div class="faq-item" data-category="general">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Was ist MemoriaEventia?
+              </button>
+            </h3>
+            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  <strong>MemoriaEventia</strong> ist eine Online-Reservierungsplattform
+                  für <strong>europäische historische und kulturelle Veranstaltungen</strong>.
+                  Wir bringen Veranstalter (historische Reenactments,
+                  Kulturerbe-Festivals, Feste) mit Tausenden von
+                  Geschichtsbegeisterten in ganz Europa zusammen.
+                </p>
+                <p class="mb-0">
+                  Unsere Plattform ermöglicht es, diese einzigartigen
+                  Veranstaltungen dank einer interaktiven Karte, eines Kalenders
+                  und erweiterter Filter ganz einfach zu
+                  <strong>entdecken, zu reservieren und daran teilzunehmen</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="general">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Ist MemoriaEventia kostenlos?
+              </button>
+            </h3>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  <strong>Ja, die Nutzung der Plattform ist für Besucher
+                  kostenlos</strong>. Sie können ohne Anmeldegebühr ein Konto
+                  erstellen, Veranstaltungen durchsuchen und Plätze reservieren.
+                </p>
+                <p class="mb-0">
+                  Alle Veranstaltungen sind kostenlos: Die Reservierung eines
+                  Platzes kostet nichts. MemoriaEventia erhebt keine Provision.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="general">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Welche Arten von Veranstaltungen gibt es auf MemoriaEventia?
+              </button>
+            </h3>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>Wir bieten eine große Vielfalt historischer Veranstaltungen:</p>
+                <ul>
+                  <li>
+                    <strong>Historische Reenactments</strong> (Schlachten,
+                    Alltagsleben)
+                  </li>
+                  <li><strong>Mittelalter- und Renaissancefeste</strong></li>
+                  <li>
+                    <strong>Ausstellungen und Museen</strong>
+                    (Sonderveranstaltungen)
+                  </li>
+                  <li>Historische <strong>Gedenkfeiern</strong></li>
+                  <li>
+                    <strong>Aufführungen</strong> (historisches Theater, Konzerte)
+                  </li>
+                  <li>
+                    Historische <strong>Vorträge</strong> und Seminare
+                  </li>
+                </ul>
+                <p class="mb-0">
+                  Alle diese Veranstaltungen stehen im Zusammenhang mit der
+                  <strong>europäischen Geschichte und dem europäischen Kulturerbe</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compte -->
+        <div class="faq-item" data-category="account">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Wie erstelle ich ein Konto?
+              </button>
+            </h3>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <ol>
+                  <li>
+                    Klicken Sie im Kopfbereich auf die Schaltfläche
+                    <strong>„Anmelden“</strong>
+                  </li>
+                  <li>
+                    Wählen Sie im Fenster den Reiter
+                    <strong>„Registrieren“</strong>
+                  </li>
+                  <li>
+                    Geben Sie Ihren
+                    <strong>Namen, Ihre E-Mail-Adresse und ein Passwort</strong>
+                    (mind. 6 Zeichen) ein und akzeptieren Sie die
+                    Nutzungsbedingungen und die Datenschutzerklärung
+                  </li>
+                  <li>Klicken Sie auf <strong>„Registrieren“</strong></li>
+                  <li>
+                    Sie werden automatisch angemeldet und bleiben auf der Seite,
+                    auf der Sie sich befanden
+                  </li>
+                </ol>
+                <p class="mb-0">
+                  <i class="bi bi-shield-check-fill text-success me-2"></i>
+                  Ihr Passwort wird
+                  <strong>verschlüsselt und sicher</strong> gespeichert
+                  (bcrypt-Hashing).
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="account">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Ich habe mein Passwort vergessen. Was nun?
+              </button>
+            </h3>
+            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>So setzen Sie Ihr Passwort zurück:</p>
+                <ol>
+                  <li>
+                    Klicken Sie im Anmeldefenster auf
+                    <strong>„Passwort vergessen?“</strong>
+                  </li>
+                  <li>Geben Sie Ihre <strong>E-Mail-Adresse</strong> ein</li>
+                  <li>
+                    Sie erhalten eine
+                    <strong>E-Mail mit einem 6-stelligen Code</strong>
+                  </li>
+                  <li>
+                    Geben Sie diesen Code ein und legen Sie ein neues Passwort
+                    fest (<strong>mind. 8 Zeichen</strong>)
+                  </li>
+                </ol>
+                <p>
+                  Wenn Sie angemeldet sind, können Sie in Ihrem Profil auch auf
+                  <strong>„Passwort ändern“</strong> klicken: Sie erhalten dann
+                  auf die gleiche Weise einen Code.
+                </p>
+                <p class="mb-0">
+                  <i class="bi bi-info-circle-fill text-info me-2"></i>
+                  Der Code ist <strong>10 Minuten</strong> gültig. Wenn Sie die
+                  E-Mail nicht erhalten, prüfen Sie Ihren Spam-Ordner oder
+                  wenden Sie sich an den Support.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="account">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Wie lösche ich mein Konto?
+              </button>
+            </h3>
+            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  Um Ihr Konto zu löschen, müssen Sie sich
+                  <strong>an unseren Support wenden</strong>:
+                </p>
+                <ul>
+                  <li>
+                    Senden Sie eine E-Mail an
+                    <a href="mailto:contact@memoriaeventia.com"><strong>contact@memoriaeventia.com</strong></a>
+                  </li>
+                  <li>
+                    Geben Sie <strong>Vorname, Nachname und E-Mail-Adresse</strong>
+                    des Kontos an
+                  </li>
+                  <li>
+                    Unser Team bearbeitet Ihre Anfrage innerhalb von
+                    <strong>48–72 Stunden</strong>
+                  </li>
+                </ul>
+                <p class="text-danger mb-0">
+                  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                  <strong>Achtung:</strong> Diese Aktion ist
+                  <strong>unwiderruflich</strong>. Alle Ihre personenbezogenen
+                  Daten werden endgültig gelöscht.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Réservation -->
+        <div class="faq-item" data-category="booking">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq7">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Wie reserviere ich Tickets?
+              </button>
+            </h3>
+            <div id="faq7" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <ol>
+                  <li>
+                    Durchsuchen Sie die Veranstaltungen über die
+                    <strong>Karte, den Kalender oder die Filter</strong>
+                  </li>
+                  <li>Klicken Sie auf eine Veranstaltung, um die Details zu sehen</li>
+                  <li>
+                    Wählen Sie die gewünschte
+                    <strong>Anzahl an Tickets</strong>
+                  </li>
+                  <li>
+                    Klicken Sie auf <strong>„Jetzt reservieren“</strong> (falls
+                    Sie noch nicht angemeldet sind, werden Sie dazu
+                    aufgefordert)
+                  </li>
+                  <li>
+                    Bestätigen Sie im sich öffnenden Fenster mit
+                    <strong>„Reservieren“</strong>
+                  </li>
+                  <li>
+                    Sobald die Reservierung bestätigt ist, erhalten Sie
+                    automatisch:
+                    <ul class="mt-2">
+                      <li>
+                        <strong>Eine Bestätigungs-E-Mail</strong> mit allen
+                        Details und Ihren <strong>Tickets als PDF</strong>
+                      </li>
+                      <li>
+                        <strong>Zugriff auf Ihre Reservierung</strong> in Ihrem
+                        Benutzerprofil
+                      </li>
+                    </ul>
+                  </li>
+                </ol>
+                <p class="mb-0">
+                  <i class="bi bi-envelope-check-fill text-success me-2"></i>
+                  Die Bestätigungs-E-Mail wird gesendet, sobald die Reservierung
+                  bestätigt ist.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="booking">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq8">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Wo finde ich meine Tickets nach der Reservierung?
+              </button>
+            </h3>
+            <div id="faq8" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  Ihre Reservierungen sind auf
+                  <strong>2 Wegen</strong> zugänglich:
+                </p>
+                <ul>
+                  <li>
+                    <strong>Per E-Mail</strong>: Sie erhalten automatisch eine
+                    <strong>Bestätigungs-E-Mail</strong> mit Ihren Tickets als
+                    PDF (eines pro Platz, mit QR-Code)
+                  </li>
+                  <li>
+                    <strong>In Ihrem Profil</strong>: Gehen Sie zu „Mein Profil“
+                    → „Meine Reservierungen“ und klicken Sie auf „Meine Tickets
+                    ansehen“ oder laden Sie sie als PDF herunter (Anmeldung
+                    erforderlich)
+                  </li>
+                </ul>
+                <p class="mb-0">
+                  <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                  Zeigen Sie am Tag der Veranstaltung den QR-Code jedes Platzes
+                  vor.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="booking">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq9">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Kann ich meine Reservierung stornieren?
+              </button>
+            </h3>
+            <div id="faq9" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  Die Stornierungsbedingungen werden
+                  <strong>vom Veranstalter</strong> der jeweiligen Veranstaltung
+                  festgelegt. MemoriaEventia tritt ausschließlich als Vermittler
+                  auf.
+                </p>
+                <p>
+                  Sie können Ihre Reservierung in Ihrem Profil stornieren: Die
+                  Plätze werden dann wieder freigegeben.
+                </p>
+                <p>
+                  Bei Fragen wenden Sie sich bitte
+                  <strong>direkt an den Veranstalter</strong> über die
+                  Kontaktdaten, die bei der Veranstaltung, in Ihrer
+                  Bestätigungs-E-Mail oder auf Ihrem Ticket angegeben sind.
+                </p>
+                <p class="mb-0">
+                  <i class="bi bi-info-circle-fill text-info me-2"></i>
+                  Wenn der <strong>Veranstalter die Veranstaltung absagt</strong>
+                  oder Datum bzw. Uhrzeit ändert, werden Sie per E-Mail
+                  informiert.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Organisateurs -->
+        <div class="faq-item" data-category="organizer">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq10">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Wie veröffentliche ich eine Veranstaltung auf MemoriaEventia?
+              </button>
+            </h3>
+            <div id="faq10" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p><strong>Schritt 1: Veranstaltung erstellen</strong></p>
+                <ol>
+                  <li>Melden Sie sich bei Ihrem MemoriaEventia-Konto an</li>
+                  <li>
+                    Klicken Sie auf der Startseite auf
+                    <strong>„Veranstaltung vorschlagen“</strong> oder in Ihrem
+                    Profil bzw. in der Fußzeile auf
+                    <strong>„Veranstaltung erstellen“</strong>
+                  </li>
+                  <li>
+                    Füllen Sie das Formular aus (Titel, Beschreibung, Kategorie,
+                    Bild, Adresse, Datum und Uhrzeit, optional die Anzahl der
+                    Plätze)
+                  </li>
+                  <li>Klicken Sie auf <strong>„Veranstaltung erstellen“</strong></li>
+                </ol>
+                <p>
+                  <i class="bi bi-clock-fill text-warning me-2"></i>
+                  Ihre Veranstaltung wird vor der Veröffentlichung
+                  <strong>innerhalb von 48–72 Stunden von unserem Team geprüft</strong>.
+                </p>
+                <p class="mb-0">
+                  <i class="bi bi-pencil-fill text-primary me-2"></i>
+                  Anschließend können Sie in Ihrem Profil eine Änderung von
+                  Datum, Uhrzeit oder Beschreibung oder die Löschung der
+                  Veranstaltung beantragen: Jeder Antrag wird von einem
+                  Administrator geprüft.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="faq-item" data-category="organizer">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq11">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Welche Provision verlangt MemoriaEventia?
+              </button>
+            </h3>
+            <div id="faq11" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  <strong>Keine.</strong> MemoriaEventia ist eine Plattform, die
+                  Veranstalter und Teilnehmer zusammenbringt: Alle
+                  Veranstaltungen sind kostenlos, es wird keine Provision erhoben
+                  und keine Zahlung entgegengenommen.
+                </p>
+                <p class="mb-0">
+                  <i class="bi bi-info-circle text-primary me-2"></i>
+                  Bei Fragen zu einer Veranstaltung wenden Sie sich an den
+                  Veranstalter.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sécurité -->
+        <div class="faq-item" data-category="security">
+          <div class="accordion-item border-0 shadow-sm mb-3">
+            <h3 class="accordion-header">
+              <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq13">
+                <i class="bi bi-question-circle text-primary me-2"></i>
+                Sind die Reservierungen sicher?
+              </button>
+            </h3>
+            <div id="faq13" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+              <div class="accordion-body">
+                <p>
+                  <strong>Die Reservierungen sind sicher</strong> auf unserer
+                  Plattform.
+                </p>
+                <p><strong>Sicherheitsgarantien:</strong></p>
+                <ul>
+                  <li>
+                    <i class="bi bi-shield-fill-check text-success me-2"></i><strong>256-Bit-SSL/TLS</strong>-Verschlüsselung
+                  </li>
+                  <li>
+                    <i class="bi bi-shield-fill-check text-success me-2"></i>Schutz personenbezogener Daten
+                  </li>
+                  <li>
+                    <i class="bi bi-shield-fill-check text-success me-2"></i>Sicheres Reservierungssystem
+                  </li>
+                </ul>
+                <p class="mb-0">
+                  MemoriaEventia schützt Ihre personenbezogenen Daten gemäß der
+                  DSGVO.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pas trouvé la réponse -->
+      <div class="card border-primary shadow-sm mt-5">
+        <div class="card-body p-4 p-md-5 text-center">
+          <i class="bi bi-headset text-primary fs-1 mb-3"></i>
+          <h3 class="h4 mb-3">Keine Antwort gefunden?</h3>
+          <p class="text-muted mb-4">
+            Unser Support-Team hilft Ihnen gern. Wir antworten innerhalb von
+            <strong>höchstens 24–48 Stunden</strong>.
+          </p>
+          <div class="d-flex flex-wrap justify-content-center gap-3">
+            <a href="mailto:contact@memoriaeventia.com" class="btn btn-primary">
+              <i class="bi bi-envelope-fill me-2"></i>Support kontaktieren
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
