@@ -317,39 +317,39 @@ async function handleModifyEvent(modal) {
 // Ouvrir la modal de suppression d'événement
 function openDeleteEventModal(eventId, eventTitle) {
   const modalHtml = `
-    <div class="modal fade" id="deleteEventModal" tabindex="-1">
-      <div class="modal-dialog">
+    <div class="modal fade delete-event-modal" id="deleteEventModal" tabindex="-1" aria-labelledby="deleteEventModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-          <div class="modal-header bg-danger text-white">
-            <h5 class="modal-title">${t("profile.delete.title")}</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="${t("common.close")}"></button>
+          <div class="modal-header">
+            <span class="delete-event-icon" aria-hidden="true"><i class="bi bi-trash3"></i></span>
+            <div class="delete-event-heading">
+              <h5 class="modal-title" id="deleteEventModalLabel">${t("profile.delete.title")}</h5>
+              <p class="delete-event-name">${helpers.escapeHtml(eventTitle)}</p>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="${t("common.close")}"></button>
           </div>
           <div class="modal-body">
-            <div class="alert alert-warning">
-              <i class="bi bi-exclamation-triangle"></i>
-              ${t("profile.delete.notice")}
-            </div>
-            <p><strong>${t("profile.delete.event")}</strong> ${helpers.escapeHtml(eventTitle)}</p>
-            <p class="text-muted small">
-              ${t("profile.delete.explain")}
-            </p>
             <form id="deleteEventForm">
               <input type="hidden" id="deleteEventId" value="${eventId}">
-              <div class="mb-3">
-                <label for="deletionMessage" class="form-label">${t("profile.delete.messageLabel")} <span class="text-danger">*</span></label>
-                <textarea 
-                  class="form-control" 
-                  id="deletionMessage" 
-                  rows="4" 
-                  required
-                  placeholder="${t("profile.delete.messagePlaceholder")}"></textarea>
-                <div class="form-text">${t("profile.minChars", { min: 20 })}</div>
-                <div class="invalid-feedback"></div>
-              </div>
+              <label for="deletionMessage" class="form-label">${t("profile.delete.messageLabel")} <span class="text-danger">*</span></label>
+              <p class="delete-event-help" id="deletionMessageHelp">${t("profile.delete.explain")}</p>
+              <textarea
+                class="form-control"
+                id="deletionMessage"
+                rows="5"
+                required
+                aria-describedby="deletionMessageHelp deletionMessageError"
+                placeholder="${t("profile.delete.messagePlaceholder")}"></textarea>
+              <div class="invalid-feedback" id="deletionMessageError" role="alert"></div>
+              <div class="form-text">${t("profile.minChars", { min: 20 })}</div>
             </form>
+            <div class="delete-event-notice">
+              <i class="bi bi-info-circle" aria-hidden="true"></i>
+              <span>${t("profile.delete.notice")}</span>
+            </div>
           </div>
           <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${t("common.cancel")}</button>
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">${t("common.cancel")}</button>
             <button type="button" class="btn btn-danger" id="btnConfirmDelete">${t("profile.delete.submit")}</button>
           </div>
         </div>
@@ -369,6 +369,14 @@ function openDeleteEventModal(eventId, eventTitle) {
   // Afficher la modal
   const modalEl = document.getElementById("deleteEventModal");
   const modal = new bootstrap.Modal(modalEl);
+
+  // Retirer le focus avant la fermeture (validation, annulation ou croix) pour éviter l'avertissement aria-hidden
+  modalEl.addEventListener("hide.bs.modal", () => {
+    if (modalEl.contains(document.activeElement)) {
+      document.activeElement.blur();
+    }
+  });
+
   modal.show();
 
   // Event listener pour le bouton de confirmation
@@ -377,21 +385,26 @@ function openDeleteEventModal(eventId, eventTitle) {
     .addEventListener("click", async () => {
       await handleDeleteEvent(modal);
     });
+
+  // L'erreur disparaît dès que l'utilisateur corrige son message
+  document.getElementById("deletionMessage").addEventListener("input", (e) => {
+    e.target.classList.remove("is-invalid");
+  });
 }
 
 // Gérer la suppression d'événement
 async function handleDeleteEvent(modal) {
   const eventId = document.getElementById("deleteEventId").value;
-  const deletionMessage = document
-    .getElementById("deletionMessage")
-    .value.trim();
+  const messageInput = document.getElementById("deletionMessage");
+  const deletionMessage = messageInput.value.trim();
 
   // Validation
   if (!deletionMessage || deletionMessage.length < 20) {
-    helpers.showToast(
-      t("profile.delete.messageMin"),
-      "error",
+    document.getElementById("deletionMessageError").textContent = t(
+      "profile.delete.messageMin",
     );
+    messageInput.classList.add("is-invalid");
+    messageInput.focus();
     return;
   }
 
@@ -655,7 +668,7 @@ function displayCreatedEvents(events) {
               `<span class="badge bg-dark"><i class="bi bi-trash me-1"></i>${t("profile.status.deletionPending")}</span>`;
           } else if (event.has_pending_modification) {
             statusBadge =
-              `<span class="badge bg-info"><i class="bi bi-pencil me-1"></i>${t("profile.status.modificationPending")}</span>`;
+              `<span class="badge bg-info text-dark"><i class="bi bi-pencil me-1"></i>${t("profile.status.modificationPending")}</span>`;
           } else if (event.is_pending) {
             statusBadge =
               `<span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>${t("profile.status.pending")}</span>`;
