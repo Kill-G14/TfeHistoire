@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\ModelsDTO\UserDTO;
 use App\Repositories\UserRepository;
 use App\Utils\Logger;
+use App\Validators\UserValidator;
 
 class UserService {
   private UserRepository $userRepository;
@@ -60,6 +61,14 @@ class UserService {
       ];
     }
 
+    // Sans administrateur, plus personne ne pourrait rendre ce droit
+    if (!$isAdmin && $this->isLastAdmin($user)) {
+      return [
+        'success' => false,
+        'message' => 'Impossible de retirer les droits du dernier administrateur'
+      ];
+    }
+
     $success = $this->userRepository->updateUserRoles($id, $isAdmin, $isOrganizer, $isModerator);
 
     if (!$success) {
@@ -109,10 +118,11 @@ class UserService {
     }
 
     // Valider le nom (non vide et longueur)
-    if (empty(trim($name)) || strlen($name) < 2) {
+    $nameLength = mb_strlen(trim($name));
+    if ($nameLength < 2 || $nameLength > UserValidator::MAX_LENGTH) {
       return [
         'success' => false,
-        'message' => 'Le nom doit contenir au moins 2 caractères'
+        'message' => 'Le nom doit contenir entre 2 et ' . UserValidator::MAX_LENGTH . ' caractères'
       ];
     }
 
@@ -145,10 +155,11 @@ class UserService {
     }
 
     // Valider le nom (non vide et longueur)
-    if (empty(trim($name)) || strlen($name) < 2) {
+    $nameLength = mb_strlen(trim($name));
+    if ($nameLength < 2 || $nameLength > UserValidator::MAX_LENGTH) {
       return [
         'success' => false,
-        'message' => 'Le nom doit contenir au moins 2 caractères'
+        'message' => 'Le nom doit contenir entre 2 et ' . UserValidator::MAX_LENGTH . ' caractères'
       ];
     }
 
@@ -190,6 +201,10 @@ class UserService {
     ];
   }
 
+  private function isLastAdmin(User $user): bool {
+    return $user->is_admin && count($this->userRepository->getAllAdmins()) <= 1;
+  }
+
   // Supprimer un utilisateur (admin)
   public function adminDeleteUser(int $id): array {
     $user = $this->userRepository->getUserById($id);
@@ -202,21 +217,11 @@ class UserService {
     }
 
     // Empêcher la suppression du dernier admin
-    if ($user->is_admin) {
-      $allUsers = $this->userRepository->getAllUsers();
-      $adminCount = 0;
-      foreach ($allUsers as $currentUser) {
-        if ($currentUser->is_admin) {
-          $adminCount++;
-        }
-      }
-      
-      if ($adminCount <= 1) {
-        return [
-          'success' => false,
-          'message' => 'Impossible de supprimer le dernier administrateur'
-        ];
-      }
+    if ($this->isLastAdmin($user)) {
+      return [
+        'success' => false,
+        'message' => 'Impossible de supprimer le dernier administrateur'
+      ];
     }
 
     $success = $this->userRepository->deleteUser($id);
