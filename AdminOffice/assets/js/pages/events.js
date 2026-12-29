@@ -1,8 +1,31 @@
+import { config } from "../../../../assets/js/config.js";
 import EventManager from "../managers/EventManager.js";
 import { storage, helpers } from "../utils/helpers.js";
+import { createTableSort } from "../utils/tableSort.js";
 import { initEventImport } from "./eventImport.js";
 
 let allEvents = [];
+let pendingEvents = null;
+let pendingDeletions = [];
+
+// Tri de chaque tableau (sans clic, l'ordre reste celui du serveur : les derniers ajouts d'abord)
+const sortAllEvents = createTableSort("allEventsList", renderAllEvents, {
+  values: {
+    status: (event) => (event.is_pending ? 1 : event.is_approved ? 2 : 3),
+  },
+});
+const sortApprovedEvents = createTableSort("approvedEventsList", renderApprovedEvents);
+const sortPendingEvents = createTableSort("pendingEventsList", () =>
+  renderPendingEvents(pendingEvents),
+);
+const sortModifications = createTableSort("modificationsList", () =>
+  renderModifications(pendingModifications),
+);
+const sortDeletions = createTableSort(
+  "deletionsList",
+  () => renderDeletions(pendingDeletions),
+  { values: { reservations_count: (del) => Number(del.reservations_count) } },
+);
 
 // Vérifier l'authentification
 async function checkAuth() {
@@ -28,7 +51,10 @@ async function loadEvents() {
   // Charger les événements en attente
   const pendingResult = await EventManager.getPending(token);
   if (pendingResult.success) {
-    renderPendingEvents(pendingResult.data);
+    // Rafraîchissement automatique : ne rien réafficher si rien n'a changé, pour ne pas gêner la lecture
+    if (JSON.stringify(pendingResult.data) !== JSON.stringify(pendingEvents)) {
+      renderPendingEvents(pendingResult.data);
+    }
     const count = pendingResult.data.length;
     document.getElementById("pendingCount").textContent = count;
     document.getElementById("pendingCountSidebar").textContent = count;
@@ -39,37 +65,112 @@ async function loadEvents() {
 function renderPendingEvents(events) {
   const tbody = document.getElementById("pendingEventsList");
 
+  pendingEvents = events;
+
   if (events.length === 0) {
     tbody.innerHTML =
-      '<tr><td colspan="6" class="text-center">Aucun événement en attente</td></tr>';
+      '<tr><td colspan="5" class="text-center">Aucun événement en attente</td></tr>';
     return;
   }
 
-  tbody.innerHTML = events
-    .map(
-      (event) => `
-    <tr>
-      <td>${event.id}</td>
-      <td>${event.title}</td>
-      <td>${helpers.formatDate(event.date)}</td>
-      <td>${event.city}</td>
-      <td><span class="badge badge-info">${event.category}</span></td>
-      <td>
-        <button class="btn btn-sm btn-success" onclick="window.approveEvent(${event.id})">
-          <i class="fas fa-check"></i> Approuver
-        </button>
-        <button class="btn btn-sm btn-warning" onclick="window.rejectEvent(${event.id})">
-          <i class="fas fa-times"></i> Rejeter
-        </button>
-        <button class="btn btn-sm btn-danger" onclick="window.deleteEvent(${event.id})">
-          <i class="fas fa-trash"></i> Supprimer
-        </button>
-      </td>
-    </tr>
-  `,
-    )
+  tbody.innerHTML = sortPendingEvents(events)
+    .map((event) => `<tr><td colspan="5">${renderPendingEvent(event)}</td></tr>`)
     .join("");
+
+  // Fichier absent du serveur : l'indiquer clairement plutôt qu'afficher une image cassée
+  tbody.querySelectorAll(".pending-event-image img").forEach((image) => {
+    image.addEventListener("error", () => {
+      image.closest(".pending-event-image").outerHTML =
+        renderMissingImage("Image introuvable sur le serveur");
+    });
+  });
 }
+
+function getEventImageUrl(imageName) {
+  return `${config.API_URL}/imageApi.php?name=${encodeURIComponent(imageName)}`;
+}
+
+function renderMissingImage(message) {
+  return `
+    <div class="pending-event-image is-missing">
+      <i class="fas fa-image"></i> ${message}
+    </div>
+  `;
+}
+
+// Fiche d'un événement en attente : image, informations à vérifier, actions
+function renderPendingEvent(event) {
+  const image = event.image_event
+    ? `
+      <button type="button" class="pending-event-image" onclick="window.showEventImage(${event.id})" title="Agrandir l'image">
+        <img src="${getEventImageUrl(event.image_event)}&w=480" alt="Image de l'événement" />
+        <span><i class="fas fa-search-plus"></i> Agrandir</span>
+      </button>
+    `
+    : renderMissingImage("Aucune image");
+
+  const address = [event.address, event.postal_code, event.country]
+    .filter(Boolean)
+    .join(", ");
+
+  const facts = [
+    ["fa-calendar-alt", "Date", `${helpers.formatDate(event.date)} à ${helpers.formatTime(event.time)}`],
+    ["fa-map-marker-alt", "Lieu", event.city, address],
+    ["fa-user", "Organisateur", event.organizer_name || "Inconnu"],
+    ["fa-ticket-alt", "Places", event.ticket_quantity || "Illimitées"],
+    ["fa-paper-plane", "Soumis le", helpers.formatDateTime(event.created_at)],
+  ];
+
+  return `
+    <article class="pending-event">
+      ${image}
+      <div class="pending-event-body">
+        <header class="pending-event-header">
+          <h4>${helpers.escapeHtml(event.title)}</h4>
+          <span class="badge badge-info">${helpers.escapeHtml(event.category)}</span>
+          <small class="text-muted">ID ${event.id}</small>
+        </header>
+        <dl class="pending-event-facts">
+          ${facts
+            .map(
+              ([icon, label, value, detail]) => `
+            <div>
+              <dt><i class="fas ${icon} fa-fw"></i> ${label}</dt>
+              <dd>
+                ${helpers.escapeHtml(value)}
+                ${detail ? `<small>${helpers.escapeHtml(detail)}</small>` : ""}
+              </dd>
+            </div>
+          `,
+            )
+            .join("")}
+        </dl>
+        <p class="pending-event-description">${helpers.escapeHtml(event.description)}</p>
+      </div>
+      <div class="pending-event-actions">
+        <button class="btn btn-sm btn-success" onclick="window.approveEvent(${event.id})">
+          <i class="fas fa-check fa-fw"></i> Approuver
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="window.rejectEvent(${event.id})">
+          <i class="fas fa-times fa-fw"></i> Rejeter
+        </button>
+        <button class="btn btn-sm btn-outline-danger" onclick="window.deleteEvent(${event.id})">
+          <i class="fas fa-trash fa-fw"></i> Supprimer
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+// Afficher l'image d'un événement en attente en grand
+window.showEventImage = function (eventId) {
+  const event = pendingEvents.find((pendingEvent) => pendingEvent.id === eventId);
+  if (!event) return;
+
+  document.getElementById("eventImageTitle").textContent = event.title;
+  document.getElementById("eventImageFull").src = getEventImageUrl(event.image_event);
+  $("#eventImageModal").modal("show");
+};
 
 // Rendre les événements approuvés
 function renderApprovedEvents() {
@@ -82,7 +183,7 @@ function renderApprovedEvents() {
     return;
   }
 
-  tbody.innerHTML = approvedEvents
+  tbody.innerHTML = sortApprovedEvents(approvedEvents)
     .map(
       (event) => `
     <tr>
@@ -112,7 +213,7 @@ function renderAllEvents() {
     return;
   }
 
-  tbody.innerHTML = allEvents
+  tbody.innerHTML = sortAllEvents(allEvents)
     .map(
       (event) => `
     <tr>
@@ -376,7 +477,7 @@ function renderModifications(modifications) {
     return;
   }
 
-  tbody.innerHTML = modifications
+  tbody.innerHTML = sortModifications(modifications)
     .map(
       (mod) => `
     <tr>
@@ -480,13 +581,15 @@ async function loadDeletions() {
 function renderDeletions(deletions) {
   const tbody = document.getElementById("deletionsList");
 
+  pendingDeletions = deletions;
+
   if (deletions.length === 0) {
     tbody.innerHTML =
       '<tr><td colspan="8" class="text-center">Aucune demande de suppression</td></tr>';
     return;
   }
 
-  tbody.innerHTML = deletions
+  tbody.innerHTML = sortDeletions(deletions)
     .map(
       (del) => `
     <tr>

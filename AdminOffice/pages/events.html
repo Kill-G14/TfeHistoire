@@ -22,7 +22,7 @@
       href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css"
     />
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../assets/css/custom.css?v=1.2.1" />
+    <link rel="stylesheet" href="../assets/css/custom.css?v=1.3.0" />
   </head>
   <body class="hold-transition sidebar-mini">
     <div class="wrapper">
@@ -240,11 +240,11 @@
                     <table class="table table-striped">
                       <thead>
                         <tr>
-                          <th>ID</th>
-                          <th>Titre</th>
-                          <th>Date</th>
-                          <th>Ville</th>
-                          <th>Statut</th>
+                          <th data-sort="id">ID</th>
+                          <th data-sort="title">Titre</th>
+                          <th data-sort="date">Date</th>
+                          <th data-sort="city">Ville</th>
+                          <th data-sort="status">Statut</th>
                           <th>Actions</th>
                         </tr>
                       </thead>
@@ -268,11 +268,11 @@
                     <table class="table table-striped">
                       <thead>
                         <tr>
-                          <th>ID</th>
-                          <th>Titre</th>
-                          <th>Date</th>
-                          <th>Ville</th>
-                          <th>Catégorie</th>
+                          <th data-sort="id">ID</th>
+                          <th data-sort="title">Titre</th>
+                          <th data-sort="date">Date</th>
+                          <th data-sort="city">Ville</th>
+                          <th data-sort="category">Catégorie</th>
                           <th>Actions</th>
                         </tr>
                       </thead>
@@ -292,21 +292,20 @@
                   <div class="card-header">
                     <h3 class="card-title">Événements en Attente</h3>
                   </div>
-                  <div class="card-body p-0">
-                    <table class="table table-striped">
+                  <div class="card-body p-0 table-responsive">
+                    <table class="table mb-0 pending-events-table">
                       <thead>
                         <tr>
-                          <th>ID</th>
-                          <th>Titre</th>
-                          <th>Date</th>
-                          <th>Ville</th>
-                          <th>Catégorie</th>
-                          <th>Actions</th>
+                          <th data-sort="id">ID</th>
+                          <th data-sort="title">Titre</th>
+                          <th data-sort="date">Date</th>
+                          <th data-sort="city">Ville</th>
+                          <th data-sort="category">Catégorie</th>
                         </tr>
                       </thead>
                       <tbody id="pendingEventsList">
                         <tr>
-                          <td colspan="6" class="text-center">Chargement...</td>
+                          <td colspan="5" class="text-center">Chargement...</td>
                         </tr>
                       </tbody>
                     </table>
@@ -324,11 +323,11 @@
                     <table class="table table-striped">
                       <thead>
                         <tr>
-                          <th>ID</th>
-                          <th>Événement</th>
-                          <th>Organisateur</th>
+                          <th data-sort="id">ID</th>
+                          <th data-sort="event_title">Événement</th>
+                          <th data-sort="user_name">Organisateur</th>
                           <th>Champs modifiés</th>
-                          <th>Demandé le</th>
+                          <th data-sort="created_at">Demandé le</th>
                           <th>Actions</th>
                         </tr>
                       </thead>
@@ -352,13 +351,13 @@
                     <table class="table table-striped">
                       <thead>
                         <tr>
-                          <th>ID</th>
-                          <th>Événement</th>
-                          <th>Créateur</th>
-                          <th>Date</th>
+                          <th data-sort="id">ID</th>
+                          <th data-sort="title">Événement</th>
+                          <th data-sort="user_name">Créateur</th>
+                          <th data-sort="date">Date</th>
                           <th>Message</th>
-                          <th>Réservations</th>
-                          <th>Demandé le</th>
+                          <th data-sort="reservations_count">Réservations</th>
+                          <th data-sort="deletion_requested_at">Demandé le</th>
                           <th>Actions</th>
                         </tr>
                       </thead>
@@ -440,6 +439,35 @@
             <button type="button" class="btn btn-success" id="btnCompareApprove">
               <i class="fas fa-check"></i> Approuver
             </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal d'affichage d'une image en grand -->
+    <div
+      class="modal fade"
+      id="eventImageModal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="eventImageTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="eventImageTitle"></h5>
+            <button
+              type="button"
+              class="close"
+              data-dismiss="modal"
+              aria-label="Fermer"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body text-center">
+            <img class="event-image-full" id="eventImageFull" alt="Image de l'événement" />
           </div>
         </div>
       </div>
@@ -622,6 +650,6 @@
     <!-- AdminLTE App -->
     <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
     <!-- Events Script -->
-    <script type="module" src="../assets/js/pages/events.js?v=1.4.1"></script>
+    <script type="module" src="../assets/js/pages/events.js?v=1.5.0"></script>
   </body>
 </html>
