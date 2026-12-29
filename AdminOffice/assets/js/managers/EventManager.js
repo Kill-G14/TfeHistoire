@@ -279,6 +279,44 @@ class EventManager {
       };
     }
   }
+
+  // Analyser un fichier d'événements sans rien enregistrer
+  async previewImport(file, token) {
+    return this.sendImportFile({ action: "preview", file, token });
+  }
+
+  // Importer les événements d'un fichier (status : "pending" ou "approved")
+  // locations : positions trouvées à partir des adresses, par numéro de ligne
+  async importEvents(file, status, locations, token) {
+    return this.sendImportFile({
+      action: "import",
+      file,
+      status,
+      locations: JSON.stringify(locations),
+      token,
+    });
+  }
+
+  async sendImportFile(fields) {
+    try {
+      const formData = new FormData();
+      Object.entries(fields).forEach(([name, value]) =>
+        formData.append(name, value),
+      );
+
+      const response = await fetch(`${config.API_URL}/importEventsApi.php`, {
+        method: "POST",
+        body: formData,
+      });
+
+      return await response.json();
+    } catch (error) {
+      return {
+        success: false,
+        message: "Erreur de connexion au serveur",
+      };
+    }
+  }
 }
 
 // Export d'une instance singleton

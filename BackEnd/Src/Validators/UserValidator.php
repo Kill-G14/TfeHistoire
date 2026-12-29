@@ -19,8 +19,8 @@ class UserValidator {
     // Password
     if (Helpers::isEmpty($data['password'] ?? null)) {
       $errors['password'] = 'Veuillez choisir un mot de passe pour sécuriser votre compte';
-    } elseif (strlen($data['password']) < 6) {
-      $errors['password'] = 'Votre mot de passe est trop court. Utilisez au moins 6 caractères pour plus de sécurité';
+    } elseif (strlen($data['password']) < 8) {
+      $errors['password'] = 'Votre mot de passe est trop court. Utilisez au moins 8 caractères pour plus de sécurité';
     }
 
     // Name

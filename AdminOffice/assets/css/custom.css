@@ -157,3 +157,264 @@
   min-width: 100px;
   font-weight: 500;
 }
+
+/* ========== TABLEAUX TRIABLES ET RECHERCHE ========== */
+
+.users-search {
+  max-width: 420px;
+}
+
+/* Bouton d'en-tête : garde l'apparence d'un titre de colonne */
+.sort-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.sort-btn:hover {
+  color: #007bff;
+}
+
+.sort-btn i {
+  margin-left: 4px;
+  color: #adb5bd;
+}
+
+th[aria-sort="ascending"] .sort-btn i,
+th[aria-sort="descending"] .sort-btn i {
+  color: #007bff;
+}
+
+/* ========== IMPORT D'ÉVÉNEMENTS ========== */
+
+.import-drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  border: 2px dashed #adb5bd;
+  border-radius: 8px;
+  background-color: #f8f9fa;
+  font-weight: normal;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.import-drop-zone i {
+  color: #007bff;
+  font-size: 2.5rem;
+}
+
+.import-drop-zone:hover,
+.import-drop-zone.is-dragover,
+#importFile:focus + .import-drop-zone {
+  border-color: #007bff;
+  background-color: #e9f3ff;
+}
+
+.import-drop-zone.is-loading {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ========== ÉVÉNEMENTS EN ATTENTE ========== */
+
+/* Une fiche par événement : l'en-tête du tableau devient une barre de tri au-dessus des fiches */
+.pending-events-table,
+.pending-events-table thead,
+.pending-events-table tbody,
+.pending-events-table tbody tr,
+.pending-events-table tbody td {
+  display: block;
+}
+
+.pending-events-table thead tr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  padding: 10px 20px;
+  border-bottom: 1px solid #dee2e6;
+  background-color: #f8f9fa;
+}
+
+.pending-events-table thead tr::before {
+  content: "Trier par";
+  color: #6c757d;
+}
+
+.pending-events-table thead th {
+  padding: 0;
+  border: 0;
+  font-weight: 600;
+}
+
+.pending-events-table tbody td {
+  padding: 20px;
+  border: 0;
+}
+
+.pending-events-table tbody tr + tr {
+  border-top: 1px solid #dee2e6;
+}
+
+.pending-event {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 130px;
+  gap: 24px;
+  align-items: start;
+}
+
+.pending-event-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 165px;
+  padding: 0;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  background-color: #e9ecef;
+  overflow: hidden;
+}
+
+/* Image entière, jamais recadrée : l'admin doit voir tout ce qui sera publié */
+.pending-event-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pending-event-image span {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background-color: rgba(33, 37, 41, 0.8);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.pending-event-image:hover,
+.pending-event-image:focus {
+  border-color: #007bff;
+}
+
+.pending-event-image.is-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed #dc3545;
+  background-color: #f8f9fa;
+  color: #dc3545;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.pending-event-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.pending-event-header h4 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Colonnes identiques d'une fiche à l'autre, pour comparer d'un coup d'œil */
+.pending-event-facts {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1.2fr 0.7fr 1fr;
+  gap: 12px 20px;
+  margin: 14px 0;
+}
+
+.pending-event-facts dt {
+  color: #6c757d;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.pending-event-facts dd {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.pending-event-facts dd small {
+  display: block;
+  color: #6c757d;
+}
+
+.pending-event-description {
+  max-width: 90ch;
+  margin-bottom: 0;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pending-event-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pending-event-actions .btn {
+  text-align: left;
+}
+
+.event-image-full {
+  max-width: 100%;
+  max-height: 75vh;
+}
+
+@media (max-width: 1399px) {
+  .pending-event-facts {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+}
+
+/* Écran moyen : actions sous les informations */
+@media (max-width: 991px) {
+  .pending-event {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+
+  .pending-event-actions {
+    grid-column: 2;
+    flex-flow: row wrap;
+  }
+}
+
+@media (max-width: 767px) {
+  .pending-events-table tbody td {
+    padding: 16px;
+  }
+
+  .pending-event {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .pending-event-actions {
+    grid-column: 1;
+  }
+
+  .pending-event-actions .btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}

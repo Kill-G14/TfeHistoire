@@ -6,7 +6,7 @@ import { config } from "../config.js";
 import { applyTranslations, getLanguage } from "./i18n.js";
 
 // Version actuelle des templates (à incrémenter à chaque modification)
-const TEMPLATE_VERSION = "1.0.6";
+const TEMPLATE_VERSION = "1.0.7";
 
 /**
  * Charge un template HTML avec versioning pour éviter les problèmes de cache

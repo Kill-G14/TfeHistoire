@@ -39,13 +39,13 @@ export function validateEmail(email) {
  * 
  * @param {string} password - Le mot de passe à valider
  * @param {Object} options - Options de validation
- * @param {number} options.minLength - Longueur minimale (défaut: 6)
+ * @param {number} options.minLength - Longueur minimale (défaut: 8)
  * @param {boolean} options.required - Si le champ est requis (défaut: true)
  * @returns {{valid: boolean, error: string|null}}
  */
 export function validatePassword(password, options = {}) {
   const {
-    minLength = 6,
+    minLength = 8,
     required = true
   } = options
   
@@ -74,6 +74,17 @@ export function validatePassword(password, options = {}) {
     valid: true,
     error: null
   }
+}
+
+/**
+ * Valide un mot de passe déjà enregistré (connexion, mot de passe actuel) : il doit seulement être rempli.
+ * Les comptes créés avant la règle des 8 caractères doivent pouvoir continuer à se connecter.
+ * 
+ * @param {string} password - Le mot de passe à valider
+ * @returns {{valid: boolean, error: string|null}}
+ */
+export function validateExistingPassword(password) {
+  return validatePassword(password, { minLength: 1 })
 }
 
 /**
@@ -148,7 +159,7 @@ export function validateLoginForm(data) {
     errors.email = emailValidation.error
   }
   
-  const passwordValidation = validatePassword(data.password)
+  const passwordValidation = validateExistingPassword(data.password)
   if (!passwordValidation.valid) {
     errors.password = passwordValidation.error
   }
@@ -204,7 +215,7 @@ export function validateRegisterForm(data) {
 export function validateChangePasswordForm(data) {
   const errors = {}
   
-  const currentPasswordValidation = validatePassword(data.currentPassword)
+  const currentPasswordValidation = validateExistingPassword(data.currentPassword)
   if (!currentPasswordValidation.valid) {
     errors.currentPassword = currentPasswordValidation.error
   }

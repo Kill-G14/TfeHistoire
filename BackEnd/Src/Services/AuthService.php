@@ -225,10 +225,10 @@ class AuthService {
       ];
     }
 
-    if (strlen($data['newPassword']) < 6) {
+    if (strlen($data['newPassword']) < 8) {
       return [
         'success' => false,
-        'message' => 'Le nouveau mot de passe doit contenir au moins 6 caractères'
+        'message' => 'Le nouveau mot de passe doit contenir au moins 8 caractères'
       ];
     }
 

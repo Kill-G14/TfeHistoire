@@ -54,6 +54,31 @@ class ContactMessageManager {
       };
     }
   }
+
+  // Supprimer un message traité
+  async delete(messageId, token) {
+    try {
+      const response = await fetch(this.apiUrl, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          resource: "contact_messages",
+          action: "delete",
+          id: messageId,
+          token: token,
+        }),
+      });
+
+      return await response.json();
+    } catch (error) {
+      return {
+        success: false,
+        message: "Erreur de connexion au serveur",
+      };
+    }
+  }
 }
 
 // Export d'une instance singleton

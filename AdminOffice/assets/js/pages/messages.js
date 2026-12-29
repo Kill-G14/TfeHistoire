@@ -25,6 +25,12 @@ async function loadMessages() {
   }
 }
 
+// Lien qui ouvre la messagerie de l'admin avec le destinataire et le sujet déjà remplis
+function getReplyLink(message) {
+  const email = encodeURIComponent(message.email).replace("%40", "@");
+  return `mailto:${email}?subject=${encodeURIComponent(`Re: ${message.subject}`)}`;
+}
+
 // Rendre les messages
 function renderMessages() {
   const tbody = document.getElementById("messagesList");
@@ -39,9 +45,9 @@ function renderMessages() {
     .map(
       (message) => `
     <tr>
-      <td>${message.name}</td>
-      <td>${message.email}</td>
-      <td>${message.subject}</td>
+      <td>${helpers.escapeHtml(message.name)}</td>
+      <td>${helpers.escapeHtml(message.email)}</td>
+      <td>${helpers.escapeHtml(message.subject)}</td>
       <td>${helpers.formatDateTime(message.created_at)}</td>
       <td>
         ${
@@ -51,9 +57,21 @@ function renderMessages() {
         }
       </td>
       <td>
-        <button class="btn btn-sm btn-info" onclick="window.viewMessageDetail(${message.id})">
+        <button class="btn btn-sm btn-info mb-1" onclick="window.viewMessageDetail(${message.id})">
           <i class="fas fa-eye"></i> Voir détail
         </button>
+        <a class="btn btn-sm btn-primary mb-1" href="${getReplyLink(message)}">
+          <i class="fas fa-reply"></i> Répondre
+        </a>
+        ${
+          message.is_treated
+            ? `
+          <button class="btn btn-sm btn-danger mb-1" onclick="window.deleteMessage(${message.id})">
+            <i class="fas fa-trash"></i> Supprimer
+          </button>
+        `
+            : ""
+        }
       </td>
     </tr>
   `,
@@ -74,6 +92,8 @@ window.viewMessageDetail = function (messageId) {
     message.created_at,
   );
   document.getElementById("detailMessage").textContent = message.message;
+
+  document.getElementById("replyBtn").href = getReplyLink(message);
 
   const treatedBtn = document.getElementById("markAsTreatedBtn");
   treatedBtn.disabled = message.is_treated;
@@ -102,6 +122,32 @@ async function markAsTreated() {
     );
   }
 }
+
+// Supprimer un message traité
+window.deleteMessage = async function (messageId) {
+  const confirmed = await helpers.showConfirm(
+    "Supprimer le message",
+    "Êtes-vous sûr de vouloir supprimer ce message traité ? Il n'apparaîtra plus dans la liste.",
+    "Supprimer",
+    "Annuler",
+    "danger",
+  );
+
+  if (!confirmed) return;
+
+  const token = storage.getToken();
+  const result = await ContactMessageManager.delete(messageId, token);
+
+  if (result.success) {
+    helpers.showToast("Message supprimé avec succès", "success");
+    await loadMessages();
+  } else {
+    helpers.showToast(
+      result.message || "Erreur lors de la suppression",
+      "error",
+    );
+  }
+};
 
 // Déconnexion
 function logout() {
