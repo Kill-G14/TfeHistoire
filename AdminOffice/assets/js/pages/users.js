@@ -1,7 +1,20 @@
 import UserManager from "../managers/UserManager.js";
 import { storage, helpers } from "../utils/helpers.js";
+import { createTableSort } from "../utils/tableSort.js";
 
 let allUsers = [];
+
+// À l'ouverture de la page : les comptes les plus récents en premier
+const sortUsers = createTableSort("usersList", renderUsers, {
+  column: "created_at",
+  values: {
+    // Regrouper par rôle, en commençant par les admins, puis par nom
+    role: (user) => {
+      const roleOrder = ["Admin", "Modérateur", "Organisateur", "Utilisateur"];
+      return `${roleOrder.indexOf(getRoleNames(user)[0])} ${user.name}`;
+    },
+  },
+});
 
 // Vérifier l'authentification
 async function checkAuth() {
@@ -25,23 +38,63 @@ async function loadUsers() {
   }
 }
 
+// Rôles d'un utilisateur, du plus important au moins important
+function getRoleNames(user) {
+  const roleNames = [];
+  if (user.is_admin) roleNames.push("Admin");
+  if (user.is_moderator) roleNames.push("Modérateur");
+  if (user.is_organizer) roleNames.push("Organisateur");
+  return roleNames.length > 0 ? roleNames : ["Utilisateur"];
+}
+
+// Texte sans accent ni majuscule, pour que « helene » trouve « Hélène »
+function normalizeText(text) {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+// Utilisateurs correspondant à la recherche (tous les mots saisis doivent être présents)
+function filterUsers() {
+  const words = normalizeText(document.getElementById("userSearch").value)
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return allUsers.filter((user) => {
+    const userText = normalizeText(
+      `${user.name} ${user.email} ${getRoleNames(user).join(" ")}`,
+    );
+    return words.every((word) => userText.includes(word));
+  });
+}
+
 // Rendre les utilisateurs
 function renderUsers() {
   const tbody = document.getElementById("usersList");
+  const displayedUsers = sortUsers(filterUsers());
 
-  if (allUsers.length === 0) {
-    tbody.innerHTML =
-      '<tr><td colspan="6" class="text-center">Aucun utilisateur</td></tr>';
+  document.getElementById("usersCount").textContent =
+    displayedUsers.length === allUsers.length
+      ? `${allUsers.length} utilisateur${allUsers.length > 1 ? "s" : ""}`
+      : `${displayedUsers.length} sur ${allUsers.length}`;
+
+  if (displayedUsers.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="6" class="text-center">${
+      allUsers.length === 0
+        ? "Aucun utilisateur"
+        : "Aucun utilisateur ne correspond à votre recherche"
+    }</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = allUsers
+  tbody.innerHTML = displayedUsers
     .map(
       (user) => `
     <tr>
       <td>${user.id}</td>
-      <td>${user.name}</td>
-      <td>${user.email}</td>
+      <td>${helpers.escapeHtml(user.name)}</td>
+      <td>${helpers.escapeHtml(user.email)}</td>
       <td>
         ${user.is_admin ? '<span class="badge badge-danger"><i class="fas fa-shield-alt"></i> Admin</span> ' : ""}
         ${user.is_organizer ? '<span class="badge badge-primary"><i class="fas fa-calendar-plus"></i> Organisateur</span> ' : ""}
@@ -239,6 +292,9 @@ async function init() {
     e.preventDefault();
     logout();
   });
+
+  // Recherche dans le tableau
+  document.getElementById("userSearch").addEventListener("input", renderUsers);
 
   // Event listener pour sauvegarder les droits
   document.getElementById("saveRolesBtn").addEventListener("click", saveRoles);

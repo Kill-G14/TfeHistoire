@@ -157,3 +157,33 @@
   min-width: 100px;
   font-weight: 500;
 }
+
+/* ========== TABLEAUX TRIABLES ET RECHERCHE ========== */
+
+.users-search {
+  max-width: 420px;
+}
+
+/* Bouton d'en-tête : garde l'apparence d'un titre de colonne */
+.sort-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: inherit;
+  white-space: nowrap;
+}
+
+.sort-btn:hover {
+  color: #007bff;
+}
+
+.sort-btn i {
+  margin-left: 4px;
+  color: #adb5bd;
+}
+
+th[aria-sort="ascending"] .sort-btn i,
+th[aria-sort="descending"] .sort-btn i {
+  color: #007bff;
+}
