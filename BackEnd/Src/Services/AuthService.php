@@ -263,6 +263,9 @@ class AuthService {
       ];
     }
 
+    // Déconnecter les autres appareils, en gardant la session en cours
+    $this->sessionService->deleteUserSessions($userId, (string) ($data['token'] ?? ''));
+
     Logger::info('Password changed successfully', ['user_id' => $userId]);
 
     return [

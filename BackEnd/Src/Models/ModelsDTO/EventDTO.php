@@ -57,6 +57,21 @@ class EventDTO {
     $this->organizer_name = $event->organizer_name;
   }
 
+  // Version publique : sans les informations de modération ni l'identifiant du créateur
+  public function toPublicArray(): array {
+    return array_diff_key($this->toArray(), array_flip([
+      'user_id',
+      'is_pending',
+      'is_approved',
+      'is_rejected',
+      'has_pending_modification',
+      'deletion_requested',
+      'deletion_message',
+      'deletion_requested_at'
+    ]));
+  }
+
+  // Version complète : réservée au créateur et aux administrateurs
   public function toArray(): array {
     return [
       'id' => $this->id,

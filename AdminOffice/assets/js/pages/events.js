@@ -1,5 +1,6 @@
 import { config } from "../../../../assets/js/config.js";
 import EventManager from "../managers/EventManager.js";
+import { auth } from "../utils/auth.js";
 import { storage, helpers } from "../utils/helpers.js";
 import { createTableSort } from "../utils/tableSort.js";
 import { initEventImport } from "./eventImport.js";
@@ -188,10 +189,10 @@ function renderApprovedEvents() {
       (event) => `
     <tr>
       <td>${event.id}</td>
-      <td>${event.title}</td>
+      <td>${helpers.escapeHtml(event.title)}</td>
       <td>${helpers.formatDate(event.date)}</td>
-      <td>${event.city}</td>
-      <td><span class="badge badge-info">${event.category}</span></td>
+      <td>${helpers.escapeHtml(event.city)}</td>
+      <td><span class="badge badge-info">${helpers.escapeHtml(event.category)}</span></td>
       <td>
         <button class="btn btn-sm btn-danger" onclick="window.deleteEvent(${event.id})">
           <i class="fas fa-trash"></i> Supprimer
@@ -218,9 +219,9 @@ function renderAllEvents() {
       (event) => `
     <tr>
       <td>${event.id}</td>
-      <td>${event.title}</td>
+      <td>${helpers.escapeHtml(event.title)}</td>
       <td>${helpers.formatDate(event.date)}</td>
-      <td>${event.city}</td>
+      <td>${helpers.escapeHtml(event.city)}</td>
       <td>
         ${
           event.is_pending
@@ -329,12 +330,6 @@ window.deleteEvent = async function (eventId) {
     );
   }
 };
-
-// Déconnexion
-function logout() {
-  storage.removeToken();
-  window.location.href = "login.html";
-}
 
 // Charger les modifications en attente
 async function loadModifications() {
@@ -594,18 +589,18 @@ function renderDeletions(deletions) {
       (del) => `
     <tr>
       <td>${del.id}</td>
-      <td><strong>${del.title}</strong></td>
+      <td><strong>${helpers.escapeHtml(del.title)}</strong></td>
       <td>${helpers.escapeHtml(del.user_name || "Inconnu")}</td>
       <td>${helpers.formatDate(del.date)}</td>
       <td>
-        <button class="btn btn-sm btn-outline-info" onclick="window.showDeletionMessage(${del.id}, \`${del.deletion_message.replace(/`/g, "\\`")}\`)">
+        <button class="btn btn-sm btn-outline-info" onclick="window.showDeletionMessage(${del.id})">
           <i class="fas fa-eye"></i> Voir message
         </button>
       </td>
       <td><span class="badge badge-warning">${del.reservations_count || 0}</span></td>
       <td>${helpers.formatDate(del.deletion_requested_at)}</td>
       <td>
-        <button class="btn btn-sm btn-success" onclick="window.approveDeletion(${del.id}, '${del.title.replace(/'/g, "\\'")}')">
+        <button class="btn btn-sm btn-success" onclick="window.approveDeletion(${del.id})">
           <i class="fas fa-check"></i> Approuver
         </button>
         <button class="btn btn-sm btn-danger" onclick="window.rejectDeletion(${del.id})">
@@ -618,21 +613,32 @@ function renderDeletions(deletions) {
     .join("");
 }
 
+// Retrouver une demande de suppression depuis un onclick (qui ne contient que l'identifiant)
+function findPendingDeletion(eventId) {
+  return pendingDeletions.find((del) => Number(del.id) === Number(eventId));
+}
+
 // Afficher le message de suppression
-window.showDeletionMessage = function (eventId, message) {
+window.showDeletionMessage = function (eventId) {
+  const deletion = findPendingDeletion(eventId);
+  if (!deletion) return;
+
   helpers.showAlert(
     "Message d'excuse et d'explication",
-    message,
+    deletion.deletion_message,
     "info",
     "Fermer",
   );
 };
 
 // Approuver une suppression
-window.approveDeletion = async function (eventId, eventTitle) {
+window.approveDeletion = async function (eventId) {
+  const deletion = findPendingDeletion(eventId);
+  if (!deletion) return;
+
   const adminMessage = await helpers.showPrompt(
     "Approuver la suppression",
-    `Êtes-vous sûr de vouloir approuver la suppression de l'événement "${eventTitle}" ?<br><br>Vous pouvez ajouter un message supplémentaire qui sera envoyé aux participants (optionnel) :`,
+    `Êtes-vous sûr de vouloir approuver la suppression de l'événement "${helpers.escapeHtml(deletion.title)}" ?<br><br>Vous pouvez ajouter un message supplémentaire qui sera envoyé aux participants (optionnel) :`,
     "Message administrateur (optionnel)...",
   );
 
@@ -719,7 +725,7 @@ async function init() {
   // Event listener pour la déconnexion
   document.getElementById("logoutBtn").addEventListener("click", (e) => {
     e.preventDefault();
-    logout();
+    auth.logout();
   });
 
   // Import de fichier : afficher ensuite l'onglet où se trouvent les nouveaux événements

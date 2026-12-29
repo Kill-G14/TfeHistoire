@@ -111,10 +111,14 @@ class FavoriteRepository {
 
   // Récupérer les événements favoris avec leurs détails
   public function getFavoriteEventsWithDetails(int $userId): array {
-    $query = "SELECT event.*, favorite.id as favorite_id, favorite.created_at as favorited_at 
+    $query = "SELECT event.id, event.title, event.description, event.country, event.city, event.postal_code,
+                     event.address, event.latitude, event.longitude, event.date, event.time,
+                     event.category, event.image_event, event.created_at, event.ticket_quantity,
+                     favorite.id as favorite_id, favorite.created_at as favorited_at
               FROM favorites favorite
               INNER JOIN events event ON favorite.event_id = event.id
-              WHERE favorite.user_id = :user_id AND favorite.is_deleted = FALSE AND event.is_deleted = FALSE
+              WHERE favorite.user_id = :user_id AND favorite.is_deleted = FALSE
+                AND event.is_deleted = FALSE AND event.is_approved = TRUE
               ORDER BY favorite.created_at DESC";
     
     $stmt = $this->getPdo()->prepare($query);

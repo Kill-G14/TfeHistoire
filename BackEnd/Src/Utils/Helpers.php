@@ -3,6 +3,23 @@
 namespace App\Utils;
 
 class Helpers {
+  /**
+   * Options cURL de vérification du certificat HTTPS, à utiliser pour tout appel à un service externe
+   */
+  public static function getCurlSslOptions(): array {
+    $options = [
+      CURLOPT_SSL_VERIFYPEER => true,
+      CURLOPT_SSL_VERIFYHOST => 2
+    ];
+
+    // Sous Windows (développement), PHP n'a pas de liste de certificats : utiliser celle du système
+    if (PHP_OS_FAMILY === 'Windows') {
+      $options[CURLOPT_SSL_OPTIONS] = CURLSSLOPT_NATIVE_CA;
+    }
+
+    return $options;
+  }
+
   // Valider une adresse email
   public static function isValidEmail(string $email): bool {
     return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;

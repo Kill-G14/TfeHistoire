@@ -186,6 +186,7 @@ class RateLimiter {
       'login' => $defaults,
       'register' => ['max_attempts' => 3, 'block_duration_minutes' => 30],
       'password_reset' => ['max_attempts' => 3, 'block_duration_minutes' => 60],
+      'password_reset_code' => ['max_attempts' => 10, 'block_duration_minutes' => 15],
       'contact' => ['max_attempts' => 5, 'block_duration_minutes' => 30],
       'api_call' => ['max_attempts' => 100, 'block_duration_minutes' => 5]
     ];

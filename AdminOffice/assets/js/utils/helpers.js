@@ -73,7 +73,7 @@ export const helpers = {
           </button>
         </div>
         <div class="toast-body">
-          ${message}
+          ${helpers.escapeHtml(message)}
         </div>
       </div>
     `);
@@ -269,7 +269,7 @@ export const helpers = {
                 </button>
               </div>
               <div class="modal-body">
-                <p class="mb-0" style="white-space: pre-wrap;">${message}</p>
+                <p class="mb-0" style="white-space: pre-wrap;">${helpers.escapeHtml(message)}</p>
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-primary" data-dismiss="modal">${buttonText}</button>

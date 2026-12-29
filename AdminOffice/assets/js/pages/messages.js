@@ -1,4 +1,5 @@
 import ContactMessageManager from "../managers/ContactMessageManager.js";
+import { auth } from "../utils/auth.js";
 import { storage, helpers } from "../utils/helpers.js";
 
 let allMessages = [];
@@ -149,12 +150,6 @@ window.deleteMessage = async function (messageId) {
   }
 };
 
-// Déconnexion
-function logout() {
-  storage.removeToken();
-  window.location.href = "login.html";
-}
-
 // Initialisation
 async function init() {
   await checkAuth();
@@ -163,7 +158,7 @@ async function init() {
   // Event listener pour la déconnexion
   document.getElementById("logoutBtn").addEventListener("click", (e) => {
     e.preventDefault();
-    logout();
+    auth.logout();
   });
 
   // Event listener pour marquer comme traité

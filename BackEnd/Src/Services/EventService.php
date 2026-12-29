@@ -22,7 +22,7 @@ class EventService {
     $events = $this->eventRepository->getAllEvents();
 
     $eventDTOs = array_map(function($event) {
-      return (new EventDTO($event))->toArray();
+      return (new EventDTO($event))->toPublicArray();
     }, $events);
 
     return [
@@ -55,11 +55,12 @@ class EventService {
     ];
   }
 
-  // Récupérer un événement par ID
+  // Récupérer un événement publié par ID (accès public)
   public function getEventById(int $id): array {
     $event = $this->eventRepository->getEventById($id);
 
-    if (!$event) {
+    // En attente ou rejeté : même réponse qu'un événement inexistant
+    if (!$event || !$event->is_approved) {
       return [
         'success' => false,
         'message' => 'Événement non trouvé'
@@ -69,7 +70,7 @@ class EventService {
     return [
       'success' => true,
       'message' => 'Événement récupéré avec succès',
-      'data' => (new EventDTO($event))->toArray()
+      'data' => (new EventDTO($event))->toPublicArray()
     ];
   }
 
@@ -78,7 +79,7 @@ class EventService {
     $events = $this->eventRepository->getEventsByCountry($country);
 
     $eventDTOs = array_map(function($event) {
-      return (new EventDTO($event))->toArray();
+      return (new EventDTO($event))->toPublicArray();
     }, $events);
 
     return [
@@ -93,7 +94,7 @@ class EventService {
     $events = $this->eventRepository->getEventsByCategory($category);
 
     $eventDTOs = array_map(function($event) {
-      return (new EventDTO($event))->toArray();
+      return (new EventDTO($event))->toPublicArray();
     }, $events);
 
     return [
@@ -173,7 +174,7 @@ class EventService {
     ];
   }
 
-  // Mettre à jour un événement
+  // Mettre à jour un événement encore en attente (utilisé pour y rattacher l'image après la création)
   public function updateEvent(int $id, array $data, int $userId): array {
     // Vérifier que l'événement existe
     $event = $this->eventRepository->getEventById($id);
@@ -190,6 +191,14 @@ class EventService {
       return [
         'success' => false,
         'message' => 'Vous n\'êtes pas autorisé à modifier cet événement'
+      ];
+    }
+
+    // Une fois l'événement traité par un admin, seules les demandes validées par la modération sont permises
+    if (!$event->is_pending) {
+      return [
+        'success' => false,
+        'message' => 'Cet événement a déjà été traité : faites une demande de modification depuis votre profil'
       ];
     }
 
@@ -244,7 +253,7 @@ class EventService {
     ];
   }
 
-  // Supprimer un événement
+  // Supprimer un événement encore en attente
   public function deleteEvent(int $id, int $userId): array {
     // Vérifier que l'événement existe
     $event = $this->eventRepository->getEventById($id);
@@ -261,6 +270,14 @@ class EventService {
       return [
         'success' => false,
         'message' => 'Vous n\'êtes pas autorisé à supprimer cet événement'
+      ];
+    }
+
+    // Une fois l'événement traité par un admin, seules les demandes validées par la modération sont permises
+    if (!$event->is_pending) {
+      return [
+        'success' => false,
+        'message' => 'Cet événement a déjà été traité : faites une demande de suppression depuis votre profil'
       ];
     }
 
@@ -288,7 +305,7 @@ class EventService {
     $events = $this->eventRepository->searchEvents($search);
 
     $eventDTOs = array_map(function($event) {
-      return (new EventDTO($event))->toArray();
+      return (new EventDTO($event))->toPublicArray();
     }, $events);
 
     return [

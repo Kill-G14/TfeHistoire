@@ -42,7 +42,7 @@ $userValidator = new UserValidator();
 $sessionService = new SessionService($sessionRepository);
 $authService = new AuthService($userRepository, $userValidator, $sessionService);
 $emailService = new EmailService($userRepository);
-$passwordResetService = new PasswordResetService($passwordResetRepository, $userRepository, $emailService);
+$passwordResetService = new PasswordResetService($passwordResetRepository, $userRepository, $emailService, $sessionService);
 
 $request = json_decode(file_get_contents("php://input"), true);
 
@@ -185,11 +185,29 @@ switch ($request['action']) {
       break;
     }
 
+    // RATE LIMITING : empêcher d'essayer tous les codes possibles
+    $email = (string) $request['email'];
+    $checkLimit = RateLimiter::check('password_reset_code', $email);
+
+    if (!$checkLimit['allowed']) {
+      $response = [
+        'success' => false,
+        'message' => $checkLimit['message'] ?? 'Trop de tentatives'
+      ];
+      break;
+    }
+
     $response = $passwordResetService->resetPassword(
-      $request['email'],
-      $request['code'],
-      $request['newPassword']
+      $email,
+      (string) $request['code'],
+      (string) $request['newPassword']
     );
+
+    if (!$response['success']) {
+      RateLimiter::recordAttempt('password_reset_code', $email);
+    } else {
+      RateLimiter::reset('password_reset_code', $email);
+    }
     break;
 
   default:
