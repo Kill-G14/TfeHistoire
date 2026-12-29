@@ -45,30 +45,6 @@ class EventImportService {
     'time' => 'Heure',
   ];
 
-  // Tailles des colonnes de la table events
-  private const MAX_LENGTHS = [
-    'title' => 255,
-    'country' => 100,
-    'city' => 100,
-    'postal_code' => 20,
-    'address' => 255,
-  ];
-
-  // Mêmes listes que le formulaire de création (createEvent.html et utils/countries.js) :
-  // les filtres, les drapeaux et les traductions du site reposent sur ces noms exacts
-  private const CATEGORIES = [
-    'Festival Médiéval', 'Carnaval', 'Reconstitution Historique',
-    'Fête Traditionnelle', 'Célébration Religieuse', 'Autre',
-  ];
-  private const COUNTRIES = [
-    'Albanie', 'Allemagne', 'Andorre', 'Autriche', 'Belgique', 'Biélorussie', 'Bosnie-Herzégovine',
-    'Bulgarie', 'Chypre', 'Croatie', 'Danemark', 'Espagne', 'Estonie', 'Finlande', 'France', 'Grèce',
-    'Hongrie', 'Irlande', 'Islande', 'Italie', 'Kosovo', 'Lettonie', 'Liechtenstein', 'Lituanie',
-    'Luxembourg', 'Macédoine du Nord', 'Malte', 'Moldavie', 'Monaco', 'Monténégro', 'Norvège',
-    'Pays-Bas', 'Pologne', 'Portugal', 'République Tchèque', 'Roumanie', 'Royaume-Uni', 'Russie',
-    'Saint-Marin', 'Serbie', 'Slovaquie', 'Slovénie', 'Suède', 'Suisse', 'Ukraine', 'Vatican',
-  ];
-
   private EventRepository $eventRepository;
   private EventValidator $eventValidator;
 
@@ -181,7 +157,7 @@ class EventImportService {
   }
 
   private function analyzeRow(int $lineNumber, array $event, array &$seenEvents): array {
-    $errors = $this->eventValidator->validate($event);
+    $errors = $this->eventValidator->validate($event, true);
 
     // Messages adaptés à un fichier plutôt qu'à un formulaire
     if ($event['date'] !== '' && isset($errors['date'])) {
@@ -196,20 +172,11 @@ class EventImportService {
       }
     }
 
-    if (!isset($errors['category']) && !in_array($event['category'], self::CATEGORIES, true)) {
+    if ($event['category'] !== '' && !in_array($event['category'], EventValidator::CATEGORIES, true)) {
       $errors['category'] = 'Catégorie inconnue : « ' . $event['category'] . ' »';
     }
-    if (!isset($errors['country']) && !in_array($event['country'], self::COUNTRIES, true)) {
+    if ($event['country'] !== '' && !in_array($event['country'], EventValidator::COUNTRIES, true)) {
       $errors['country'] = 'Pays inconnu : « ' . $event['country'] . ' » (nom attendu en français)';
-    }
-    foreach (self::MAX_LENGTHS as $field => $maxLength) {
-      if (!isset($errors[$field]) && mb_strlen($event[$field]) > $maxLength) {
-        $errors[$field] = self::REQUIRED_COLUMNS[$field] . ' : ' . $maxLength . ' caractères maximum';
-      }
-    }
-    $quantity = $event['ticket_quantity'] ?? '';
-    if ($quantity !== '' && !preg_match('/^\d{1,7}$/', $quantity)) {
-      $errors['ticket_quantity'] = 'Le nombre de places doit être un nombre entier positif';
     }
 
     $row = [
@@ -248,8 +215,8 @@ class EventImportService {
   private function normalizeEvent(array $event): array {
     $event['date'] = $this->normalizeDate($event['date']);
     $event['time'] = $this->normalizeTime($event['time']);
-    $event['category'] = $this->findOfficialName($event['category'], self::CATEGORIES);
-    $event['country'] = $this->findOfficialName($event['country'], self::COUNTRIES);
+    $event['category'] = $this->findOfficialName($event['category'], EventValidator::CATEGORIES);
+    $event['country'] = $this->findOfficialName($event['country'], EventValidator::COUNTRIES);
 
     // "48,85" est l'écriture française de 48.85
     foreach (['latitude', 'longitude'] as $field) {

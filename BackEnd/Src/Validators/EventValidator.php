@@ -5,21 +5,46 @@ namespace App\Validators;
 use App\Utils\Helpers;
 
 class EventValidator {
-  // Valider les données de création d'événement
-  public function validate(array $data): array {
+  // Tailles des colonnes de la table events (description : limite choisie, la colonne en accepte plus)
+  public const MAX_LENGTHS = [
+    'title' => 255,
+    'description' => 5000,
+    'country' => 100,
+    'city' => 100,
+    'postal_code' => 20,
+    'address' => 255,
+  ];
+
+  // Mêmes listes que le formulaire de création (createEvent.html et utils/countries.js) :
+  // les filtres, les drapeaux et les traductions du site reposent sur ces noms exacts
+  public const CATEGORIES = [
+    'Festival Médiéval', 'Carnaval', 'Reconstitution Historique',
+    'Fête Traditionnelle', 'Célébration Religieuse', 'Autre',
+  ];
+  public const COUNTRIES = [
+    'Albanie', 'Allemagne', 'Andorre', 'Autriche', 'Belgique', 'Biélorussie', 'Bosnie-Herzégovine',
+    'Bulgarie', 'Chypre', 'Croatie', 'Danemark', 'Espagne', 'Estonie', 'Finlande', 'France', 'Grèce',
+    'Hongrie', 'Irlande', 'Islande', 'Italie', 'Kosovo', 'Lettonie', 'Liechtenstein', 'Lituanie',
+    'Luxembourg', 'Macédoine du Nord', 'Malte', 'Moldavie', 'Monaco', 'Monténégro', 'Norvège',
+    'Pays-Bas', 'Pologne', 'Portugal', 'République Tchèque', 'Roumanie', 'Royaume-Uni', 'Russie',
+    'Saint-Marin', 'Serbie', 'Slovaquie', 'Slovénie', 'Suède', 'Suisse', 'Ukraine', 'Vatican',
+  ];
+
+  // Valider les données d'un événement ($allowPastDate : import d'événements déjà passés)
+  public function validate(array $data, bool $allowPastDate = false): array {
     $errors = [];
 
     // Title
     if (Helpers::isEmpty($data['title'] ?? null)) {
       $errors['title'] = 'Veuillez donner un titre à votre événement pour attirer les visiteurs';
-    } elseif (strlen($data['title']) < 3) {
+    } elseif (mb_strlen($data['title']) < 3) {
       $errors['title'] = 'Le titre est trop court. Veuillez saisir au moins 3 caractères pour décrire votre événement';
     }
 
     // Description
     if (Helpers::isEmpty($data['description'] ?? null)) {
       $errors['description'] = 'Veuillez décrire votre événement pour donner envie aux participants de venir';
-    } elseif (strlen($data['description']) < 10) {
+    } elseif (mb_strlen($data['description']) < 10) {
       $errors['description'] = 'La description est trop courte. Décrivez votre événement avec au moins 10 caractères';
     }
 
@@ -55,6 +80,10 @@ class EventValidator {
       'category' => 'La catégorie',
     ];
     foreach ($textFields as $field => $label) {
+      $maxLength = self::MAX_LENGTHS[$field] ?? null;
+      if ($maxLength && !isset($errors[$field]) && mb_strlen($data[$field]) > $maxLength) {
+        $errors[$field] = $label . ' ne peut pas dépasser ' . $maxLength . ' caractères';
+      }
       if (!isset($errors[$field]) && Helpers::containsHtml($data[$field] ?? null)) {
         $errors[$field] = $label . ' ne peut pas contenir de code HTML ou de balises';
       }
@@ -65,6 +94,8 @@ class EventValidator {
       $errors['date'] = 'Veuillez indiquer la date à laquelle aura lieu votre événement';
     } elseif (!Helpers::isValidDate($data['date'])) {
       $errors['date'] = 'Le format de la date n\'est pas valide. Utilisez le format AAAA-MM-JJ (exemple : 2026-12-25)';
+    } elseif (!$allowPastDate && $data['date'] < date('Y-m-d')) {
+      $errors['date'] = 'La date de l\'événement ne peut pas être passée';
     }
 
     // Time
@@ -77,11 +108,18 @@ class EventValidator {
     // Category
     if (Helpers::isEmpty($data['category'] ?? null)) {
       $errors['category'] = 'Veuillez choisir une catégorie pour aider les visiteurs à trouver votre événement';
+    } elseif (!isset($errors['category']) && !in_array($data['category'], self::CATEGORIES, true)) {
+      $errors['category'] = 'Cette catégorie n\'existe pas';
+    }
+
+    // Pays : uniquement ceux de la liste proposée
+    if (!isset($errors['country']) && !in_array($data['country'], self::COUNTRIES, true)) {
+      $errors['country'] = 'Ce pays n\'est pas dans la liste proposée';
     }
 
     // Ticket quantity (optionnel) - capacité maximale de l'événement, 0/vide = illimité
     if (isset($data['ticket_quantity']) && !Helpers::isEmpty($data['ticket_quantity'])) {
-      if (!is_numeric($data['ticket_quantity']) || (int) $data['ticket_quantity'] < 0) {
+      if (!preg_match('/^\d{1,7}$/', (string) $data['ticket_quantity'])) {
         $errors['ticket_quantity'] = 'Le nombre de places doit être un nombre entier positif';
       }
     }
@@ -103,11 +141,11 @@ class EventValidator {
     // Image Event (optionnel)
     if (isset($data['image_event']) && !Helpers::isEmpty($data['image_event'])) {
       // Vérifier que c'est un nom de fichier valide (avec extension d'image)
-      $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+      $allowedExtensions = ['jpg', 'jpeg', 'png', 'webp'];
       $extension = strtolower(pathinfo($data['image_event'], PATHINFO_EXTENSION));
 
       if (!in_array($extension, $allowedExtensions)) {
-        $errors['image_event'] = 'Le format de l\'image n\'est pas supporté. Utilisez JPG, JPEG, PNG, GIF ou WEBP uniquement';
+        $errors['image_event'] = 'Le format de l\'image n\'est pas supporté. Utilisez JPG, JPEG, PNG ou WEBP uniquement';
       }
     }
 
