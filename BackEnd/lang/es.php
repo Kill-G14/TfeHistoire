@@ -7,6 +7,7 @@ return [
   'greeting' => 'Hola {name}:',
   'signature' => 'Atentamente,',
   'team' => 'El equipo de MemoriaEventia',
+  'dateFormat' => 'd/m/Y',
   'dateAtTime' => '{date} a las {time}',
   'labelEvent' => 'Evento:',
   'labelDate' => 'Fecha:',
