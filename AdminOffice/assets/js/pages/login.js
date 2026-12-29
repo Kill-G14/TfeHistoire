@@ -4,14 +4,18 @@ import { storage } from "../utils/helpers.js";
 
 // Fonction init
 async function init() {
-  // Vérifier si l'utilisateur est déjà connecté
-  const token = storage.getToken();
-  if (token) {
-    window.location.href = "dashboard.html";
-    return;
-  }
-
   attachEventListeners();
+
+  // Déjà connecté : aller au tableau de bord, sauf si la session a expiré
+  const token = storage.getToken();
+  if (!token) return;
+
+  const result = await AuthManager.checkToken(token);
+  if (result.success && (result.data.is_admin || result.data.is_moderator)) {
+    window.location.href = "dashboard.html";
+  } else if (!result.isNetworkError) {
+    storage.removeToken();
+  }
 }
 
 // Gestion des événements
@@ -62,7 +66,7 @@ async function handleLogin() {
     }
 
     // Sauvegarder le token
-    storage.setToken(result.data.token);
+    storage.setToken(result.data.token, remember);
 
     // Rediriger vers le dashboard
     window.location.href = "dashboard.html";

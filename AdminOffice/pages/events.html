@@ -22,7 +22,7 @@
       href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css"
     />
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../assets/css/custom.css?v=1.3.0" />
+    <link rel="stylesheet" href="../assets/css/custom.css?v=1.4.0" />
   </head>
   <body class="hold-transition sidebar-mini">
     <div class="wrapper">
@@ -128,7 +128,7 @@
                   </li>
                 </ul>
               </li>
-              <li class="nav-item">
+              <li class="nav-item admin-only">
                 <a href="users.html" class="nav-link">
                   <i class="nav-icon fas fa-users"></i>
                   <p>Utilisateurs</p>
@@ -154,7 +154,7 @@
                 <h1 class="m-0">Gestion des Événements</h1>
               </div>
               <div class="col-sm-6 text-sm-right mt-2 mt-sm-0">
-                <button type="button" class="btn btn-primary" id="importEventsBtn">
+                <button type="button" class="btn btn-primary admin-only" id="importEventsBtn">
                   <i class="fas fa-file-import"></i> Importer des événements
                 </button>
               </div>
@@ -433,10 +433,10 @@
             <button type="button" class="btn btn-secondary" data-dismiss="modal">
               Fermer
             </button>
-            <button type="button" class="btn btn-danger" id="btnCompareReject">
+            <button type="button" class="btn btn-danger admin-only" id="btnCompareReject">
               <i class="fas fa-times"></i> Rejeter
             </button>
-            <button type="button" class="btn btn-success" id="btnCompareApprove">
+            <button type="button" class="btn btn-success admin-only" id="btnCompareApprove">
               <i class="fas fa-check"></i> Approuver
             </button>
           </div>
@@ -650,6 +650,6 @@
     <!-- AdminLTE App -->
     <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
     <!-- Events Script -->
-    <script type="module" src="../assets/js/pages/events.js?v=1.7.0"></script>
+    <script type="module" src="../assets/js/pages/events.js?v=1.8.0"></script>
   </body>
 </html>

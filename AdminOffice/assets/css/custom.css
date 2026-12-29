@@ -418,3 +418,8 @@ th[aria-sort="descending"] .sort-btn i {
     text-align: center;
   }
 }
+
+/* Actions que le serveur refuse aux modérateurs (classe is-admin posée par utils/auth.js) */
+body:not(.is-admin) .admin-only {
+  display: none !important;
+}

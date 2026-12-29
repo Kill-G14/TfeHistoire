@@ -2,15 +2,6 @@ import EventManager from "../managers/EventManager.js";
 import { auth } from "../utils/auth.js";
 import { storage, helpers } from "../utils/helpers.js";
 
-// Vérifier l'authentification
-async function checkAuth() {
-  const token = storage.getToken();
-  if (!token) {
-    window.location.href = "login.html";
-    return;
-  }
-}
-
 // Charger les statistiques
 async function loadStats() {
   const token = storage.getToken();
@@ -62,7 +53,7 @@ function attachBoxListeners() {
 
 // Initialisation
 async function init() {
-  await checkAuth();
+  if (!(await auth.requireAuth())) return;
   await loadStats();
   attachBoxListeners();
 
