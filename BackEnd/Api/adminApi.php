@@ -315,6 +315,19 @@ switch ($resource) {
         }
         break;
 
+      case 'delete':
+        if (!isset($request['id'])) {
+          $response = ['success' => false, 'message' => 'ID non fourni'];
+        } else {
+          // Vérifier que l'utilisateur est admin (pas seulement modérateur)
+          if (!$currentUser->is_admin) {
+            $response = ['success' => false, 'message' => 'Droits administrateur requis'];
+          } else {
+            $response = $contactService->deleteMessage((int) $request['id']);
+          }
+        }
+        break;
+
       default:
         $response = ['success' => false, 'message' => 'Action non reconnue pour la ressource contact_messages'];
         break;

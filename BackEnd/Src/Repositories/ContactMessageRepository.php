@@ -81,4 +81,12 @@ class ContactMessageRepository {
     $stmt->bindParam(':id', $id, PDO::PARAM_INT);
     return $stmt->execute();
   }
+
+  // Supprimer un message (soft delete)
+  public function delete(int $id): bool {
+    $query = "UPDATE contact_messages SET is_deleted = TRUE WHERE id = :id";
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+    return $stmt->execute();
+  }
 }

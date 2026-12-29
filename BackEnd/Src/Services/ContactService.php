@@ -92,4 +92,39 @@ class ContactService {
       'message' => 'Message marqué comme traité'
     ];
   }
+
+  // Supprimer un message déjà traité (AdminOffice)
+  public function deleteMessage(int $id): array {
+    $contactMessage = $this->contactMessageRepository->getById($id);
+
+    if (!$contactMessage) {
+      return [
+        'success' => false,
+        'message' => 'Message non trouvé'
+      ];
+    }
+
+    // Un message en attente de réponse ne doit pas pouvoir disparaître par erreur
+    if (!$contactMessage->is_treated) {
+      return [
+        'success' => false,
+        'message' => 'Seul un message traité peut être supprimé'
+      ];
+    }
+
+    $success = $this->contactMessageRepository->delete($id);
+
+    if (!$success) {
+      Logger::error('Failed to delete contact message', ['id' => $id]);
+      return [
+        'success' => false,
+        'message' => 'Erreur lors de la suppression du message'
+      ];
+    }
+
+    return [
+      'success' => true,
+      'message' => 'Message supprimé'
+    ];
+  }
 }
