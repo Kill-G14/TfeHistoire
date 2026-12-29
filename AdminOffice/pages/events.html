@@ -22,7 +22,7 @@
       href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css"
     />
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="../assets/css/custom.css?v=1.0.0" />
+    <link rel="stylesheet" href="../assets/css/custom.css?v=1.2.1" />
   </head>
   <body class="hold-transition sidebar-mini">
     <div class="wrapper">
@@ -152,6 +152,11 @@
             <div class="row mb-2">
               <div class="col-sm-6">
                 <h1 class="m-0">Gestion des Événements</h1>
+              </div>
+              <div class="col-sm-6 text-sm-right mt-2 mt-sm-0">
+                <button type="button" class="btn btn-primary" id="importEventsBtn">
+                  <i class="fas fa-file-import"></i> Importer des événements
+                </button>
               </div>
             </div>
           </div>
@@ -440,6 +445,176 @@
       </div>
     </div>
 
+    <!-- Modal d'import d'événements -->
+    <div
+      class="modal fade"
+      id="importEventsModal"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="importEventsModalLabel"
+      aria-hidden="true"
+      data-backdrop="static"
+    >
+      <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="importEventsModalLabel">
+              <i class="fas fa-file-import mr-2"></i>Importer des événements
+            </h5>
+            <button
+              type="button"
+              class="close"
+              data-dismiss="modal"
+              aria-label="Fermer"
+            >
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="alert alert-danger d-none" id="importError" role="alert"></div>
+
+            <!-- Étape 1 : choix du fichier -->
+            <div id="importStepFile">
+              <input
+                type="file"
+                class="sr-only"
+                id="importFile"
+                accept=".csv,.xlsx,.json"
+              />
+              <label class="import-drop-zone" id="importDropZone" for="importFile">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <strong>Glissez votre fichier ici ou cliquez pour le choisir</strong>
+                <span class="text-muted font-weight-normal">CSV, Excel (.xlsx) ou JSON, 2 Mo et 1000 événements maximum</span>
+              </label>
+              <p class="text-muted">
+                Rien n'est enregistré à cette étape : vous pourrez vérifier
+                chaque ligne avant d'importer.
+              </p>
+
+              <h6 class="font-weight-bold">Première fois ? Partez d'un modèle</h6>
+              <p>
+                <a
+                  class="btn btn-sm btn-outline-success mr-1"
+                  href="../assets/templates/modele-import-evenements.xlsx"
+                  download
+                >
+                  <i class="fas fa-file-excel"></i> Modèle Excel
+                </a>
+                <a
+                  class="btn btn-sm btn-outline-secondary"
+                  href="../assets/templates/modele-import-evenements.csv"
+                  download
+                >
+                  <i class="fas fa-file-csv"></i> Modèle CSV
+                </a>
+              </p>
+
+              <p class="mb-1">
+                <strong>Colonnes obligatoires :</strong> Titre, Description,
+                Catégorie, Pays, Ville, Code postal, Adresse, Date, Heure
+              </p>
+              <p class="mb-1">
+                <strong>Colonne facultative :</strong> Places (vide = illimité)
+              </p>
+              <p class="mb-1">
+                <strong>Carte :</strong> l'emplacement est trouvé
+                automatiquement à partir de l'adresse
+              </p>
+              <p class="mb-0">
+                <strong>Catégories :</strong> Festival Médiéval, Carnaval,
+                Reconstitution Historique, Fête Traditionnelle, Célébration
+                Religieuse, Autre
+              </p>
+            </div>
+
+            <!-- Étape 2 : vérification -->
+            <div class="d-none" id="importStepPreview">
+              <p>
+                <i class="fas fa-file-alt"></i>
+                <strong id="importFileName"></strong>
+              </p>
+
+              <!-- Recherche des emplacements à partir des adresses -->
+              <div class="alert alert-light border d-none" id="importLocating">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span>
+                    <i class="fas fa-map-marker-alt text-primary"></i>
+                    <span id="importLocatingText"></span>
+                  </span>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="importSkipLocatingBtn">
+                    Passer cette étape
+                  </button>
+                </div>
+                <div class="progress" style="height: 6px">
+                  <div class="progress-bar" id="importLocatingBar"></div>
+                </div>
+              </div>
+
+              <div class="btn-group flex-wrap mb-3" id="importFilters" role="group" aria-label="Filtrer les lignes">
+                <button type="button" class="btn btn-outline-secondary" data-filter="all">
+                  Toutes <span class="badge badge-dark" id="importCountAll">0</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="ready">
+                  Prêtes <span class="badge badge-success" id="importCountReady">0</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="duplicate">
+                  Doublons <span class="badge badge-warning" id="importCountDuplicate">0</span>
+                </button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="error">
+                  Erreurs <span class="badge badge-danger" id="importCountError">0</span>
+                </button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-sm table-striped">
+                  <thead>
+                    <tr>
+                      <th>Ligne</th>
+                      <th>État</th>
+                      <th>Titre</th>
+                      <th>Date</th>
+                      <th>Ville</th>
+                      <th>Catégorie</th>
+                      <th>Remarques</th>
+                    </tr>
+                  </thead>
+                  <tbody id="importPreviewList"></tbody>
+                </table>
+              </div>
+              <p class="text-muted">
+                Les doublons et les lignes en erreur ne seront pas importés.
+              </p>
+
+              <fieldset>
+                <legend class="h6 font-weight-bold">Après l'import</legend>
+                <div class="custom-control custom-radio">
+                  <input type="radio" class="custom-control-input" id="importStatusPending" name="importStatus" value="pending" checked />
+                  <label class="custom-control-label font-weight-normal" for="importStatusPending">
+                    Mettre en attente, pour les valider un par un
+                  </label>
+                </div>
+                <div class="custom-control custom-radio">
+                  <input type="radio" class="custom-control-input" id="importStatusApproved" name="importStatus" value="approved" />
+                  <label class="custom-control-label font-weight-normal" for="importStatusApproved">
+                    Publier tout de suite sur le site
+                  </label>
+                </div>
+              </fieldset>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary mr-auto d-none" id="importBackBtn">
+              <i class="fas fa-arrow-left"></i> Changer de fichier
+            </button>
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">
+              Annuler
+            </button>
+            <button type="button" class="btn btn-primary d-none" id="importConfirmBtn"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- Bootstrap 4 -->
@@ -447,6 +622,6 @@
     <!-- AdminLTE App -->
     <script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
     <!-- Events Script -->
-    <script type="module" src="../assets/js/pages/events.js?v=1.1.1"></script>
+    <script type="module" src="../assets/js/pages/events.js?v=1.4.1"></script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 import EventManager from "../managers/EventManager.js";
 import { storage, helpers } from "../utils/helpers.js";
+import { initEventImport } from "./eventImport.js";
 
 let allEvents = [];
 
@@ -616,6 +617,12 @@ async function init() {
   document.getElementById("logoutBtn").addEventListener("click", (e) => {
     e.preventDefault();
     logout();
+  });
+
+  // Import de fichier : afficher ensuite l'onglet où se trouvent les nouveaux événements
+  initEventImport(async (status) => {
+    await loadEvents();
+    $(status === "approved" ? "#approved-tab" : "#pending-tab").tab("show");
   });
 
   // Rafraîchir automatiquement les listes (nouveaux événements, actions d'autres admins)

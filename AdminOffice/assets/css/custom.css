@@ -187,3 +187,37 @@ th[aria-sort="ascending"] .sort-btn i,
 th[aria-sort="descending"] .sort-btn i {
   color: #007bff;
 }
+
+/* ========== IMPORT D'ÉVÉNEMENTS ========== */
+
+.import-drop-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 20px;
+  border: 2px dashed #adb5bd;
+  border-radius: 8px;
+  background-color: #f8f9fa;
+  font-weight: normal;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.import-drop-zone i {
+  color: #007bff;
+  font-size: 2.5rem;
+}
+
+.import-drop-zone:hover,
+.import-drop-zone.is-dragover,
+#importFile:focus + .import-drop-zone {
+  border-color: #007bff;
+  background-color: #e9f3ff;
+}
+
+.import-drop-zone.is-loading {
+  opacity: 0.5;
+  pointer-events: none;
+}

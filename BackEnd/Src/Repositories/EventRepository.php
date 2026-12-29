@@ -149,6 +149,38 @@ class EventRepository {
     return null;
   }
 
+  // Créer plusieurs événements : tous sont enregistrés, ou aucun en cas d'erreur
+  public function createEvents(array $events, bool $isApproved): bool {
+    $pdo = $this->getPdo();
+    $pdo->beginTransaction();
+
+    try {
+      foreach ($events as $event) {
+        $eventId = $this->createEvent($event);
+        if (!$eventId || ($isApproved && !$this->approveEvent($eventId))) {
+          $pdo->rollBack();
+          return false;
+        }
+      }
+      return $pdo->commit();
+    } catch (\Throwable $e) {
+      $pdo->rollBack();
+      throw $e;
+    }
+  }
+
+  // Savoir si un événement identique existe déjà (même titre, même ville, même date)
+  public function eventExists(string $title, string $city, string $date): bool {
+    $query = "SELECT COUNT(*) FROM events
+              WHERE title = :title AND city = :city AND date = :date AND is_deleted = FALSE";
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->bindParam(':title', $title);
+    $stmt->bindParam(':city', $city);
+    $stmt->bindParam(':date', $date);
+    $stmt->execute();
+    return (int) $stmt->fetchColumn() > 0;
+  }
+
   // Mettre à jour un événement
   public function updateEvent(Event $event): bool {
     $query = "UPDATE events SET 
