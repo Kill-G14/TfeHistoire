@@ -491,7 +491,7 @@ function renderDeletions(deletions) {
     <tr>
       <td>${del.id}</td>
       <td><strong>${del.title}</strong></td>
-      <td>${del.creator_firstname} ${del.creator_lastname}</td>
+      <td>${helpers.escapeHtml(del.user_name || "Inconnu")}</td>
       <td>${helpers.formatDate(del.date)}</td>
       <td>
         <button class="btn btn-sm btn-outline-info" onclick="window.showDeletionMessage(${del.id}, \`${del.deletion_message.replace(/`/g, "\\`")}\`)">
@@ -592,6 +592,16 @@ async function init() {
   await loadModifications();
   await loadDeletions();
 
+  // Mettre à jour le hash dans l'URL quand on change d'onglet
+  $('a[data-toggle="tab"]').on("shown.bs.tab", function (e) {
+    const activeHash = e.target.getAttribute("href");
+    window.location.hash = activeHash;
+    // Le menu de gauche et les onglets du haut mènent aux mêmes listes : garder les deux synchronisés
+    document.querySelectorAll('a[data-toggle="tab"]').forEach((link) => {
+      link.classList.toggle("active", link.getAttribute("href") === activeHash);
+    });
+  });
+
   // Activer l'onglet en fonction du hash dans l'URL
   const hash = window.location.hash;
   if (hash) {
@@ -601,11 +611,6 @@ async function init() {
       $(tabTrigger).tab("show");
     }
   }
-
-  // Mettre à jour le hash dans l'URL quand on change d'onglet
-  $('a[data-toggle="tab"]').on("shown.bs.tab", function (e) {
-    window.location.hash = e.target.getAttribute("href");
-  });
 
   // Event listener pour la déconnexion
   document.getElementById("logoutBtn").addEventListener("click", (e) => {
