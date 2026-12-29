@@ -9,9 +9,11 @@ use App\Utils\Logger;
 
 class UserService {
   private UserRepository $userRepository;
+  private SessionService $sessionService;
 
-  public function __construct(UserRepository $userRepository) {
+  public function __construct(UserRepository $userRepository, SessionService $sessionService) {
     $this->userRepository = $userRepository;
+    $this->sessionService = $sessionService;
   }
 
   // Récupérer tous les utilisateurs (admin)
@@ -226,6 +228,8 @@ class UserService {
         'message' => 'Erreur lors de la suppression de l\'utilisateur'
       ];
     }
+
+    $this->sessionService->deleteUserSessions($id);
 
     Logger::info('User deleted by admin', ['user_id' => $id]);
 

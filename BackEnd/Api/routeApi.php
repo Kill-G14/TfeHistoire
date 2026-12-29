@@ -72,8 +72,7 @@ switch ($request['action']) {
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($bodyData));
     curl_setopt($ch, CURLOPT_TIMEOUT, 10);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false); // Désactiver vérification SSL (dev local uniquement)
-    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false); // Désactiver vérification host (dev local uniquement)
+    curl_setopt_array($ch, \App\Utils\Helpers::getCurlSslOptions());
     curl_setopt($ch, CURLOPT_HTTPHEADER, [
       'Accept: application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8',
       'Content-Type: application/json; charset=utf-8',

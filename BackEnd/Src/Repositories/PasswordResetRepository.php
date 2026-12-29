@@ -34,20 +34,18 @@ class PasswordResetRepository
     }
 
     /**
-     * Récupérer une demande par user_id et code (non expirée)
+     * Récupérer la dernière demande non expirée d'un utilisateur (le code est comparé dans le service)
      */
-    public function findByUserAndCode(int $userId, string $code): ?PasswordReset
+    public function findActiveByUserId(int $userId): ?PasswordReset
     {
         $query = "SELECT * FROM password_resets 
                   WHERE user_id = :user_id 
-                  AND code = :code 
                   AND expires_at > NOW()
-                  ORDER BY created_at DESC
+                  ORDER BY id DESC
                   LIMIT 1";
         
         $stmt = $this->getPdo()->prepare($query);
         $stmt->bindParam(':user_id', $userId, PDO::PARAM_INT);
-        $stmt->bindParam(':code', $code, PDO::PARAM_STR);
         $stmt->execute();
         $stmt->setFetchMode(PDO::FETCH_CLASS, PasswordReset::class);
         $result = $stmt->fetch();
@@ -56,18 +54,22 @@ class PasswordResetRepository
     }
 
     /**
-     * Incrémenter le nombre de tentatives
+     * Compter une tentative, en une seule requête pour que des essais simultanés ne dépassent pas la limite
+     *
+     * @return bool false si le maximum est déjà atteint
      */
-    public function incrementAttempts(int $id): bool
+    public function registerAttempt(int $id, int $maxAttempts): bool
     {
         $query = "UPDATE password_resets 
                   SET attempts = attempts + 1 
-                  WHERE id = :id";
+                  WHERE id = :id AND attempts < :max_attempts";
         
         $stmt = $this->getPdo()->prepare($query);
-        $stmt->bindParam(':id', $id);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->bindParam(':max_attempts', $maxAttempts, PDO::PARAM_INT);
+        $stmt->execute();
         
-        return $stmt->execute();
+        return $stmt->rowCount() > 0;
     }
 
     /**

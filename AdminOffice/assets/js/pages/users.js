@@ -1,4 +1,5 @@
 import UserManager from "../managers/UserManager.js";
+import { auth } from "../utils/auth.js";
 import { storage, helpers } from "../utils/helpers.js";
 import { createTableSort } from "../utils/tableSort.js";
 
@@ -276,12 +277,6 @@ window.deleteUser = async function (userId) {
   }
 };
 
-// Déconnexion
-function logout() {
-  storage.removeToken();
-  window.location.href = "login.html";
-}
-
 // Initialisation
 async function init() {
   await checkAuth();
@@ -290,7 +285,7 @@ async function init() {
   // Event listener pour la déconnexion
   document.getElementById("logoutBtn").addEventListener("click", (e) => {
     e.preventDefault();
-    logout();
+    auth.logout();
   });
 
   // Recherche dans le tableau

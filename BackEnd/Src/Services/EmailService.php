@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Repositories\UserRepository;
 use SendGrid;
 use SendGrid\Mail\Mail;
+use App\Utils\Helpers;
 use App\Utils\Logger;
 use App\Utils\Translator;
 
@@ -30,15 +31,7 @@ class EmailService {
 
     // Initialiser SendGrid si activé et clé API disponible
     if ($this->enabled && !empty($_ENV['SENDGRID_API_KEY'])) {
-      // Options pour résoudre les problèmes SSL en développement
-      $options = [
-        'curl' => [
-          CURLOPT_SSL_VERIFYPEER => false, // Désactiver la vérification SSL en dev
-          CURLOPT_SSL_VERIFYHOST => false
-        ]
-      ];
-      
-      $this->sendgrid = new SendGrid($_ENV['SENDGRID_API_KEY'], $options);
+      $this->sendgrid = new SendGrid($_ENV['SENDGRID_API_KEY'], ['curl' => Helpers::getCurlSslOptions()]);
     } else {
       $this->sendgrid = null;
       if ($this->enabled) {

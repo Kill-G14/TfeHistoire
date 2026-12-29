@@ -1,4 +1,5 @@
 import EventManager from "../managers/EventManager.js";
+import { auth } from "../utils/auth.js";
 import { storage, helpers } from "../utils/helpers.js";
 
 // Vérifier l'authentification
@@ -46,12 +47,6 @@ async function loadStats() {
   }
 }
 
-// Déconnexion
-function logout() {
-  storage.removeToken();
-  window.location.href = "login.html";
-}
-
 // Gérer les clics sur les boîtes statistiques
 function attachBoxListeners() {
   const clickableBoxes = document.querySelectorAll(".clickable-box");
@@ -74,7 +69,7 @@ async function init() {
   // Event listener pour la déconnexion
   document.getElementById("logoutBtn").addEventListener("click", (e) => {
     e.preventDefault();
-    logout();
+    auth.logout();
   });
 }
 

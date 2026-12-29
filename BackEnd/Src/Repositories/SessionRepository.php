@@ -102,25 +102,29 @@ class SessionRepository {
    * Supprimer toutes les sessions d'un utilisateur
    * 
    * @param int $userId
+   * @param string $keptToken Session à conserver ('' : aucune)
    * @return bool
    */
-  public function deleteUserSessions(int $userId): bool {
-    $query = "DELETE FROM sessions WHERE user_id = :userId";
+  public function deleteUserSessions(int $userId, string $keptToken = ''): bool {
+    $query = "DELETE FROM sessions WHERE user_id = :userId AND token <> :keptToken";
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':userId', $userId, PDO::PARAM_INT);
+    $stmt->bindParam(':keptToken', $keptToken);
     return $stmt->execute();
   }
 
   /**
-   * Récupérer l'ID utilisateur depuis un token (non expiré)
+   * Récupérer l'ID utilisateur depuis un token (non expiré, compte non supprimé)
    * 
    * @param string $token
    * @return int|null
    */
   public function getUserIdByToken(string $token): ?int {
-    $query = "SELECT user_id FROM sessions 
-              WHERE token = :token 
-              AND (expires_at IS NULL OR expires_at > NOW())";
+    $query = "SELECT session.user_id FROM sessions session
+              INNER JOIN users user ON user.id = session.user_id
+              WHERE session.token = :token 
+              AND (session.expires_at IS NULL OR session.expires_at > NOW())
+              AND user.is_deleted = FALSE";
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':token', $token);
     $stmt->execute();

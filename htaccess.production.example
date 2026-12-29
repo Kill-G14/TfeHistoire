@@ -30,6 +30,13 @@
   RewriteEngine On
   RewriteBase /
 
+  # Dossiers internes : jamais servis par le web (le PHP, lui, les lit sur le disque)
+  RewriteRule ^BackEnd/(logs|vendor|Src|lang|storage)(/|$) - [F,NC,L]
+  # Pas de liste des fichiers du dossier BackEnd
+  RewriteRule ^BackEnd/(Api/?)?$ - [F,NC,L]
+  # Fichiers et dossiers cachés (.git, .claude...), sauf .well-known (certificat HTTPS)
+  RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+
   # Plan du site pour les moteurs de recherche
   RewriteRule ^sitemap\.xml$ BackEnd/Api/sitemapApi.php [L]
 
@@ -43,6 +50,6 @@
 </IfModule>
 
 # --- Fichiers sensibles : jamais servis ---
-<FilesMatch "^(\.env|credentials.*|.*\.sql)$">
+<FilesMatch "(?i)^(\.env.*|credentials.*|composer\..*|htaccess\..*|.*\.(sql|log|md|bak|sh|bat))$">
   Require all denied
 </FilesMatch>

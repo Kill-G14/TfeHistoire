@@ -9,18 +9,27 @@ use App\Utils\Translator;
 
 class PasswordResetService
 {
+    // Nombre d'essais permis pour un même code
+    private const MAX_ATTEMPTS = 5;
+
+    // Même réponse que le compte existe ou non
+    private const INVALID_CODE_MESSAGE = 'Code invalide ou expiré';
+
     private PasswordResetRepository $passwordResetRepository;
     private UserRepository $userRepository;
     private EmailService $emailService;
+    private SessionService $sessionService;
 
     public function __construct(
         PasswordResetRepository $passwordResetRepository,
         UserRepository $userRepository,
-        EmailService $emailService
+        EmailService $emailService,
+        SessionService $sessionService
     ) {
         $this->passwordResetRepository = $passwordResetRepository;
         $this->userRepository = $userRepository;
         $this->emailService = $emailService;
+        $this->sessionService = $sessionService;
     }
 
     /**
@@ -92,45 +101,39 @@ class PasswordResetService
     public function resetPassword(string $email, string $code, string $newPassword): array
     {
         try {
-            // Vérifier si l'utilisateur existe
-            $user = $this->userRepository->getUserByEmail($email);
-            
-            if (!$user) {
-                return [
-                    'success' => false,
-                    'message' => 'Email invalide'
-                ];
-            }
-
-            // Récupérer la demande
-            $reset = $this->passwordResetRepository->findByUserAndCode($user->id, $code);
-
-            if (!$reset) {
-                Logger::info("Invalid or expired code", ['email' => $user->email]);
-                return [
-                    'success' => false,
-                    'message' => 'Code invalide ou expiré'
-                ];
-            }
-
-            // Vérifier le nombre de tentatives (max 5)
-            if ($reset->attempts >= 5) {
-                Logger::warning("Too many attempts for password reset", ['email' => $user->email]);
-                $this->passwordResetRepository->deleteByUserId($user->id);
-                return [
-                    'success' => false,
-                    'message' => 'Trop de tentatives. Veuillez faire une nouvelle demande.'
-                ];
-            }
-
-            // Incrémenter les tentatives
-            $this->passwordResetRepository->incrementAttempts($reset->id);
-
-            // Valider le nouveau mot de passe
+            // Valider le nouveau mot de passe avant le code, pour ne pas consommer un essai
             if (strlen($newPassword) < 8) {
                 return [
                     'success' => false,
                     'message' => 'Le mot de passe doit contenir au moins 8 caractères'
+                ];
+            }
+
+            $user = $this->userRepository->getUserByEmail($email);
+            $reset = $user ? $this->passwordResetRepository->findActiveByUserId($user->id) : null;
+
+            if (!$reset) {
+                return [
+                    'success' => false,
+                    'message' => self::INVALID_CODE_MESSAGE
+                ];
+            }
+
+            // Compter l'essai AVANT de comparer le code : un code faux compte aussi
+            if (!$this->passwordResetRepository->registerAttempt($reset->id, self::MAX_ATTEMPTS)) {
+                Logger::warning("Too many attempts for password reset", ['user_id' => $user->id]);
+                $this->passwordResetRepository->deleteByUserId($user->id);
+                return [
+                    'success' => false,
+                    'message' => self::INVALID_CODE_MESSAGE
+                ];
+            }
+
+            if (!hash_equals($reset->code, $code)) {
+                Logger::info("Invalid password reset code", ['user_id' => $user->id]);
+                return [
+                    'success' => false,
+                    'message' => self::INVALID_CODE_MESSAGE
                 ];
             }
 
@@ -150,6 +153,9 @@ class PasswordResetService
 
             // Supprimer toutes les demandes de l'utilisateur
             $this->passwordResetRepository->deleteByUserId($user->id);
+
+            // Déconnecter tous les appareils : le compte était peut-être compromis
+            $this->sessionService->deleteUserSessions($user->id);
 
             Logger::info("Password reset successful", ['email' => $user->email]);
 

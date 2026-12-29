@@ -43,7 +43,7 @@ $contactValidator = new ContactValidator();
 // services
 $sessionService = new SessionService($sessionRepository);
 $authService = new AuthService($userRepository, $userValidator, $sessionService);
-$userService = new UserService($userRepository);
+$userService = new UserService($userRepository, $sessionService);
 $eventService = new EventService($eventRepository, $eventValidator);
 $emailService = new EmailService($userRepository);
 $eventModificationService = new EventModificationService(

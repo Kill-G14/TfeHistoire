@@ -55,9 +55,9 @@ class FavoriteService {
 
   // Ajouter un favori
   public function addFavorite(int $userId, int $eventId): array {
-    // Vérifier que l'événement existe
+    // Vérifier que l'événement existe et est publié
     $event = $this->eventRepository->getEventById($eventId);
-    if (!$event) {
+    if (!$event || !$event->is_approved) {
       return [
         'success' => false,
         'message' => 'Événement non trouvé'

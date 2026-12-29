@@ -98,10 +98,11 @@ class SessionService {
    * Supprimer toutes les sessions d'un utilisateur
    * 
    * @param int $userId
+   * @param string $keptToken Session à conserver ('' : aucune)
    * @return bool
    */
-  public function deleteUserSessions(int $userId): bool {
-    return $this->sessionRepository->deleteUserSessions($userId);
+  public function deleteUserSessions(int $userId, string $keptToken = ''): bool {
+    return $this->sessionRepository->deleteUserSessions($userId, $keptToken);
   }
 
   /**
