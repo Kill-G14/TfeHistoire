@@ -7,6 +7,7 @@ import { renderHeader } from "./components/header.js";
 import { renderFooter } from "./components/footer.js";
 import { loadMobileNav } from "./components/mobileNav.js";
 import { renderLoginModal } from "./components/loginModal.js";
+import { startForgotPassword } from "./components/forgotPasswordModal.js";
 import { initReservationModal } from "./components/reservationModal.js";
 import { appState } from "./store/appState.js";
 import { initI18n, applyTranslations } from "./utils/i18n.js";
@@ -74,6 +75,11 @@ async function init() {
 
   // Initialiser le routeur
   router.init();
+
+  // Lien « Mot de passe oublié ? » de l'AdminOffice : même parcours que sur le site
+  if (new URLSearchParams(window.location.search).has("forgotPassword")) {
+    startForgotPassword();
+  }
 
   // Écouter les changements d'état utilisateur
   appState.subscribe("user", handleUserChange);
