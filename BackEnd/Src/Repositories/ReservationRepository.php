@@ -21,12 +21,13 @@ class ReservationRepository
     }
 
     /**
-     * Créer une réservation en vérifiant les places dans une transaction.
-     * Le verrou sur la ligne de l'événement évite la survente quand plusieurs
-     * personnes réservent les dernières places en même temps.
+     * Créer une réservation en vérifiant doublon et places dans une transaction.
+     * Le verrou sur la ligne de l'événement fait passer les demandes une par une :
+     * pas de survente, ni de double réservation sur un double clic.
      *
      * @param int $capacity Capacité de l'événement (0 = illimité)
-     * @throws \RuntimeException avec le message "no_seats" si les places restantes sont insuffisantes
+     * @throws \RuntimeException avec le message "already_reserved" (réservation déjà active)
+     *                           ou "no_seats" (places restantes insuffisantes)
      */
     public function createWithSeatCheck(Reservation $reservation, int $capacity): ?Reservation
     {
@@ -38,10 +39,13 @@ class ReservationRepository
             $lock->bindParam(':id', $reservation->event_id);
             $lock->execute();
 
+            if ($this->hasReservation($reservation->user_id, $reservation->event_id)) {
+                throw new \RuntimeException('already_reserved');
+            }
+
             if ($capacity > 0) {
                 $remaining = $capacity - $this->getReservedCount($reservation->event_id);
                 if ($remaining < $reservation->quantity) {
-                    $pdo->rollBack();
                     throw new \RuntimeException('no_seats');
                 }
             }
@@ -49,8 +53,6 @@ class ReservationRepository
             $created = $this->create($reservation);
             $pdo->commit();
             return $created;
-        } catch (\RuntimeException $exception) {
-            throw $exception;
         } catch (\Throwable $exception) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();

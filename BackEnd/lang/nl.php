@@ -7,6 +7,7 @@ return [
   'greeting' => 'Beste {name},',
   'signature' => 'Met vriendelijke groeten,',
   'team' => 'Het MemoriaEventia-team',
+  'dateFormat' => 'd-m-Y',
   'dateAtTime' => '{date} om {time}',
   'labelEvent' => 'Evenement:',
   'labelDate' => 'Datum:',

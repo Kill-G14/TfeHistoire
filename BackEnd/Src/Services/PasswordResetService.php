@@ -12,7 +12,8 @@ class PasswordResetService
     // Nombre d'essais permis pour un même code
     private const MAX_ATTEMPTS = 5;
 
-    // Même réponse que le compte existe ou non
+    // Mêmes réponses que le compte existe ou non
+    private const REQUEST_MESSAGE = 'Si un compte existe avec cette adresse, un code de réinitialisation vient d\'être envoyé.';
     private const INVALID_CODE_MESSAGE = 'Code invalide ou expiré';
 
     private PasswordResetRepository $passwordResetRepository;
@@ -33,21 +34,20 @@ class PasswordResetService
     }
 
     /**
-     * Demander une réinitialisation de mot de passe
+     * Demander une réinitialisation de mot de passe.
+     * La réponse est toujours la même : une erreur différente révélerait que le compte existe.
      */
     public function requestPasswordReset(string $email, $language = null): array
     {
+        $response = ['success' => true, 'message' => self::REQUEST_MESSAGE];
+
         try {
             // Vérifier si l'utilisateur existe
             $user = $this->userRepository->getUserByEmail($email);
             
             if (!$user) {
-                // Par sécurité, on ne révèle pas si l'email existe ou non
                 Logger::info("Password reset requested for non-existent email: $email");
-                return [
-                    'success' => true,
-                    'message' => 'Si cet email existe, un code de réinitialisation a été envoyé.'
-                ];
+                return $response;
             }
 
             // Supprimer les anciennes demandes
@@ -61,10 +61,7 @@ class PasswordResetService
 
             if (!$created) {
                 Logger::error("Failed to create password reset for user ID: {$user->id}");
-                return [
-                    'success' => false,
-                    'message' => 'Erreur lors de la création de la demande'
-                ];
+                return $response;
             }
 
             // Envoyer l'email : dans la langue du site au moment de la demande, sinon celle du compte
@@ -73,26 +70,16 @@ class PasswordResetService
 
             if (!$emailSent) {
                 Logger::error("Failed to send password reset email", ['email' => $user->email]);
-                return [
-                    'success' => false,
-                    'message' => 'Erreur lors de l\'envoi de l\'email'
-                ];
+                return $response;
             }
 
             Logger::info("Password reset email sent successfully", ['email' => $user->email]);
 
-            return [
-                'success' => true,
-                'message' => 'Un code de réinitialisation a été envoyé à votre adresse email.'
-            ];
-
         } catch (\Exception $e) {
             Logger::error("Error in requestPasswordReset: " . $e->getMessage());
-            return [
-                'success' => false,
-                'message' => 'Une erreur est survenue'
-            ];
         }
+
+        return $response;
     }
 
     /**

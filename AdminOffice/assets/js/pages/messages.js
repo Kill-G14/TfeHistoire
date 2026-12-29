@@ -4,15 +4,6 @@ import { storage, helpers } from "../utils/helpers.js";
 
 let allMessages = [];
 
-// Vérifier l'authentification
-async function checkAuth() {
-  const token = storage.getToken();
-  if (!token) {
-    window.location.href = "login.html";
-    return;
-  }
-}
-
 // Charger tous les messages de contact
 async function loadMessages() {
   const token = storage.getToken();
@@ -67,7 +58,7 @@ function renderMessages() {
         ${
           message.is_treated
             ? `
-          <button class="btn btn-sm btn-danger mb-1" onclick="window.deleteMessage(${message.id})">
+          <button class="btn btn-sm btn-danger mb-1 admin-only" onclick="window.deleteMessage(${message.id})">
             <i class="fas fa-trash"></i> Supprimer
           </button>
         `
@@ -152,7 +143,7 @@ window.deleteMessage = async function (messageId) {
 
 // Initialisation
 async function init() {
-  await checkAuth();
+  if (!(await auth.requireAuth())) return;
   await loadMessages();
 
   // Event listener pour la déconnexion

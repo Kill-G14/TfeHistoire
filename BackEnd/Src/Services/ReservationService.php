@@ -61,11 +61,18 @@ class ReservationService
             ];
         }
 
-        // Vérifier que l'utilisateur n'a pas déjà réservé
-        if ($this->reservationRepository->hasReservation($userId, $eventId)) {
+        if ($event->deletion_requested) {
             return [
                 'success' => false,
-                'message' => 'Vous avez déjà réservé pour cet événement'
+                'message' => 'Cet événement est en cours d\'annulation et ne peut plus être réservé'
+            ];
+        }
+
+        // Un événement du jour reste réservable, seuls les jours passés sont refusés
+        if ($event->date < date('Y-m-d')) {
+            return [
+                'success' => false,
+                'message' => 'Cet événement est déjà passé'
             ];
         }
 
@@ -86,13 +93,19 @@ class ReservationService
         $reservation->status = 'confirmed';
 
         try {
-            // Contrôle des places et insertion dans une même transaction (pas de survente)
+            // Doublon, places et insertion contrôlés dans une même transaction (double clic, survente)
             // ticket_quantity = 0 signifie "illimité"
             $createdReservation = $this->reservationRepository->createWithSeatCheck(
                 $reservation,
                 (int) $event->ticket_quantity
             );
         } catch (\RuntimeException $exception) {
+            if ($exception->getMessage() === 'already_reserved') {
+                return [
+                    'success' => false,
+                    'message' => 'Vous avez déjà réservé pour cet événement'
+                ];
+            }
             if ($exception->getMessage() === 'no_seats') {
                 return [
                     'success' => false,

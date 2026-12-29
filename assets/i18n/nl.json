@@ -16,6 +16,10 @@
   "seo": {
     "defaultDescription": "Ontdek historische evenementen in heel Europa"
   },
+  "pageError": {
+    "message": "Deze pagina kon niet worden geladen. Controleer uw verbinding en probeer het opnieuw.",
+    "reload": "Pagina opnieuw laden"
+  },
   "notFound": {
     "message": "Pagina niet gevonden",
     "backHome": "Terug naar de startpagina"
@@ -136,7 +140,7 @@
     "emailRequired": "Voer uw e-mailadres in"
   },
   "resetPassword": {
-    "codeSent": "Er is een code van 6 cijfers naar uw e-mailadres verstuurd.",
+    "codeSent": "Als er een account bestaat voor dit adres, is er zojuist een code van 6 cijfers naartoe gestuurd.",
     "codeExpires": "De code vervalt na 10 minuten",
     "codeLabel": "Herstelcode",
     "codeInvalid": "De code moet 6 cijfers bevatten",

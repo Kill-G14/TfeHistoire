@@ -87,6 +87,7 @@ class AuthManager {
     } catch (error) {
       return {
         success: false,
+        isNetworkError: true,
         message: "Erreur de connexion au serveur",
       };
     }

@@ -165,6 +165,29 @@ class EmailService {
     }
   }
 
+  // Les valeurs viennent d'utilisateurs : échappées avant d'entrer dans le HTML d'un e-mail
+  private function escape($value): string {
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+  }
+
+  // Date et heure lisibles, selon les habitudes de la langue (« 25/12/2027 à 14:30 »)
+  private function formatDateTime(string $language, string $date, string $time): string {
+    return Translator::get($language, 'dateAtTime', [
+      'date' => date(Translator::get($language, 'dateFormat'), strtotime($date)),
+      'time' => substr($time, 0, 5)
+    ]);
+  }
+
+  // Ligne « contactez l'organisateur » (vide si son compte n'existe plus)
+  private function getOrganizerContactHtml(string $language, ?string $organizerEmail): string {
+    if (!$organizerEmail) {
+      return '';
+    }
+    $email = $this->escape($organizerEmail);
+    return '<p>' . Translator::get($language, 'contactOrganizer') . '</p>'
+      . '<p><strong>📧 ' . Translator::get($language, 'labelEmail') . "</strong> <a href='mailto:{$email}'>{$email}</a></p>";
+  }
+
   /**
    * Envoyer un email de confirmation de réservation
    */
@@ -181,12 +204,11 @@ class EmailService {
   ): bool {
     // Textes dans la langue du destinataire
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
+    $safe = fn($value) => $this->escape($value);
 
     $subject = '✅ ' . $tr('reservationConfirmed.subject', ['title' => $eventData['title']]);
 
-    // Les valeurs viennent d'utilisateurs : échappées avant d'entrer dans le HTML
-    $safe = fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-    $dateAtTime = $tr('dateAtTime', ['date' => $eventData['date'], 'time' => $eventData['time']]);
+    $dateAtTime = $this->formatDateTime($language, $eventData['date'], $eventData['time']);
 
     $profileUrl = $this->getProfileReservationsUrl();
     $reference = isset($reservationDetails['reservation_id'])
@@ -283,21 +305,22 @@ class EmailService {
   ): bool {
     // Textes dans la langue du destinataire
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
+    $safe = fn($value) => $this->escape($value);
 
     $subject = '❌ ' . $tr('reservationCancelled.subject', ['title' => $eventData['title']]);
     $profileUrl = $this->getProfileReservationsUrl();
-    $dateAtTime = $tr('dateAtTime', ['date' => $eventData['date'], 'time' => $eventData['time']]);
+    $dateAtTime = $this->formatDateTime($language, $eventData['date'], $eventData['time']);
 
     $htmlContent = "
       <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
         <h2 style='color: #dc3545;'>{$tr('reservationCancelled.title')}</h2>
-        <p>{$tr('greeting', ['name' => "<strong>{$toName}</strong>"])}</p>
+        <p>{$tr('greeting', ['name' => "<strong>{$safe($toName)}</strong>"])}</p>
         <p>{$tr('reservationCancelled.intro')}</p>
 
         <div style='background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-          <h3 style='color: #1a3a52; margin-top: 0;'>{$eventData['title']}</h3>
+          <h3 style='color: #1a3a52; margin-top: 0;'>{$safe($eventData['title'])}</h3>
           <p><strong>📅 {$tr('labelDate')}</strong> {$dateAtTime}</p>
-          <p><strong>📍 {$tr('labelLocation')}</strong> {$eventData['address']}, {$eventData['city']}, {$eventData['country']}</p>
+          <p><strong>📍 {$tr('labelLocation')}</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
         </div>
 
         <p>{$tr('reservationCancelled.notRequested')}</p>
@@ -328,30 +351,30 @@ class EmailService {
     string $to, 
     string $toName, 
     array $eventData,
-    string $organizerEmail,
+    ?string $organizerEmail,
     string $language = Translator::DEFAULT_LANGUAGE
   ): bool {
     // Textes dans la langue du destinataire
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
+    $safe = fn($value) => $this->escape($value);
 
     $subject = '⚠️ ' . $tr('eventModified.subject', ['title' => $eventData['title']]);
-    $oldDateAtTime = $tr('dateAtTime', ['date' => $eventData['old_date'], 'time' => $eventData['old_time']]);
-    $newDateAtTime = $tr('dateAtTime', ['date' => $eventData['new_date'], 'time' => $eventData['new_time']]);
+    $oldDateAtTime = $this->formatDateTime($language, $eventData['old_date'], $eventData['old_time']);
+    $newDateAtTime = $this->formatDateTime($language, $eventData['new_date'], $eventData['new_time']);
 
     $htmlContent = "
       <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
         <h2 style='color: #ffc107;'>{$tr('eventModified.title')}</h2>
-        <p>{$tr('greeting', ['name' => "<strong>{$toName}</strong>"])}</p>
+        <p>{$tr('greeting', ['name' => "<strong>{$safe($toName)}</strong>"])}</p>
         <p>{$tr('eventModified.intro')}</p>
 
         <div style='background-color: #fff3cd; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffc107;'>
-          <h3 style='color: #1a3a52; margin-top: 0;'>{$eventData['title']}</h3>
+          <h3 style='color: #1a3a52; margin-top: 0;'>{$safe($eventData['title'])}</h3>
           <p><strong>📅 {$tr('eventModified.oldDate')}</strong> {$oldDateAtTime}</p>
           <p><strong>📅 {$tr('eventModified.newDate')}</strong> <span style='color: #ffc107;'>{$newDateAtTime}</span></p>
         </div>
 
-        <p>{$tr('contactOrganizer')}</p>
-        <p><strong>📧 {$tr('labelEmail')}</strong> <a href='mailto:{$organizerEmail}'>{$organizerEmail}</a></p>
+        {$this->getOrganizerContactHtml($language, $organizerEmail)}
 
         <p style='margin-top: 30px;'>{$tr('signature')}<br><strong>{$tr('team')}</strong></p>
       </div>
@@ -363,7 +386,9 @@ class EmailService {
     $textContent .= "{$tr('labelEvent')} {$eventData['title']}\n";
     $textContent .= "{$tr('eventModified.oldDate')} {$oldDateAtTime}\n";
     $textContent .= "{$tr('eventModified.newDate')} {$newDateAtTime}\n\n";
-    $textContent .= "{$tr('contactOrganizer')} {$organizerEmail}\n\n";
+    if ($organizerEmail) {
+      $textContent .= "{$tr('contactOrganizer')} {$organizerEmail}\n\n";
+    }
     $textContent .= $tr('signature') . "\n" . $tr('team');
 
     return $this->sendEmail($to, $toName, $subject, $htmlContent, $textContent);
@@ -377,34 +402,36 @@ class EmailService {
     string $toName, 
     array $eventData, 
     string $deletionMessage,
-    string $organizerEmail,
+    ?string $organizerEmail,
     string $language = Translator::DEFAULT_LANGUAGE
   ): bool {
     // Textes dans la langue du destinataire (le message de l'organisateur reste tel qu'il l'a écrit)
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
+    $safe = fn($value) => $this->escape($value);
+
+    $messageHtml = nl2br($safe($deletionMessage));
 
     $subject = '🚫 ' . $tr('eventCancelled.subject', ['title' => $eventData['title']]);
-    $dateAtTime = $tr('dateAtTime', ['date' => $eventData['date'], 'time' => $eventData['time']]);
+    $dateAtTime = $this->formatDateTime($language, $eventData['date'], $eventData['time']);
 
     $htmlContent = "
       <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
         <h2 style='color: #dc3545;'>{$tr('eventCancelled.title')}</h2>
-        <p>{$tr('greeting', ['name' => "<strong>{$toName}</strong>"])}</p>
+        <p>{$tr('greeting', ['name' => "<strong>{$safe($toName)}</strong>"])}</p>
         <p>{$tr('eventCancelled.intro')}</p>
 
         <div style='background-color: #f8d7da; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc3545;'>
-          <h3 style='color: #1a3a52; margin-top: 0;'>{$eventData['title']}</h3>
+          <h3 style='color: #1a3a52; margin-top: 0;'>{$safe($eventData['title'])}</h3>
           <p><strong>📅 {$tr('eventCancelled.plannedDate')}</strong> {$dateAtTime}</p>
-          <p><strong>📍 {$tr('labelLocation')}</strong> {$eventData['address']}, {$eventData['city']}, {$eventData['country']}</p>
+          <p><strong>📍 {$tr('labelLocation')}</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
         </div>
 
         <div style='background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;'>
           <p style='margin: 0;'><strong>{$tr('eventCancelled.organizerMessage')}</strong></p>
-          <p style='margin: 10px 0 0 0; font-style: italic;'>{$deletionMessage}</p>
+          <p style='margin: 10px 0 0 0; font-style: italic;'>{$messageHtml}</p>
         </div>
 
-        <p>{$tr('contactOrganizer')}</p>
-        <p><strong>📧 {$tr('labelEmail')}</strong> <a href='mailto:{$organizerEmail}'>{$organizerEmail}</a></p>
+        {$this->getOrganizerContactHtml($language, $organizerEmail)}
 
         <p>{$tr('eventCancelled.apology')}</p>
 
@@ -419,14 +446,16 @@ class EmailService {
     $textContent .= "{$tr('eventCancelled.plannedDate')} {$dateAtTime}\n";
     $textContent .= "{$tr('labelLocation')} {$eventData['address']}, {$eventData['city']}, {$eventData['country']}\n\n";
     $textContent .= "{$tr('eventCancelled.organizerMessage')}\n{$deletionMessage}\n\n";
-    $textContent .= "{$tr('contactOrganizer')} {$organizerEmail}\n\n";
+    if ($organizerEmail) {
+      $textContent .= "{$tr('contactOrganizer')} {$organizerEmail}\n\n";
+    }
     $textContent .= $tr('signature') . "\n" . $tr('team');
 
     return $this->sendEmail($to, $toName, $subject, $htmlContent, $textContent);
   }
 
   /**
-   * Envoyer un email aux administrateurs
+   * Envoyer un email aux administrateurs ($message : texte brut, sans HTML)
    */
   public function sendEmailToAdmins(string $subject, string $message): bool {
     $admins = $this->userRepository->getAllAdmins();
@@ -436,13 +465,14 @@ class EmailService {
       return false;
     }
 
+    $messageHtml = nl2br($this->escape($message));
     $success = true;
     foreach ($admins as $admin) {
       $htmlContent = "
         <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
           <h2 style='color: #1a3a52;'>Notification Administrateur</h2>
           <div style='background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;'>
-            {$message}
+            {$messageHtml}
           </div>
           <p style='margin-top: 30px;'>L'équipe MemoriaEventia</p>
         </div>
@@ -466,8 +496,8 @@ class EmailService {
     $message = "Une nouvelle demande de modification d'événement a été soumise :\n\n";
     $message .= "Événement : {$eventData['title']}\n";
     $message .= "Créateur : {$userData['name']} ({$userData['email']})\n";
-    $message .= "Ancienne date : {$eventData['old_date']} à {$eventData['old_time']}\n";
-    $message .= "Nouvelle date : {$eventData['new_date']} à {$eventData['new_time']}\n\n";
+    $message .= "Ancienne date : {$this->formatDateTime('fr', $eventData['old_date'], $eventData['old_time'])}\n";
+    $message .= "Nouvelle date : {$this->formatDateTime('fr', $eventData['new_date'], $eventData['new_time'])}\n\n";
     if (!empty($eventData['new_description'])) {
       $message .= "La description est également modifiée.\n\n";
       $message .= "Ancienne description :\n---\n{$eventData['old_description']}\n---\n\n";
@@ -487,7 +517,7 @@ class EmailService {
     $message = "Une nouvelle demande de suppression d'événement a été soumise :\n\n";
     $message .= "Événement : {$eventData['title']}\n";
     $message .= "Créateur : {$userData['name']} ({$userData['email']})\n";
-    $message .= "Date : {$eventData['date']} à {$eventData['time']}\n\n";
+    $message .= "Date : {$this->formatDateTime('fr', $eventData['date'], $eventData['time'])}\n\n";
     $message .= "Message de l'organisateur :\n";
     $message .= "---\n";
     $message .= $deletionMessage . "\n";
@@ -506,6 +536,7 @@ class EmailService {
 
     // Textes dans la langue du destinataire
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
+    $safe = fn($value) => $this->escape($value);
 
     $subject = '🔐 ' . $tr('passwordReset.subject');
     $duration = $tr('passwordReset.minutes', ['count' => 10]);
@@ -513,7 +544,7 @@ class EmailService {
     $htmlContent = "
       <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
         <h2 style='color: #1a3a52;'>🔐 {$tr('passwordReset.title')}</h2>
-        <p>{$tr('greeting', ['name' => "<strong>{$toName}</strong>"])}</p>
+        <p>{$tr('greeting', ['name' => "<strong>{$safe($toName)}</strong>"])}</p>
         <p>{$tr('passwordReset.intro')}</p>
 
         <div style='background-color: #f8f9fa; padding: 30px; border-radius: 8px; margin: 20px 0; text-align: center;'>

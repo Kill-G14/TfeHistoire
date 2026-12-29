@@ -54,6 +54,21 @@ switch ($request['action']) {
       break;
     }
 
+    // RATE LIMITING : chaque calcul consomme le quota de la clé OpenRouteService
+    $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    $checkLimit = \App\Utils\RateLimiter::check('route', $ip);
+    if (!$checkLimit['allowed']) {
+      $response = [
+        'success' => false,
+        'message' => $checkLimit['message'] ?? 'Trop de tentatives'
+      ];
+      break;
+    }
+    \App\Utils\RateLimiter::recordAttempt('route', $ip);
+
+    // Le détail technique d'une erreur va dans les logs, pas dans la réponse
+    $unavailableMessage = 'Impossible de calculer cet itinéraire pour le moment';
+
     // Construire l'URL de l'API OpenRouteService
     $url = \App\Utils\EnvLoader::get('OPENROUTE_BASE_URL') . '/directions/driving-car/geojson';
 
@@ -86,20 +101,19 @@ switch ($request['action']) {
 
     // Vérifier les erreurs
     if ($curlError) {
+      \App\Utils\Logger::error('OpenRouteService connection error', ['error' => $curlError]);
       $response = [
         'success' => false,
-        'message' => 'Erreur de connexion à OpenRouteService: ' . $curlError
+        'message' => $unavailableMessage
       ];
       break;
     }
 
     if ($httpCode !== 200) {
-      // Ajouter plus de détails sur l'erreur
-      $errorData = json_decode($result, true);
-      $errorMsg = isset($errorData['error']) ? $errorData['error']['message'] : 'Code HTTP: ' . $httpCode;
+      \App\Utils\Logger::error('OpenRouteService error', ['status' => $httpCode, 'body' => $result]);
       $response = [
         'success' => false,
-        'message' => 'Erreur OpenRouteService: ' . $errorMsg
+        'message' => $unavailableMessage
       ];
       break;
     }
@@ -108,9 +122,10 @@ switch ($request['action']) {
     $routeData = json_decode($result, true);
 
     if (!$routeData || !isset($routeData['features'])) {
+      \App\Utils\Logger::error('Invalid OpenRouteService response');
       $response = [
         'success' => false,
-        'message' => 'Réponse invalide de OpenRouteService'
+        'message' => $unavailableMessage
       ];
       break;
     }

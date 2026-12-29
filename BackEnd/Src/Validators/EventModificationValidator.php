@@ -50,8 +50,10 @@ class EventModificationValidator {
     // Validation de la description (mêmes règles qu'à la création, voir EventValidator)
     if (Helpers::isEmpty($description)) {
       $errors[] = 'La description est obligatoire';
-    } elseif (strlen($description) < 10) {
+    } elseif (mb_strlen($description) < 10) {
       $errors[] = 'La description doit contenir au moins 10 caractères';
+    } elseif (mb_strlen($description) > EventValidator::MAX_LENGTHS['description']) {
+      $errors[] = 'La description ne peut pas dépasser ' . EventValidator::MAX_LENGTHS['description'] . ' caractères';
     } elseif (Helpers::containsHtml($description)) {
       $errors[] = 'La description ne peut pas contenir de code HTML ou de balises';
     }

@@ -1,23 +1,22 @@
+const TOKEN_KEY = "memoriaeventia_admin_token";
+
 // Utilitaires pour la gestion du stockage local
 export const storage = {
   // Récupérer le token admin
   getToken() {
-    return localStorage.getItem("memoriaeventia_admin_token");
+    return localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY);
   },
 
-  // Sauvegarder le token admin
-  setToken(token) {
-    localStorage.setItem("memoriaeventia_admin_token", token);
+  // Sauvegarder le token admin : sans « Se souvenir de moi », il disparaît à la fermeture de l'onglet
+  setToken(token, remember) {
+    this.removeToken();
+    (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
   },
 
   // Supprimer le token admin
   removeToken() {
-    localStorage.removeItem("memoriaeventia_admin_token");
-  },
-
-  // Vérifier si un token existe
-  hasToken() {
-    return !!this.getToken();
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
   },
 };
 
@@ -169,8 +168,8 @@ export const helpers = {
     });
   },
 
-  // Afficher une modale avec champ de saisie (prompt)
-  showPrompt(title, message, placeholder = "", defaultValue = "") {
+  // Afficher une modale avec champ de saisie (prompt). Renvoie null si l'action est annulée
+  showPrompt(title, message, placeholder = "", required = true) {
     return new Promise((resolve) => {
       // Supprimer les modales existantes
       $("#promptModal").remove();
@@ -189,7 +188,7 @@ export const helpers = {
               </div>
               <div class="modal-body">
                 <p>${message}</p>
-                <textarea class="form-control" id="promptInput" rows="3" placeholder="${placeholder}">${defaultValue}</textarea>
+                <textarea class="form-control" id="promptInput" rows="3" placeholder="${placeholder}"></textarea>
               </div>
               <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Annuler</button>
@@ -205,7 +204,7 @@ export const helpers = {
       // Gérer la confirmation
       modal.find("#promptConfirmBtn").on("click", function () {
         const value = modal.find("#promptInput").val().trim();
-        if (value) {
+        if (value || !required) {
           modal.data("confirmed", true);
           modal.data("value", value);
           modal.modal("hide");

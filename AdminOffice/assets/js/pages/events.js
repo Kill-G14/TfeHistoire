@@ -28,15 +28,6 @@ const sortDeletions = createTableSort(
   { values: { reservations_count: (del) => Number(del.reservations_count) } },
 );
 
-// Vérifier l'authentification
-async function checkAuth() {
-  const token = storage.getToken();
-  if (!token) {
-    window.location.href = "login.html";
-    return;
-  }
-}
-
 // Charger tous les événements
 async function loadEvents() {
   const token = storage.getToken();
@@ -149,13 +140,13 @@ function renderPendingEvent(event) {
         <p class="pending-event-description">${helpers.escapeHtml(event.description)}</p>
       </div>
       <div class="pending-event-actions">
-        <button class="btn btn-sm btn-success" onclick="window.approveEvent(${event.id})">
+        <button class="btn btn-sm btn-success admin-only" onclick="window.approveEvent(${event.id})">
           <i class="fas fa-check fa-fw"></i> Approuver
         </button>
-        <button class="btn btn-sm btn-outline-secondary" onclick="window.rejectEvent(${event.id})">
+        <button class="btn btn-sm btn-outline-secondary admin-only" onclick="window.rejectEvent(${event.id})">
           <i class="fas fa-times fa-fw"></i> Rejeter
         </button>
-        <button class="btn btn-sm btn-outline-danger" onclick="window.deleteEvent(${event.id})">
+        <button class="btn btn-sm btn-outline-danger admin-only" onclick="window.deleteEvent(${event.id})">
           <i class="fas fa-trash fa-fw"></i> Supprimer
         </button>
       </div>
@@ -194,7 +185,7 @@ function renderApprovedEvents() {
       <td>${helpers.escapeHtml(event.city)}</td>
       <td><span class="badge badge-info">${helpers.escapeHtml(event.category)}</span></td>
       <td>
-        <button class="btn btn-sm btn-danger" onclick="window.deleteEvent(${event.id})">
+        <button class="btn btn-sm btn-danger admin-only" onclick="window.deleteEvent(${event.id})">
           <i class="fas fa-trash"></i> Supprimer
         </button>
       </td>
@@ -237,16 +228,16 @@ function renderAllEvents() {
         ${
           event.is_pending
             ? `
-          <button class="btn btn-sm btn-success" onclick="window.approveEvent(${event.id})">
+          <button class="btn btn-sm btn-success admin-only" onclick="window.approveEvent(${event.id})">
             <i class="fas fa-check"></i> Approuver
           </button>
-          <button class="btn btn-sm btn-warning" onclick="window.rejectEvent(${event.id})">
+          <button class="btn btn-sm btn-warning admin-only" onclick="window.rejectEvent(${event.id})">
             <i class="fas fa-times"></i> Rejeter
           </button>
         `
             : ""
         }
-        <button class="btn btn-sm btn-danger" onclick="window.deleteEvent(${event.id})">
+        <button class="btn btn-sm btn-danger admin-only" onclick="window.deleteEvent(${event.id})">
           <i class="fas fa-trash"></i> Supprimer
         </button>
       </td>
@@ -488,10 +479,10 @@ function renderModifications(modifications) {
         <button class="btn btn-sm btn-primary" onclick="window.compareModification(${mod.id})">
           <i class="fas fa-exchange-alt"></i> Comparer
         </button>
-        <button class="btn btn-sm btn-success" onclick="window.approveModification(${mod.id})">
+        <button class="btn btn-sm btn-success admin-only" onclick="window.approveModification(${mod.id})">
           <i class="fas fa-check"></i> Approuver
         </button>
-        <button class="btn btn-sm btn-danger" onclick="window.rejectModification(${mod.id})">
+        <button class="btn btn-sm btn-danger admin-only" onclick="window.rejectModification(${mod.id})">
           <i class="fas fa-times"></i> Rejeter
         </button>
       </td>
@@ -600,10 +591,10 @@ function renderDeletions(deletions) {
       <td><span class="badge badge-warning">${del.reservations_count || 0}</span></td>
       <td>${helpers.formatDate(del.deletion_requested_at)}</td>
       <td>
-        <button class="btn btn-sm btn-success" onclick="window.approveDeletion(${del.id})">
+        <button class="btn btn-sm btn-success admin-only" onclick="window.approveDeletion(${del.id})">
           <i class="fas fa-check"></i> Approuver
         </button>
-        <button class="btn btn-sm btn-danger" onclick="window.rejectDeletion(${del.id})">
+        <button class="btn btn-sm btn-danger admin-only" onclick="window.rejectDeletion(${del.id})">
           <i class="fas fa-times"></i> Rejeter
         </button>
       </td>
@@ -640,6 +631,7 @@ window.approveDeletion = async function (eventId) {
     "Approuver la suppression",
     `Êtes-vous sûr de vouloir approuver la suppression de l'événement "${helpers.escapeHtml(deletion.title)}" ?<br><br>Vous pouvez ajouter un message supplémentaire qui sera envoyé aux participants (optionnel) :`,
     "Message administrateur (optionnel)...",
+    false,
   );
 
   if (adminMessage === null) return; // Annulé
@@ -697,7 +689,7 @@ window.rejectDeletion = async function (eventId) {
 
 // Initialisation
 async function init() {
-  await checkAuth();
+  if (!(await auth.requireAuth())) return;
   await loadEvents();
   await loadModifications();
   await loadDeletions();
@@ -739,9 +731,12 @@ async function init() {
   setInterval(async () => {
     if (isPolling) return; // évite les appels qui se chevauchent si le réseau est lent
     isPolling = true;
-    await loadEvents();
-    await loadModifications();
-    await loadDeletions();
+    // Session expirée pendant que la page est ouverte : retour à la connexion
+    if (await auth.requireAuth()) {
+      await loadEvents();
+      await loadModifications();
+      await loadDeletions();
+    }
     isPolling = false;
   }, 20000);
 }

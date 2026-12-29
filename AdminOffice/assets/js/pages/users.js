@@ -17,15 +17,6 @@ const sortUsers = createTableSort("usersList", renderUsers, {
   },
 });
 
-// Vérifier l'authentification
-async function checkAuth() {
-  const token = storage.getToken();
-  if (!token) {
-    window.location.href = "login.html";
-    return;
-  }
-}
-
 // Charger tous les utilisateurs
 async function loadUsers() {
   const token = storage.getToken();
@@ -279,7 +270,7 @@ window.deleteUser = async function (userId) {
 
 // Initialisation
 async function init() {
-  await checkAuth();
+  if (!(await auth.requireAuth(true))) return;
   await loadUsers();
 
   // Event listener pour la déconnexion

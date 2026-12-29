@@ -23,7 +23,6 @@ let userPosition = null;
 let events = [];
 let eventMarkers = [];
 let routeLayer = null;
-let currentRoute = null;
 let unsubscribe = null;
 // Vrai quand l'utilisateur demande à voir tous les événements malgré le rayon de distance
 let showAllDistances = false;
@@ -76,8 +75,11 @@ export async function unmount() {
   events = [];
   eventMarkers = [];
   routeLayer = null;
-  currentRoute = null;
   showAllDistances = false;
+
+  // Nettoyer les fonctions globales
+  delete window.showRoute;
+  delete window.showEventDetailFromMap;
 }
 
 // Initialiser la carte Leaflet
@@ -91,8 +93,10 @@ async function initMap() {
   try {
     await loadLeaflet();
   } catch (error) {
+    // Sans carte, la liste et les distances restent utilisables
     helpers.showToast(t("map.loadMapError"), "error");
-    return false;
+    getUserLocation();
+    return;
   }
 
   // Créer la carte
@@ -128,25 +132,10 @@ function getUserLocation() {
 
   navigator.geolocation.getCurrentPosition(
     (position) => {
-      // La vue a pu être quittée avant la réponse du navigateur (carte déjà détruite)
-      if (!map) return;
+      // La vue a pu être quittée avant la réponse du navigateur
+      if (!document.getElementById("map")) return;
 
-      userPosition = {
-        lat: position.coords.latitude,
-        lng: position.coords.longitude,
-      };
-
-      // Centrer la carte sur l'utilisateur
-      map.setView([userPosition.lat, userPosition.lng], 7);
-
-      // Ajouter un marqueur pour l'utilisateur
-      addUserMarker();
-
-      // Recalculer les distances
-      if (events.length > 0) {
-        updateEventDistances();
-        renderEventsList();
-      }
+      applyUserPosition(position.coords.latitude, position.coords.longitude, 7);
 
       if (statusElement) {
         statusElement.textContent = t("map.positionFound");
@@ -171,7 +160,7 @@ function getUserLocation() {
 function applyUserPosition(latitude, longitude, zoom) {
   userPosition = { lat: latitude, lng: longitude };
 
-  map.setView([latitude, longitude], zoom);
+  map?.setView([latitude, longitude], zoom);
   addUserMarker();
 
   if (events.length > 0) {
@@ -329,6 +318,8 @@ function updateEventDistances() {
 
 // Ajouter les marqueurs d'événements
 function addEventMarkers() {
+  if (!map) return;
+
   // Supprimer les anciens marqueurs
   eventMarkers.forEach((marker) => map.removeLayer(marker));
   eventMarkers = [];
@@ -520,6 +511,11 @@ function zoomToEvent(eventId) {
   const event = events.find((e) => e.id === eventId);
   if (!event || !event.latitude || !event.longitude) return;
 
+  if (!map) {
+    helpers.showToast(t("map.loadMapError"), "error");
+    return;
+  }
+
   map.setView([parseFloat(event.latitude), parseFloat(event.longitude)], 12);
 
   // Ouvrir la popup du marqueur
@@ -533,6 +529,11 @@ function zoomToEvent(eventId) {
 
 // Afficher l'itinéraire vers un événement
 async function showRoute(eventId) {
+  if (!map) {
+    helpers.showToast(t("map.loadMapError"), "error");
+    return;
+  }
+
   if (!userPosition) {
     helpers.showToast(t("map.userPositionUnavailable"), "error");
     return;
@@ -706,7 +707,7 @@ function attachEventListeners() {
   if (centerBtn) {
     centerBtn.addEventListener("click", () => {
       if (userPosition) {
-        map.setView([userPosition.lat, userPosition.lng], 7);
+        map?.setView([userPosition.lat, userPosition.lng], 7);
       } else {
         getUserLocation();
       }

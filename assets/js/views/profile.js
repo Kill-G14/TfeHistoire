@@ -39,7 +39,8 @@ let favoriteEvents = [];
 let createdEvents = [];
 let userReservations = [];
 
-// Désabonnement des mises à jour de modération (voir utils/moderationWatcher.js)
+// Désabonnements des mises à jour de favoris et de modération (voir utils/moderationWatcher.js)
+let unsubscribeFavorites = null;
 let unsubscribeMyEvents = null;
 
 // Fonction mount (appelée lors du chargement de la vue)
@@ -84,18 +85,19 @@ export async function mount(container, params) {
     activateSection(requestedSection);
   }
 
+  // Avant le chargement : si la page est quittée entre-temps, unmount peut se désabonner
+  // Écouter les changements de favoris
+  unsubscribeFavorites = appState.subscribe("favorites", loadFavorites);
+
+  // Réafficher les événements créés quand un admin les approuve ou les rejette (sans F5)
+  unsubscribeMyEvents = appState.subscribe("myEvents", displayMyEventsUpdate);
+
   // Charger et afficher les données utilisateur
   await Promise.all([
     loadFavorites(),
     loadCreatedEvents(),
     loadReservations(),
   ]);
-
-  // Écouter les changements de favoris
-  appState.subscribe("favorites", loadFavorites);
-
-  // Réafficher les événements créés quand un admin les approuve ou les rejette (sans F5)
-  unsubscribeMyEvents = appState.subscribe("myEvents", displayMyEventsUpdate);
 
   // Rendre les fonctions globales pour les onclick
   window.openModifyEventModal = openModifyEventModal;
@@ -218,7 +220,7 @@ function openModifyEventModal(eventId) {
               </div>
               <div class="mb-3">
                 <label for="modifyDescription" class="form-label">${t("profile.modify.description")}</label>
-                <textarea class="form-control" id="modifyDescription" rows="8" minlength="10" required></textarea>
+                <textarea class="form-control" id="modifyDescription" rows="8" minlength="10" maxlength="5000" required></textarea>
                 <div class="form-text">${t("profile.minChars", { min: 10 })}</div>
               </div>
             </form>
@@ -337,6 +339,7 @@ function openDeleteEventModal(eventId, eventTitle) {
                 class="form-control"
                 id="deletionMessage"
                 rows="5"
+                maxlength="2000"
                 required
                 aria-describedby="deletionMessageHelp deletionMessageError"
                 placeholder="${t("profile.delete.messagePlaceholder")}"></textarea>
@@ -428,6 +431,11 @@ async function handleDeleteEvent(modal) {
 
 // Fonction unmount (appelée avant de quitter la vue)
 export async function unmount() {
+  if (unsubscribeFavorites) {
+    unsubscribeFavorites();
+    unsubscribeFavorites = null;
+  }
+
   if (unsubscribeMyEvents) {
     unsubscribeMyEvents();
     unsubscribeMyEvents = null;
@@ -576,12 +584,13 @@ function displayUserInfo() {
     userEmailEl.textContent = user.email || "";
   }
 
-  // Mettre à jour le compteur de favoris
-  const favorites = appState.get("favorites") || [];
-  const statFavorites = document.getElementById("statFavorites");
-  if (statFavorites) {
-    statFavorites.textContent = favorites.length;
-  }
+  updateStat("statFavorites", (appState.get("favorites") || []).length);
+}
+
+// Mettre à jour un compteur en haut du profil
+function updateStat(elementId, count) {
+  const element = document.getElementById(elementId);
+  if (element) element.textContent = count;
 }
 
 // Charger les événements créés par l'utilisateur
@@ -607,14 +616,11 @@ async function loadCreatedEvents() {
   if (result.success && result.data && result.data.length > 0) {
     createdEvents = result.data;
     displayCreatedEvents(createdEvents);
-
-    // Mettre à jour le compteur
-    const statEvents = document.getElementById("statEvents");
-    if (statEvents) {
-      statEvents.textContent = createdEvents.length;
-    }
+    updateStat("statEvents", createdEvents.length);
   } else {
     // Aucun événement créé
+    createdEvents = [];
+    updateStat("statEvents", 0);
     eventsContainer.innerHTML = `
       <div class="empty-state-small">
         <i class="bi bi-calendar-x text-muted fs-1 mb-2"></i>
@@ -636,8 +642,7 @@ function displayMyEventsUpdate(myEvents) {
 
   createdEvents = myEvents;
   displayCreatedEvents(createdEvents);
-  const statEvents = document.getElementById("statEvents");
-  if (statEvents) statEvents.textContent = createdEvents.length;
+  updateStat("statEvents", createdEvents.length);
 }
 
 // Bandeau image en haut des cartes du profil : miniature, catégorie et badge optionnel (statut)
@@ -778,8 +783,11 @@ async function loadFavorites() {
     const transformedEvents = helpers.transformEvents(result.data);
     favoriteEvents = transformedEvents; // Stocker pour les détails
     displayFavorites(transformedEvents);
+    updateStat("statFavorites", transformedEvents.length);
   } else {
     // Aucun favori
+    favoriteEvents = [];
+    updateStat("statFavorites", 0);
     favoritesContainer.innerHTML = `
       <div class="empty-state-small">
         <i class="bi bi-heart text-muted fs-1 mb-2"></i>
@@ -866,12 +874,14 @@ window.removeFavoriteFromProfile = async function (eventId, btnElement) {
   if (result.success) {
     helpers.showToast(t("eventCard.favoriteRemoved"), "success");
 
-    // Mettre à jour le state
-    const userFavorites = appState.get("favorites") || [];
-    const updatedFavorites = userFavorites.filter(
-      (fav) => fav.event_id != eventId,
-    );
-    appState.set("favorites", updatedFavorites);
+    // Mettre à jour le state : la liste se recharge d'elle-même (voir l'abonnement dans mount)
+    const updateFavorites = () => {
+      const userFavorites = appState.get("favorites") || [];
+      appState.set(
+        "favorites",
+        userFavorites.filter((fav) => fav.event_id != eventId),
+      );
+    };
 
     // Animation de suppression de la carte
     const card = document.getElementById(`favorite-card-${eventId}`);
@@ -880,13 +890,9 @@ window.removeFavoriteFromProfile = async function (eventId, btnElement) {
       card.style.opacity = "0";
       card.style.transform = "scale(0.8)";
 
-      setTimeout(() => {
-        // Recharger l'affichage après l'animation
-        loadFavorites();
-      }, 300);
+      setTimeout(updateFavorites, 300);
     } else {
-      // Si la carte n'existe pas, juste recharger
-      loadFavorites();
+      updateFavorites();
     }
   } else {
     helpers.showToast(result.message || t("common.error"), "error");

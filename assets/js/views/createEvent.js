@@ -70,6 +70,9 @@ export async function mount(container, params) {
   const countrySelect = document.getElementById("country");
   populateCountrySelect(countrySelect);
 
+  // Le serveur refuse les dates passées (format AAAA-MM-JJ, heure locale)
+  document.getElementById("date").min = new Date().toLocaleDateString("sv-SE");
+
   // Attacher les événements
   attachEventListeners();
 

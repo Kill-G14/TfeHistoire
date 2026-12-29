@@ -10,6 +10,9 @@ use App\Models\ModelsDTO\EventModificationDTO;
 use App\Validators\EventModificationValidator;
 
 class EventModificationService {
+  // Message d'excuse envoyé aux participants
+  private const MAX_MESSAGE_LENGTH = 2000;
+
   private EventRepository $eventRepository;
   private EventModificationRepository $modificationRepository;
   private UserRepository $userRepository;
@@ -170,7 +173,7 @@ class EventModificationService {
     // Récupérer les utilisateurs ayant des réservations
     $users = $this->eventRepository->getUsersWithReservations($modification->event_id);
 
-    // Récupérer l'email de l'organisateur
+    // Récupérer l'email de l'organisateur (null si son compte a été supprimé)
     $organizer = $this->userRepository->getUserById($event->user_id);
 
     // Envoyer un email à tous les utilisateurs ayant réservé
@@ -185,7 +188,7 @@ class EventModificationService {
           'new_date' => $modification->new_date,
           'new_time' => $modification->new_time
         ],
-        $organizer->email,
+        $organizer->email ?? null,
         $user['language'] ?? 'fr'
       );
     }
@@ -241,6 +244,10 @@ class EventModificationService {
       return ['success' => false, 'message' => 'Le message d\'excuse est obligatoire'];
     }
 
+    if (mb_strlen($deletionMessage) > self::MAX_MESSAGE_LENGTH) {
+      return ['success' => false, 'message' => 'Le message ne peut pas dépasser ' . self::MAX_MESSAGE_LENGTH . ' caractères'];
+    }
+
     if (\App\Utils\Helpers::containsHtml($deletionMessage)) {
       return ['success' => false, 'message' => 'Le message ne peut pas contenir de code HTML ou de balises'];
     }
@@ -294,11 +301,11 @@ class EventModificationService {
     // Récupérer les utilisateurs ayant des réservations
     $users = $this->eventRepository->getUsersWithReservations($eventId);
 
-    // Récupérer l'organisateur
+    // Récupérer l'organisateur (null si son compte a été supprimé)
     $organizer = $this->userRepository->getUserById($event->user_id);
 
     // Message final (celui de l'organisateur + celui de l'admin si fourni)
-    $finalMessage = $event->deletion_message;
+    $finalMessage = (string) $event->deletion_message;
     if ($adminMessage) {
       $finalMessage .= "\n\nNote de l'administration :\n" . $adminMessage;
     }
@@ -317,7 +324,7 @@ class EventModificationService {
           'country' => $event->country
         ],
         $finalMessage,
-        $organizer->email,
+        $organizer->email ?? null,
         $user['language'] ?? 'fr'
       );
     }
@@ -326,7 +333,7 @@ class EventModificationService {
     $adminSubject = 'Confirmation de suppression d\'événement : ' . $event->title;
     $adminMessage = "L'événement suivant a été supprimé et les notifications ont été envoyées :\n\n";
     $adminMessage .= "Événement : {$event->title}\n";
-    $adminMessage .= "Créateur : {$organizer->name} ({$organizer->email})\n";
+    $adminMessage .= 'Créateur : ' . ($organizer ? "{$organizer->name} ({$organizer->email})" : 'compte supprimé') . "\n";
     $adminMessage .= "Nombre de participants notifiés : " . count($users);
     $this->emailService->sendEmailToAdmins($adminSubject, $adminMessage);
 

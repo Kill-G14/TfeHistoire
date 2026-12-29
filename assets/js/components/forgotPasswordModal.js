@@ -1,6 +1,9 @@
 import { config } from "../config.js";
 import { helpers } from "../utils/helpers.js";
-import { openResetPasswordModal } from "./resetPasswordModal.js";
+import {
+  initResetPasswordModal,
+  openResetPasswordModal,
+} from "./resetPasswordModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
 import { t, getLanguage } from "../utils/i18n.js";
 
@@ -31,9 +34,18 @@ export async function initForgotPasswordModal() {
 }
 
 /**
+ * Démarrer la réinitialisation depuis n'importe quelle page, visiteur déconnecté compris
+ */
+export async function startForgotPassword() {
+  await initForgotPasswordModal();
+  await initResetPasswordModal();
+  openForgotPasswordModal();
+}
+
+/**
  * Ouvrir la modal de mot de passe oublié
  */
-export function openForgotPasswordModal() {
+function openForgotPasswordModal() {
   const modal = document.getElementById("forgotPasswordModal");
   if (!modal) return;
 
@@ -115,7 +127,7 @@ async function handleSendCode() {
 
     if (data.success) {
       // Le message de succès est un toast : l'alerte disparaît avec le modal
-      helpers.showToast(data.message, "success");
+      helpers.showToast(t("resetPassword.codeSent"), "success");
 
       // Retirer le focus pour éviter les warnings aria-hidden
       if (document.activeElement) {

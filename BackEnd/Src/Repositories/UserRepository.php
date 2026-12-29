@@ -39,8 +39,20 @@ class UserRepository {
     return $user ?: null;
   }
 
+  // La colonne email est unique, comptes supprimés compris : libérer l'adresse
+  // d'un compte supprimé pour qu'elle puisse être réutilisée
+  private function releaseDeletedEmail(string $email): void {
+    $query = "UPDATE users SET email = CONCAT('deleted-', id, '@invalid')
+              WHERE email = :email AND is_deleted = TRUE";
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->bindParam(':email', $email);
+    $stmt->execute();
+  }
+
   // Créer un nouvel utilisateur
   public function createUser(string $email, string $password, string $name, string $language = 'fr'): ?int {
+    $this->releaseDeletedEmail($email);
+
     $query = "INSERT INTO users (email, password, name, language, created_at, updated_at)
               VALUES (:email, :password, :name, :language, NOW(), NOW())";
     $stmt = $this->getPdo()->prepare($query);
@@ -78,6 +90,8 @@ class UserRepository {
 
   // Mettre à jour le nom et l'email d'un utilisateur (admin)
   public function updateUserInfo(int $id, string $name, string $email): bool {
+    $this->releaseDeletedEmail($email);
+
     $query = "UPDATE users SET name = :name, email = :email, updated_at = NOW()
               WHERE id = :id AND is_deleted = FALSE";
     $stmt = $this->getPdo()->prepare($query);

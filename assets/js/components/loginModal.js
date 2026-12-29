@@ -14,7 +14,7 @@ import {
   setFieldValid,
   validateField,
 } from "../validators/formValidator.js";
-import { openForgotPasswordModal } from "./forgotPasswordModal.js";
+import { startForgotPassword } from "./forgotPasswordModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
 import { t } from "../utils/i18n.js";
 
@@ -220,7 +220,7 @@ function attachForgotPasswordEvents() {
     }
 
     // Fermer la modal de login puis ouvrir celle du mot de passe oublié
-    helpers.closeModalThen(modalInstance, openForgotPasswordModal);
+    helpers.closeModalThen(modalInstance, startForgotPassword);
   });
 }
 

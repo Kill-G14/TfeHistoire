@@ -249,16 +249,19 @@ class EventRepository {
   public function searchEvents(string $search): array {
     $searchTerm = '%' . $search . '%';
     $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
-              WHERE (title LIKE :search 
-              OR description LIKE :search 
-              OR country LIKE :search 
-              OR city LIKE :search 
-              OR category LIKE :search)
+              WHERE (title LIKE :search_title
+              OR description LIKE :search_description
+              OR country LIKE :search_country
+              OR city LIKE :search_city
+              OR category LIKE :search_category)
               AND is_deleted = FALSE AND is_approved = TRUE
               ORDER BY date ASC";
 
     $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':search', $searchTerm);
+    // Un même paramètre nommé ne peut pas servir plusieurs fois (requêtes préparées natives)
+    foreach (['title', 'description', 'country', 'city', 'category'] as $field) {
+      $stmt->bindValue(':search_' . $field, $searchTerm);
+    }
     $stmt->execute();
     $stmt->setFetchMode(PDO::FETCH_CLASS, Event::class);
     return $stmt->fetchAll();

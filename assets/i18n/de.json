@@ -16,6 +16,10 @@
   "seo": {
     "defaultDescription": "Entdecken Sie historische Veranstaltungen in ganz Europa"
   },
+  "pageError": {
+    "message": "Diese Seite konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "reload": "Seite neu laden"
+  },
   "notFound": {
     "message": "Seite nicht gefunden",
     "backHome": "Zurück zur Startseite"
@@ -136,7 +140,7 @@
     "emailRequired": "Bitte geben Sie Ihre E-Mail-Adresse ein"
   },
   "resetPassword": {
-    "codeSent": "Ein 6-stelliger Code wurde an Ihre E-Mail-Adresse gesendet.",
+    "codeSent": "Falls ein Konto mit dieser Adresse existiert, wurde soeben ein 6-stelliger Code dorthin gesendet.",
     "codeExpires": "Der Code läuft in 10 Minuten ab",
     "codeLabel": "Code zum Zurücksetzen",
     "codeInvalid": "Der Code muss 6 Ziffern enthalten",
