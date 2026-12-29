@@ -70,12 +70,9 @@ export class Router {
     // Trouver la route correspondante
     const route = this.matchRoute(path);
 
-    if (route) {
-      // Démonter la vue précédente
-      if (this.currentView && this.currentView.unmount) {
-        await this.currentView.unmount();
-      }
+    await this.unmountCurrentView();
 
+    if (route) {
       // Ajouter classe de chargement
       this.appElement.classList.add("loading");
 
@@ -97,14 +94,28 @@ export class Router {
         // Toujours repartir en haut de page (les vues n'ont plus à le faire)
         window.scrollTo(0, 0);
       } catch (error) {
-        this.show404();
+        console.error(error);
+        this.showError();
       } finally {
         // Retirer classe de chargement
         this.appElement.classList.remove("loading");
       }
     } else {
       // Route 404
+      this.updateMetadata({ title: "404 - MemoriaEventia", noindex: true });
       this.show404();
+    }
+  }
+
+  // Démonter la vue précédente (une erreur à ce moment ne doit pas bloquer la navigation)
+  async unmountCurrentView() {
+    const previousView = this.currentView;
+    this.currentView = null;
+
+    try {
+      await previousView?.unmount?.();
+    } catch (error) {
+      console.error(error);
     }
   }
 
@@ -172,6 +183,17 @@ export class Router {
         <h1 class="display-1">404</h1>
         <p class="lead">${t("notFound.message")}</p>
         <a href="./" data-link class="btn btn-primary">${t("notFound.backHome")}</a>
+      </div>
+    `;
+  }
+
+  // Page existante mais impossible à afficher (réseau coupé, erreur dans la vue)
+  showError() {
+    this.appElement.innerHTML = `
+      <div class="container text-center py-5" role="alert">
+        <i class="bi bi-exclamation-triangle fs-1 mb-3 d-block text-primary" aria-hidden="true"></i>
+        <p class="lead">${t("pageError.message")}</p>
+        <button type="button" class="btn btn-primary" onclick="window.location.reload()">${t("pageError.reload")}</button>
       </div>
     `;
   }

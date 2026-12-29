@@ -4,6 +4,7 @@
 import { t } from "./i18n.js";
 
 const DEFAULT_TITLE = "MemoriaEventia";
+const DEFAULT_IMAGE = "assets/images/MemoriaEventiaShare-1200x630.png";
 
 // Retrouve une balise <meta> ou la crée si elle n'existe pas encore
 function getMetaTag(attribute, name) {
@@ -44,10 +45,10 @@ export function setPageMetadata(meta = {}) {
   getMetaTag("property", "og:description").content = description;
   getMetaTag("property", "og:url").content = pageUrl;
 
-  const image = toAbsoluteUrl(meta.image);
-  if (image) {
-    getMetaTag("property", "og:image").content = image;
-  }
+  // Sans image propre à la page, revenir à celle du site (sinon celle de l'événement précédent resterait)
+  getMetaTag("property", "og:image").content = toAbsoluteUrl(
+    meta.image || DEFAULT_IMAGE,
+  );
 
   // Lien canonique : une seule adresse de référence par page
   let canonical = document.head.querySelector('link[rel="canonical"]');

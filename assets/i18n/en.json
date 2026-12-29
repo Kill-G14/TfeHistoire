@@ -16,6 +16,10 @@
   "seo": {
     "defaultDescription": "Discover historical events across Europe"
   },
+  "pageError": {
+    "message": "This page could not be loaded. Check your connection and try again.",
+    "reload": "Reload the page"
+  },
   "notFound": {
     "message": "Page not found",
     "backHome": "Back to home"
@@ -136,7 +140,7 @@
     "emailRequired": "Please enter your email address"
   },
   "resetPassword": {
-    "codeSent": "A 6-digit code has been sent to your email address.",
+    "codeSent": "If an account exists for this address, a 6-digit code has just been sent to it.",
     "codeExpires": "The code expires in 10 minutes",
     "codeLabel": "Reset code",
     "codeInvalid": "The code must contain 6 digits",

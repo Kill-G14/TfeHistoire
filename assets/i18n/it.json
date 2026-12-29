@@ -16,6 +16,10 @@
   "seo": {
     "defaultDescription": "Scopri gli eventi storici d'Europa"
   },
+  "pageError": {
+    "message": "Impossibile caricare questa pagina. Controlli la connessione e riprovi.",
+    "reload": "Ricarica la pagina"
+  },
   "notFound": {
     "message": "Pagina non trovata",
     "backHome": "Torna alla home"
@@ -136,7 +140,7 @@
     "emailRequired": "Inserisci il tuo indirizzo email"
   },
   "resetPassword": {
-    "codeSent": "Un codice di 6 cifre è stato inviato al tuo indirizzo email.",
+    "codeSent": "Se esiste un account con questo indirizzo, è appena stato inviato un codice di 6 cifre.",
     "codeExpires": "Il codice scade tra 10 minuti",
     "codeLabel": "Codice di reimpostazione",
     "codeInvalid": "Il codice deve contenere 6 cifre",
