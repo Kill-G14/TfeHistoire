@@ -151,10 +151,10 @@ class UserService {
     }
 
     // Valider le mot de passe (longueur)
-    if (strlen($password) < 6) {
+    if (strlen($password) < 8) {
       return [
         'success' => false,
-        'message' => 'Le mot de passe doit contenir au moins 6 caractères'
+        'message' => 'Le mot de passe doit contenir au moins 8 caractères'
       ];
     }
 

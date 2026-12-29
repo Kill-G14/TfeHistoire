@@ -171,9 +171,9 @@ async function saveCreateUser() {
     return;
   }
 
-  if (!password || password.length < 6) {
+  if (!password || password.length < 8) {
     helpers.showToast(
-      "Le mot de passe doit contenir au moins 6 caractères",
+      "Le mot de passe doit contenir au moins 8 caractères",
       "error",
     );
     return;

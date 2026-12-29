@@ -6,6 +6,7 @@ import { appState } from "../store/appState.js";
 import {
   validateEmail,
   validatePassword,
+  validateExistingPassword,
   validateName,
 } from "../validators/authValidator.js";
 import {
@@ -336,7 +337,7 @@ function validateLoginPassword() {
   return validateField(
     passwordInput,
     errorDiv,
-    validatePassword,
+    validateExistingPassword,
     passwordInput.value,
   );
 }
