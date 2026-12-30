@@ -24,6 +24,7 @@ use App\Services\SessionService;
 use App\Services\UserService;
 use App\Services\EventService;
 use App\Services\EventModificationService;
+use App\Services\EventModerationService;
 use App\Services\EmailService;
 use App\Services\ContactService;
 // Utils
@@ -44,6 +45,7 @@ $sessionService = new SessionService($sessionRepository);
 $eventService = new EventService($eventRepository, $eventValidator);
 $emailService = new EmailService($userRepository);
 $userService = new UserService($userRepository, $sessionService);
+$eventModerationService = new EventModerationService($eventRepository, $userRepository, $emailService);
 $eventModificationService = new EventModificationService(
   $eventRepository,
   $eventModificationRepository,
@@ -101,7 +103,7 @@ switch ($resource) {
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
-            $response = $eventService->approveEvent((int) $request['id']);
+            $response = $eventModerationService->approveEvent((int) $request['id']);
           }
         }
         break;
@@ -114,7 +116,7 @@ switch ($resource) {
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
-            $response = $eventService->rejectEvent((int) $request['id']);
+            $response = $eventModerationService->rejectEvent((int) $request['id']);
           }
         }
         break;
@@ -127,7 +129,7 @@ switch ($resource) {
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
-            $response = $eventService->adminDeleteEvent((int) $request['id']);
+            $response = $eventModerationService->adminDeleteEvent((int) $request['id']);
           }
         }
         break;

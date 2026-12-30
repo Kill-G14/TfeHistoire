@@ -53,6 +53,20 @@ return [
   'eventCancelled.organizerMessage' => 'Message from the organiser:',
   'eventCancelled.apology' => 'We apologise for any inconvenience.',
 
+  // Décision d'un admin, envoyée à l'organisateur
+  'organizer.reason' => 'Reason:',
+  'organizer.viewEvents' => 'View my events',
+  'organizer.approved.subject' => 'Event published: {title}',
+  'organizer.approved.intro' => 'Your event has been approved. It is now visible on the site:',
+  'organizer.rejected.subject' => 'Event declined: {title}',
+  'organizer.rejected.intro' => 'Your event was not approved and will not be published:',
+  'organizer.deleted.subject' => 'Event deleted: {title}',
+  'organizer.deleted.intro' => 'Your event has been deleted by the administrators. Attendees were notified if it was still to come:',
+  'organizer.modificationRejected.subject' => 'Change declined: {title}',
+  'organizer.modificationRejected.intro' => 'Your change request has been declined. The event remains unchanged:',
+  'organizer.deletionRejected.subject' => 'Deletion declined: {title}',
+  'organizer.deletionRejected.intro' => 'Your deletion request has been declined. The event remains published:',
+
   // Réinitialisation du mot de passe
   'passwordReset.subject' => 'Reset your password',
   'passwordReset.title' => 'Password reset',

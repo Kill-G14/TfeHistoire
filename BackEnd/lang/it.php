@@ -53,6 +53,20 @@ return [
   'eventCancelled.organizerMessage' => "Messaggio dell'organizzatore:",
   'eventCancelled.apology' => 'Ci scusiamo per il disagio.',
 
+  // Décision d'un admin, envoyée à l'organisateur
+  'organizer.reason' => 'Motivo:',
+  'organizer.viewEvents' => 'Visualizza i miei eventi',
+  'organizer.approved.subject' => 'Evento pubblicato: {title}',
+  'organizer.approved.intro' => 'Il tuo evento è stato approvato. Ora è visibile sul sito:',
+  'organizer.rejected.subject' => 'Evento rifiutato: {title}',
+  'organizer.rejected.intro' => 'Il tuo evento non è stato approvato e non sarà pubblicato:',
+  'organizer.deleted.subject' => 'Evento eliminato: {title}',
+  'organizer.deleted.intro' => "Il tuo evento è stato eliminato dall'amministrazione. I partecipanti sono stati avvisati se doveva ancora svolgersi:",
+  'organizer.modificationRejected.subject' => 'Modifica rifiutata: {title}',
+  'organizer.modificationRejected.intro' => "La tua richiesta di modifica è stata rifiutata. L'evento rimane invariato:",
+  'organizer.deletionRejected.subject' => 'Eliminazione rifiutata: {title}',
+  'organizer.deletionRejected.intro' => "La tua richiesta di eliminazione è stata rifiutata. L'evento rimane pubblicato:",
+
   // Réinitialisation du mot de passe
   'passwordReset.subject' => 'Reimpostazione della password',
   'passwordReset.title' => 'Reimpostazione della password',

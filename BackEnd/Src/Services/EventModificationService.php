@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Repositories\EventRepository;
 use App\Repositories\EventModificationRepository;
 use App\Repositories\UserRepository;
+use App\Models\Event;
 use App\Models\EventModification;
 use App\Models\ModelsDTO\EventModificationDTO;
 use App\Validators\EventModificationValidator;
@@ -216,6 +217,11 @@ class EventModificationService {
     // Retirer le flag has_pending_modification
     $this->eventRepository->setHasPendingModification($modification->event_id, false);
 
+    $event = $this->eventRepository->getEventById($modification->event_id);
+    if ($event) {
+      $this->notifyOrganizerOfRejection($event, 'modificationRejected', $reason);
+    }
+
     return ['success' => true, 'message' => 'Modification rejetée'];
   }
 
@@ -363,6 +369,16 @@ class EventModificationService {
     // Retirer le flag deletion_requested
     $this->eventRepository->setDeletionRequested($eventId, false, null);
 
+    $this->notifyOrganizerOfRejection($event, 'deletionRejected', $reason);
+
     return ['success' => true, 'message' => 'Demande de suppression rejetée'];
+  }
+
+  // Envoyer le motif du refus à l'organisateur (sauf si son compte a été supprimé)
+  private function notifyOrganizerOfRejection(Event $event, string $decision, string $reason): void {
+    $organizer = $this->userRepository->getUserById($event->user_id);
+    if ($organizer) {
+      $this->emailService->sendOrganizerDecision($organizer, $event->title, $decision, $reason);
+    }
   }
 }

@@ -53,6 +53,20 @@ return [
   'eventCancelled.organizerMessage' => 'Bericht van de organisator:',
   'eventCancelled.apology' => 'Onze excuses voor het ongemak.',
 
+  // Décision d'un admin, envoyée à l'organisateur
+  'organizer.reason' => 'Reden:',
+  'organizer.viewEvents' => 'Mijn evenementen bekijken',
+  'organizer.approved.subject' => 'Evenement gepubliceerd: {title}',
+  'organizer.approved.intro' => 'Uw evenement is goedgekeurd. Het is nu zichtbaar op de site:',
+  'organizer.rejected.subject' => 'Evenement geweigerd: {title}',
+  'organizer.rejected.intro' => 'Uw evenement is niet goedgekeurd en wordt niet gepubliceerd:',
+  'organizer.deleted.subject' => 'Evenement verwijderd: {title}',
+  'organizer.deleted.intro' => 'Uw evenement is door de beheerders verwijderd. De deelnemers zijn verwittigd als het nog moest plaatsvinden:',
+  'organizer.modificationRejected.subject' => 'Wijziging geweigerd: {title}',
+  'organizer.modificationRejected.intro' => 'Uw wijzigingsverzoek is geweigerd. Het evenement blijft ongewijzigd:',
+  'organizer.deletionRejected.subject' => 'Verwijdering geweigerd: {title}',
+  'organizer.deletionRejected.intro' => 'Uw verzoek tot verwijdering is geweigerd. Het evenement blijft gepubliceerd:',
+
   // Réinitialisation du mot de passe
   'passwordReset.subject' => 'Uw wachtwoord opnieuw instellen',
   'passwordReset.title' => 'Wachtwoord opnieuw instellen',

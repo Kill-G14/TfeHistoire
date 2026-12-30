@@ -53,6 +53,20 @@ return [
   'eventCancelled.organizerMessage' => 'Mensaje del organizador:',
   'eventCancelled.apology' => 'Lamentamos las molestias ocasionadas.',
 
+  // Décision d'un admin, envoyée à l'organisateur
+  'organizer.reason' => 'Motivo:',
+  'organizer.viewEvents' => 'Ver mis eventos',
+  'organizer.approved.subject' => 'Evento publicado: {title}',
+  'organizer.approved.intro' => 'Su evento ha sido aprobado. Ya es visible en el sitio:',
+  'organizer.rejected.subject' => 'Evento rechazado: {title}',
+  'organizer.rejected.intro' => 'Su evento no ha sido aprobado y no se publicará:',
+  'organizer.deleted.subject' => 'Evento eliminado: {title}',
+  'organizer.deleted.intro' => 'Su evento ha sido eliminado por la administración. Se ha avisado a los participantes si aún no se había celebrado:',
+  'organizer.modificationRejected.subject' => 'Modificación rechazada: {title}',
+  'organizer.modificationRejected.intro' => 'Su solicitud de modificación ha sido rechazada. El evento no cambia:',
+  'organizer.deletionRejected.subject' => 'Eliminación rechazada: {title}',
+  'organizer.deletionRejected.intro' => 'Su solicitud de eliminación ha sido rechazada. El evento sigue publicado:',
+
   // Réinitialisation du mot de passe
   'passwordReset.subject' => 'Restablecimiento de su contraseña',
   'passwordReset.title' => 'Restablecimiento de contraseña',

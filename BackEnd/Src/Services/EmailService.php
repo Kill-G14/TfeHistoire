@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use App\Repositories\UserRepository;
 use App\Utils\Logger;
 use App\Utils\Translator;
@@ -18,16 +19,16 @@ class EmailService {
     // Configuration depuis .env
     $this->fromEmail = $_ENV['MAIL_FROM_EMAIL'] ?? 'noreply@memoriaeventia.com';
     $this->fromName = $_ENV['MAIL_FROM_NAME'] ?? 'MemoriaEventia';
-    // MAIL_DRIVER : smtp (envoi rÃ©el) ou simulation (aucun envoi, juste un log)
+    // MAIL_DRIVER : smtp (envoi réel) ou simulation (aucun envoi, juste un log)
     $this->driver = strtolower($_ENV['MAIL_DRIVER'] ?? 'simulation');
 
     if (!in_array($this->driver, ['smtp', 'simulation'], true)) {
-      Logger::error('MAIL_DRIVER inconnu : aucun e-mail ne sera envoyÃ©', ['driver' => $this->driver]);
+      Logger::error('MAIL_DRIVER inconnu : aucun e-mail ne sera envoyé', ['driver' => $this->driver]);
     }
   }
 
   /**
-   * Envoyer un email par le serveur SMTP de l'hÃ©bergeur (boÃ®te mail Infomaniak)
+   * Envoyer un email par le serveur SMTP de l'hébergeur (boîte mail Infomaniak)
    */
   private function sendEmail(string $to, string $toName, string $subject, string $htmlContent, string $textContent = '', array $attachments = []): bool {
     if ($this->driver === 'smtp') {
@@ -47,12 +48,12 @@ class EmailService {
   }
 
   /**
-   * Envoyer un email via SMTP (PHPMailer). ParamÃ¨tres lus dans le .env :
+   * Envoyer un email via SMTP (PHPMailer). Paramètres lus dans le .env :
    * MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_ENCRYPTION (tls|ssl)
    */
   private function sendViaSmtp(string $to, string $toName, string $subject, string $htmlContent, string $textContent, array $attachments = []): bool {
     if (!class_exists(\PHPMailer\PHPMailer\PHPMailer::class)) {
-      Logger::error('MAIL_DRIVER=smtp mais PHPMailer n\'est pas installÃ© (composer require phpmailer/phpmailer)');
+      Logger::error('MAIL_DRIVER=smtp mais PHPMailer n\'est pas installé (composer require phpmailer/phpmailer)');
       return false;
     }
 
@@ -70,7 +71,7 @@ class EmailService {
       $mail->CharSet = 'UTF-8';
       $mail->Timeout = 10;
 
-      // Infomaniak impose que l'expÃ©diteur soit l'adresse de la boÃ®te authentifiÃ©e
+      // Infomaniak impose que l'expéditeur soit l'adresse de la boîte authentifiée
       $mail->setFrom($this->fromEmail, $this->fromName);
       $mail->addAddress($to, $toName);
       $mail->Subject = $subject;
@@ -90,7 +91,7 @@ class EmailService {
       }
 
       $mail->send();
-      Logger::info('Email envoyÃ© avec succÃ¨s (SMTP)', ['to' => $to, 'subject' => $subject]);
+      Logger::info('Email envoyé avec succès (SMTP)', ['to' => $to, 'subject' => $subject]);
       return true;
     } catch (\Exception $e) {
       // Le message d'erreur ne contient jamais le mot de passe
@@ -99,12 +100,12 @@ class EmailService {
     }
   }
 
-  // Les valeurs viennent d'utilisateurs : Ã©chappÃ©es avant d'entrer dans le HTML d'un e-mail
+  // Les valeurs viennent d'utilisateurs : échappées avant d'entrer dans le HTML d'un e-mail
   private function escape($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
   }
 
-  // Date et heure lisibles, selon les habitudes de la langue (Â« 25/12/2027 Ã  14:30 Â»)
+  // Date et heure lisibles, selon les habitudes de la langue (« 25/12/2027 à 14:30 »)
   private function formatDateTime(string $language, string $date, string $time): string {
     return Translator::get($language, 'dateAtTime', [
       'date' => date(Translator::get($language, 'dateFormat'), strtotime($date)),
@@ -112,18 +113,25 @@ class EmailService {
     ]);
   }
 
-  // Ligne Â« contactez l'organisateur Â» (vide si son compte n'existe plus)
+  // Texte écrit par une personne (message, motif), sous un intitulé
+  private function getQuoteHtml(string $label, string $text): string {
+    return "<div style='background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;'>"
+      . "<p style='margin: 0;'><strong>{$label}</strong></p>"
+      . "<p style='margin: 10px 0 0 0; font-style: italic;'>" . nl2br($this->escape($text)) . '</p></div>';
+  }
+
+  // Ligne « contactez l'organisateur » (vide si son compte n'existe plus)
   private function getOrganizerContactHtml(string $language, ?string $organizerEmail): string {
     if (!$organizerEmail) {
       return '';
     }
     $email = $this->escape($organizerEmail);
     return '<p>' . Translator::get($language, 'contactOrganizer') . '</p>'
-      . '<p><strong>ğŸ“§ ' . Translator::get($language, 'labelEmail') . "</strong> <a href='mailto:{$email}'>{$email}</a></p>";
+      . '<p><strong>=ç ' . Translator::get($language, 'labelEmail') . "</strong> <a href='mailto:{$email}'>{$email}</a></p>";
   }
 
   /**
-   * Envoyer un email de confirmation de rÃ©servation
+   * Envoyer un email de confirmation de réservation
    */
   /**
    * $reservationDetails (optionnel) : reservation_id, organizer_name, organizer_email
@@ -140,20 +148,20 @@ class EmailService {
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
     $safe = fn($value) => $this->escape($value);
 
-    $subject = 'âœ… ' . $tr('reservationConfirmed.subject', ['title' => $eventData['title']]);
+    $subject = ' ' . $tr('reservationConfirmed.subject', ['title' => $eventData['title']]);
 
     $dateAtTime = $this->formatDateTime($language, $eventData['date'], $eventData['time']);
 
-    $profileUrl = $this->getProfileReservationsUrl();
+    $profileUrl = $this->getProfileUrl('reservations');
     $reference = isset($reservationDetails['reservation_id'])
       ? 'MEM-' . str_pad((string) $reservationDetails['reservation_id'], 6, '0', STR_PAD_LEFT)
       : null;
     $organizerName = $reservationDetails['organizer_name'] ?? null;
     $organizerEmail = $reservationDetails['organizer_email'] ?? null;
 
-    $referenceHtml = $reference ? "<p><strong>ğŸ”– {$tr('labelReference')}</strong> {$safe($reference)}</p>" : '';
+    $referenceHtml = $reference ? "<p><strong>= {$tr('labelReference')}</strong> {$safe($reference)}</p>" : '';
     $organizerHtml = $organizerName
-      ? "<p><strong>ğŸ« {$tr('labelOrganizedBy')}</strong> {$safe($organizerName)}" . ($organizerEmail ? " (<a href='mailto:{$safe($organizerEmail)}'>{$safe($organizerEmail)}</a>)" : '') . "</p>"
+      ? "<p><strong><« {$tr('labelOrganizedBy')}</strong> {$safe($organizerName)}" . ($organizerEmail ? " (<a href='mailto:{$safe($organizerEmail)}'>{$safe($organizerEmail)}</a>)" : '') . "</p>"
       : '';
     $profileButtonHtml = $profileUrl
       ? "<p style='text-align: center; margin: 25px 0;'>
@@ -169,9 +177,9 @@ class EmailService {
 
         <div style='background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;'>
           <h3 style='color: #1a3a52; margin-top: 0;'>{$safe($eventData['title'])}</h3>
-          <p><strong>ğŸ“… {$tr('labelDate')}</strong> {$safe($dateAtTime)}</p>
-          <p><strong>ğŸ“ {$tr('labelLocation')}</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
-          <p><strong>ğŸ‘¥ {$tr('labelSeats')}</strong> {$quantity}</p>
+          <p><strong>=Å {$tr('labelDate')}</strong> {$safe($dateAtTime)}</p>
+          <p><strong>=Í {$tr('labelLocation')}</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
+          <p><strong>=e {$tr('labelSeats')}</strong> {$quantity}</p>
           {$referenceHtml}
           {$organizerHtml}
         </div>
@@ -205,7 +213,7 @@ class EmailService {
     $textContent .= $tr('reservationConfirmed.contactText') . "\n\n";
     $textContent .= $tr('signature') . "\n" . $tr('team');
 
-    // Billets PDF en piÃ¨ce jointe (gÃ©nÃ©rÃ© par l'appelant, absent si la gÃ©nÃ©ration a Ã©chouÃ©)
+    // Billets PDF en pièce jointe (généré par l'appelant, absent si la génération a échoué)
     $attachments = [];
     if (!empty($reservationDetails['pdf_content'])) {
       $attachments[] = [
@@ -219,17 +227,17 @@ class EmailService {
   }
 
   /**
-   * Lien vers la section Â« rÃ©servations Â» du profil.
-   * Ne contient aucun jeton : l'accÃ¨s exige toujours la connexion.
-   * Retourne null si FRONTEND_URL n'est pas configurÃ©e (le mail part alors sans lien).
+   * Lien vers une section du profil (reservations, events).
+   * Ne contient aucun jeton : l'accès exige toujours la connexion.
+   * Retourne null si FRONTEND_URL n'est pas configurée (le mail part alors sans lien).
    */
-  private function getProfileReservationsUrl(): ?string {
+  private function getProfileUrl(string $section): ?string {
     $frontendUrl = rtrim($_ENV['FRONTEND_URL'] ?? '', '/');
-    return $frontendUrl !== '' ? $frontendUrl . '/profile?section=reservations' : null;
+    return $frontendUrl !== '' ? $frontendUrl . '/profile?section=' . $section : null;
   }
 
   /**
-   * Envoyer un email d'annulation de rÃ©servation
+   * Envoyer un email d'annulation de réservation
    */
   public function sendReservationCancellation(
     string $to,
@@ -241,8 +249,8 @@ class EmailService {
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
     $safe = fn($value) => $this->escape($value);
 
-    $subject = 'âŒ ' . $tr('reservationCancelled.subject', ['title' => $eventData['title']]);
-    $profileUrl = $this->getProfileReservationsUrl();
+    $subject = 'L ' . $tr('reservationCancelled.subject', ['title' => $eventData['title']]);
+    $profileUrl = $this->getProfileUrl('reservations');
     $dateAtTime = $this->formatDateTime($language, $eventData['date'], $eventData['time']);
 
     $htmlContent = "
@@ -253,8 +261,8 @@ class EmailService {
 
         <div style='background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;'>
           <h3 style='color: #1a3a52; margin-top: 0;'>{$safe($eventData['title'])}</h3>
-          <p><strong>ğŸ“… {$tr('labelDate')}</strong> {$dateAtTime}</p>
-          <p><strong>ğŸ“ {$tr('labelLocation')}</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
+          <p><strong>=Å {$tr('labelDate')}</strong> {$dateAtTime}</p>
+          <p><strong>=Í {$tr('labelLocation')}</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
         </div>
 
         <p>{$tr('reservationCancelled.notRequested')}</p>
@@ -279,7 +287,7 @@ class EmailService {
   }
 
   /**
-   * Envoyer un email de modification d'Ã©vÃ©nement
+   * Envoyer un email de modification d'événement
    */
   public function sendEventModificationEmail(
     string $to, 
@@ -292,7 +300,7 @@ class EmailService {
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
     $safe = fn($value) => $this->escape($value);
 
-    $subject = 'âš ï¸ ' . $tr('eventModified.subject', ['title' => $eventData['title']]);
+    $subject = '  ' . $tr('eventModified.subject', ['title' => $eventData['title']]);
     $oldDateAtTime = $this->formatDateTime($language, $eventData['old_date'], $eventData['old_time']);
     $newDateAtTime = $this->formatDateTime($language, $eventData['new_date'], $eventData['new_time']);
 
@@ -304,8 +312,8 @@ class EmailService {
 
         <div style='background-color: #fff3cd; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffc107;'>
           <h3 style='color: #1a3a52; margin-top: 0;'>{$safe($eventData['title'])}</h3>
-          <p><strong>ğŸ“… {$tr('eventModified.oldDate')}</strong> {$oldDateAtTime}</p>
-          <p><strong>ğŸ“… {$tr('eventModified.newDate')}</strong> <span style='color: #ffc107;'>{$newDateAtTime}</span></p>
+          <p><strong>=Å {$tr('eventModified.oldDate')}</strong> {$oldDateAtTime}</p>
+          <p><strong>=Å {$tr('eventModified.newDate')}</strong> <span style='color: #ffc107;'>{$newDateAtTime}</span></p>
         </div>
 
         {$this->getOrganizerContactHtml($language, $organizerEmail)}
@@ -329,7 +337,7 @@ class EmailService {
   }
 
   /**
-   * Envoyer un email de suppression d'Ã©vÃ©nement
+   * Envoyer un email de suppression d'événement
    */
   public function sendEventDeletionEmail(
     string $to, 
@@ -339,13 +347,16 @@ class EmailService {
     ?string $organizerEmail,
     string $language = Translator::DEFAULT_LANGUAGE
   ): bool {
-    // Textes dans la langue du destinataire (le message de l'organisateur reste tel qu'il l'a Ã©crit)
+    // Textes dans la langue du destinataire (le message de l'organisateur reste tel qu'il l'a écrit)
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
     $safe = fn($value) => $this->escape($value);
 
-    $messageHtml = nl2br($safe($deletionMessage));
+    // Pas de message quand un admin supprime l'événement directement
+    $messageHtml = $deletionMessage !== ''
+      ? $this->getQuoteHtml($tr('eventCancelled.organizerMessage'), $deletionMessage)
+      : '';
 
-    $subject = 'ğŸš« ' . $tr('eventCancelled.subject', ['title' => $eventData['title']]);
+    $subject = '=« ' . $tr('eventCancelled.subject', ['title' => $eventData['title']]);
     $dateAtTime = $this->formatDateTime($language, $eventData['date'], $eventData['time']);
 
     $htmlContent = "
@@ -356,14 +367,11 @@ class EmailService {
 
         <div style='background-color: #f8d7da; padding: 20px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #dc3545;'>
           <h3 style='color: #1a3a52; margin-top: 0;'>{$safe($eventData['title'])}</h3>
-          <p><strong>ğŸ“… {$tr('eventCancelled.plannedDate')}</strong> {$dateAtTime}</p>
-          <p><strong>ğŸ“ {$tr('labelLocation')}</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
+          <p><strong>=Å {$tr('eventCancelled.plannedDate')}</strong> {$dateAtTime}</p>
+          <p><strong>=Í {$tr('labelLocation')}</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
         </div>
 
-        <div style='background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;'>
-          <p style='margin: 0;'><strong>{$tr('eventCancelled.organizerMessage')}</strong></p>
-          <p style='margin: 10px 0 0 0; font-style: italic;'>{$messageHtml}</p>
-        </div>
+        {$messageHtml}
 
         {$this->getOrganizerContactHtml($language, $organizerEmail)}
 
@@ -379,7 +387,9 @@ class EmailService {
     $textContent .= "{$tr('labelEvent')} {$eventData['title']}\n";
     $textContent .= "{$tr('eventCancelled.plannedDate')} {$dateAtTime}\n";
     $textContent .= "{$tr('labelLocation')} {$eventData['address']}, {$eventData['city']}, {$eventData['country']}\n\n";
-    $textContent .= "{$tr('eventCancelled.organizerMessage')}\n{$deletionMessage}\n\n";
+    if ($deletionMessage !== '') {
+      $textContent .= "{$tr('eventCancelled.organizerMessage')}\n{$deletionMessage}\n\n";
+    }
     if ($organizerEmail) {
       $textContent .= "{$tr('contactOrganizer')} {$organizerEmail}\n\n";
     }
@@ -389,13 +399,56 @@ class EmailService {
   }
 
   /**
+   * Prévenir l'organisateur d'une décision de modération
+   *
+   * @param string $decision approved, rejected, deleted, modificationRejected ou deletionRejected
+   * @param string $reason Motif écrit par l'admin ('' : aucun)
+   */
+  public function sendOrganizerDecision(User $organizer, string $eventTitle, string $decision, string $reason = ''): bool {
+    // Textes dans la langue du destinataire
+    $language = $organizer->language;
+    $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
+    $safe = fn($value) => $this->escape($value);
+
+    $subject = $tr("organizer.{$decision}.subject", ['title' => $eventTitle]);
+    $intro = $tr("organizer.{$decision}.intro");
+    $profileUrl = $this->getProfileUrl('events');
+    $reasonHtml = $reason !== '' ? $this->getQuoteHtml($tr('organizer.reason'), $reason) : '';
+    $profileHtml = $profileUrl
+      ? "<p><a href='{$safe($profileUrl)}'>{$tr('organizer.viewEvents')}</a> {$tr('loginRequiredNote')}</p>"
+      : '';
+
+    $htmlContent = "
+      <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
+        <p>{$tr('greeting', ['name' => "<strong>{$safe($organizer->name)}</strong>"])}</p>
+        <p>{$intro}</p>
+        <h3 style='color: #1a3a52;'>{$safe($eventTitle)}</h3>
+        {$reasonHtml}
+        {$profileHtml}
+        <p style='margin-top: 30px;'>{$tr('signature')}<br><strong>{$tr('team')}</strong></p>
+      </div>
+    ";
+
+    $textContent = $tr('greeting', ['name' => $organizer->name]) . "\n\n{$intro}\n{$eventTitle}\n\n";
+    if ($reason !== '') {
+      $textContent .= "{$tr('organizer.reason')}\n{$reason}\n\n";
+    }
+    if ($profileUrl) {
+      $textContent .= "{$tr('organizer.viewEvents')} : {$profileUrl}\n\n";
+    }
+    $textContent .= $tr('signature') . "\n" . $tr('team');
+
+    return $this->sendEmail($organizer->email, $organizer->name, $subject, $htmlContent, $textContent);
+  }
+
+  /**
    * Envoyer un email aux administrateurs ($message : texte brut, sans HTML)
    */
   public function sendEmailToAdmins(string $subject, string $message): bool {
     $admins = $this->userRepository->getAllAdmins();
     
     if (empty($admins)) {
-      Logger::warning('Tentative d\'envoi d\'email aux admins mais aucun admin trouvÃ©');
+      Logger::warning('Tentative d\'envoi d\'email aux admins mais aucun admin trouvé');
       return false;
     }
 
@@ -408,7 +461,7 @@ class EmailService {
           <div style='background-color: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;'>
             {$messageHtml}
           </div>
-          <p style='margin-top: 30px;'>L'Ã©quipe MemoriaEventia</p>
+          <p style='margin-top: 30px;'>L'équipe MemoriaEventia</p>
         </div>
       ";
       
@@ -425,19 +478,19 @@ class EmailService {
    * Envoyer un email de notification de nouvelle demande aux admins
    */
   public function notifyAdminsNewModificationRequest(array $eventData, array $userData): bool {
-    $subject = 'ğŸ”” Nouvelle demande de modification d\'Ã©vÃ©nement';
+    $subject = '= Nouvelle demande de modification d\'événement';
     
-    $message = "Une nouvelle demande de modification d'Ã©vÃ©nement a Ã©tÃ© soumise :\n\n";
-    $message .= "Ã‰vÃ©nement : {$eventData['title']}\n";
-    $message .= "CrÃ©ateur : {$userData['name']} ({$userData['email']})\n";
+    $message = "Une nouvelle demande de modification d'événement a été soumise :\n\n";
+    $message .= "Événement : {$eventData['title']}\n";
+    $message .= "Créateur : {$userData['name']} ({$userData['email']})\n";
     $message .= "Ancienne date : {$this->formatDateTime('fr', $eventData['old_date'], $eventData['old_time'])}\n";
     $message .= "Nouvelle date : {$this->formatDateTime('fr', $eventData['new_date'], $eventData['new_time'])}\n\n";
     if (!empty($eventData['new_description'])) {
-      $message .= "La description est Ã©galement modifiÃ©e.\n\n";
+      $message .= "La description est également modifiée.\n\n";
       $message .= "Ancienne description :\n---\n{$eventData['old_description']}\n---\n\n";
       $message .= "Nouvelle description :\n---\n{$eventData['new_description']}\n---\n\n";
     }
-    $message .= "Veuillez vous connecter Ã  l'interface d'administration pour valider ou rejeter cette demande.";
+    $message .= "Veuillez vous connecter à l'interface d'administration pour valider ou rejeter cette demande.";
 
     return $this->sendEmailToAdmins($subject, $message);
   }
@@ -446,23 +499,23 @@ class EmailService {
    * Envoyer un email de notification de nouvelle demande de suppression aux admins
    */
   public function notifyAdminsNewDeletionRequest(array $eventData, array $userData, string $deletionMessage): bool {
-    $subject = 'ğŸ”” Nouvelle demande de suppression d\'Ã©vÃ©nement';
+    $subject = '= Nouvelle demande de suppression d\'événement';
     
-    $message = "Une nouvelle demande de suppression d'Ã©vÃ©nement a Ã©tÃ© soumise :\n\n";
-    $message .= "Ã‰vÃ©nement : {$eventData['title']}\n";
-    $message .= "CrÃ©ateur : {$userData['name']} ({$userData['email']})\n";
+    $message = "Une nouvelle demande de suppression d'événement a été soumise :\n\n";
+    $message .= "Événement : {$eventData['title']}\n";
+    $message .= "Créateur : {$userData['name']} ({$userData['email']})\n";
     $message .= "Date : {$this->formatDateTime('fr', $eventData['date'], $eventData['time'])}\n\n";
     $message .= "Message de l'organisateur :\n";
     $message .= "---\n";
     $message .= $deletionMessage . "\n";
     $message .= "---\n\n";
-    $message .= "Veuillez vous connecter Ã  l'interface d'administration pour valider ou rejeter cette demande.";
+    $message .= "Veuillez vous connecter à l'interface d'administration pour valider ou rejeter cette demande.";
 
     return $this->sendEmailToAdmins($subject, $message);
   }
 
   /**
-   * Envoyer un email de rÃ©initialisation de mot de passe
+   * Envoyer un email de réinitialisation de mot de passe
    */
   public function sendPasswordResetEmail($user, string $code, string $language = Translator::DEFAULT_LANGUAGE): bool {
     $to = $user->email;
@@ -472,12 +525,12 @@ class EmailService {
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
     $safe = fn($value) => $this->escape($value);
 
-    $subject = 'ğŸ” ' . $tr('passwordReset.subject');
+    $subject = '= ' . $tr('passwordReset.subject');
     $duration = $tr('passwordReset.minutes', ['count' => 10]);
 
     $htmlContent = "
       <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
-        <h2 style='color: #1a3a52;'>ğŸ” {$tr('passwordReset.title')}</h2>
+        <h2 style='color: #1a3a52;'>= {$tr('passwordReset.title')}</h2>
         <p>{$tr('greeting', ['name' => "<strong>{$safe($toName)}</strong>"])}</p>
         <p>{$tr('passwordReset.intro')}</p>
 
@@ -486,14 +539,14 @@ class EmailService {
           <div style='font-size: 32px; font-weight: bold; color: #1a3a52; letter-spacing: 8px; font-family: monospace;'>
             {$code}
           </div>
-          <p style='margin: 15px 0 0 0; color: #dc3545; font-size: 14px;'>â±ï¸ {$tr('passwordReset.expires', ['duration' => "<strong>{$duration}</strong>"])}</p>
+          <p style='margin: 15px 0 0 0; color: #dc3545; font-size: 14px;'>ñ {$tr('passwordReset.expires', ['duration' => "<strong>{$duration}</strong>"])}</p>
         </div>
 
         <p>{$tr('passwordReset.instructions')}</p>
 
         <div style='background-color: #fff3cd; padding: 15px; border-radius: 8px; margin: 20px 0; border-left: 4px solid #ffc107;'>
           <p style='margin: 0; color: #856404;'>
-            âš ï¸ {$tr('passwordReset.notRequestedHtml')}<br>
+              {$tr('passwordReset.notRequestedHtml')}<br>
             {$tr('passwordReset.unchanged')}
           </p>
         </div>
