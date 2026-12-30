@@ -1,212 +1,70 @@
 // Manager pour la gestion de l'authentification
-import { config } from "../config.js";
-import { t, getLanguage } from "../utils/i18n.js";
+import { postApi, postApiWithToken } from "../utils/api.js";
+import { getLanguage } from "../utils/i18n.js";
+
+const API_FILE = "authApi.php";
 
 class AuthManager {
-  constructor() {
-    this.apiUrl = config.API_URL;
-  }
-
   // Connexion
   async login(email, password) {
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: "login",
-          email: email,
-          password: password,
-          // Langue du site retenue sur le compte : elle sert pour les e-mails
-          language: getLanguage(),
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        message: t("common.serverError"),
-      };
-    }
+    return await postApi(API_FILE, {
+      action: "login",
+      email,
+      password,
+      // Langue du site retenue sur le compte : elle sert pour les e-mails
+      language: getLanguage(),
+    });
   }
 
   // Inscription
   async register(email, password, name, acceptTerms = false) {
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: "register",
-          email: email,
-          password: password,
-          // Langue du site retenue sur le compte : elle sert pour les e-mails
-          language: getLanguage(),
-          name: name,
-          accept_terms: acceptTerms,
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        message: t("common.serverError"),
-      };
-    }
+    return await postApi(API_FILE, {
+      action: "register",
+      email,
+      password,
+      // Langue du site retenue sur le compte : elle sert pour les e-mails
+      language: getLanguage(),
+      name,
+      accept_terms: acceptTerms,
+    });
   }
 
-  // DÃ©connexion
+  // Déconnexion
   async logout(token) {
-    if (!token) {
-      return {
-        success: false,
-        message: t("common.notAuthenticated"),
-      };
-    }
-
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: "logout",
-          token: token,
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        message: t("common.serverError"),
-      };
-    }
+    return await postApiWithToken(API_FILE, token, { action: "logout" });
   }
 
-  // RÃ©cupÃ©rer l'utilisateur actuel
+  // Récupérer l'utilisateur actuel
   async getCurrentUser(token) {
-    if (!token) {
-      return {
-        success: false,
-        message: t("common.notAuthenticated"),
-      };
-    }
-
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: "getCurrentUser",
-          token: token,
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        message: t("common.serverError"),
-      };
-    }
+    return await postApiWithToken(API_FILE, token, { action: "getCurrentUser" });
   }
 
-  // Changer de mot de passe
-  async changePassword(token, currentPassword, newPassword) {
-    if (!token) {
-      return {
-        success: false,
-        message: t("common.notAuthenticated"),
-      };
-    }
-
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: "changePassword",
-          token: token,
-          currentPassword: currentPassword,
-          newPassword: newPassword,
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        message: t("common.serverError"),
-      };
-    }
-  }
-
-  // Demande de rÃ©initialisation de mot de passe
+  // Demande de réinitialisation de mot de passe
   async requestPasswordReset(email) {
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: "requestPasswordReset",
-          email: email,
-          // Langue du site au moment de la demande : celle de l'e-mail de rÃ©initialisation
-          language: getLanguage(),
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        message: t("common.serverError"),
-      };
-    }
+    return await postApi(API_FILE, {
+      action: "requestPasswordReset",
+      email,
+      // Langue du site au moment de la demande : celle de l'e-mail de réinitialisation
+      language: getLanguage(),
+    });
   }
 
-  // Langue retenue sur le compte (langue des e-mails envoyÃ©s Ã  l'utilisateur)
+  // Réinitialiser le mot de passe avec le code reçu par e-mail
+  async resetPassword(email, code, newPassword) {
+    return await postApi(API_FILE, {
+      action: "resetPassword",
+      email,
+      code,
+      newPassword,
+    });
+  }
+
+  // Langue retenue sur le compte (langue des e-mails envoyés à l'utilisateur)
   async updateLanguage(token, language) {
-    if (!token) {
-      return {
-        success: false,
-        message: t("common.notAuthenticated"),
-      };
-    }
-
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: "updateLanguage",
-          token: token,
-          language: language,
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        message: t("common.serverError"),
-      };
-    }
+    return await postApiWithToken(API_FILE, token, {
+      action: "updateLanguage",
+      language,
+    });
   }
 }
 

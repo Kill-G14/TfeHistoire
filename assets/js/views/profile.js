@@ -1,6 +1,6 @@
 // Vue Profile - Profil utilisateur
 
-import { config } from "../config.js";
+import AuthManager from "../managers/AuthManager.js";
 import { auth } from "../utils/auth.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
@@ -21,7 +21,7 @@ import { loadTemplate } from "../utils/templateLoader.js";
 import { renderLoginRequiredPage } from "../components/loginModal.js";
 import TicketManager from "../managers/TicketManager.js";
 import { startModerationWatch } from "../utils/moderationWatcher.js";
-import { t, getLanguage, translateCategory } from "../utils/i18n.js";
+import { t, translateCategory } from "../utils/i18n.js";
 import { translateCountry } from "../utils/countries.js";
 
 // Métadonnées de la vue
@@ -523,48 +523,27 @@ async function handleConfirmPasswordReset() {
   btnConfirm.innerHTML =
     `<i class="bi bi-hourglass-split me-2"></i>${t("common.sending")}`;
 
-  try {
-    // Envoyer la demande de réinitialisation
-    const apiUrl = config.API_URL;
-    const response = await fetch(`${apiUrl}/authApi.php`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "requestPasswordReset",
-        email: user.email,
-        // Langue du site au moment de la demande : celle de l'e-mail envoyé
-        language: getLanguage(),
-      }),
-    });
+  const data = await AuthManager.requestPasswordReset(user.email);
 
-    const data = await response.json();
+  if (data.success) {
+    // Fermer la modal de confirmation
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById("changePasswordModal"),
+    );
+    if (modal) modal.hide();
 
-    if (data.success) {
-      // Fermer la modal de confirmation
-      const modal = bootstrap.Modal.getInstance(
-        document.getElementById("changePasswordModal"),
-      );
-      if (modal) modal.hide();
-
-      // Ouvrir la modal de réinitialisation une fois la confirmation fermée
-      const openReset = () => {
-        openResetPasswordModal(user.email);
-        helpers.showToast(t("profile.codeSent"), "success");
-      };
-      if (modal) {
-        helpers.closeModalThen(modal, openReset);
-      } else {
-        openReset();
-      }
+    // Ouvrir la modal de réinitialisation une fois la confirmation fermée
+    const openReset = () => {
+      openResetPasswordModal(user.email);
+      helpers.showToast(t("profile.codeSent"), "success");
+    };
+    if (modal) {
+      helpers.closeModalThen(modal, openReset);
     } else {
-      helpers.showToast(data.message, "error");
-      btnConfirm.disabled = false;
-      btnConfirm.innerHTML = `<i class="bi bi-check-circle me-2"></i>${t("common.yes")}`;
+      openReset();
     }
-  } catch (error) {
-    helpers.showToast(t("common.serverError"), "error");
+  } else {
+    helpers.showToast(data.message, "error");
     btnConfirm.disabled = false;
     btnConfirm.innerHTML = `<i class="bi bi-check-circle me-2"></i>${t("common.yes")}`;
   }

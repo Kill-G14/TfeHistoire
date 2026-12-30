@@ -1,96 +1,22 @@
 // Manager pour la gestion de l'authentification admin
-import { config } from "../../../../assets/js/config.js";
+import { postApi } from "../utils/api.js";
+
+const API_FILE = "authApi.php";
 
 class AuthManager {
-  constructor() {
-    this.apiUrl = config.API_URL;
-  }
-
   // Connexion admin/moderator
   async login(email, password) {
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          action: "login",
-          email: email,
-          password: password,
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        message: "Erreur de connexion au serveur",
-      };
-    }
+    return await postApi(API_FILE, { action: "login", email, password });
   }
 
   // Déconnexion
   async logout(token) {
-    if (!token) {
-      return {
-        success: false,
-        message: "Token manquant",
-      };
-    }
-
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          action: "logout",
-          token: token,
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        message: "Erreur de connexion au serveur",
-      };
-    }
+    return await postApi(API_FILE, { action: "logout", token });
   }
 
-  // Vérifier le token avec le backend
+  // Vérifier le token : renvoie l'utilisateur si la session est valide
   async checkToken(token) {
-    if (!token) {
-      return {
-        success: false,
-        message: "Token manquant",
-      };
-    }
-
-    try {
-      const response = await fetch(`${this.apiUrl}/authApi.php`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          action: "getCurrentUser",
-          token: token,
-        }),
-      });
-
-      return await response.json();
-    } catch (error) {
-      return {
-        success: false,
-        isNetworkError: true,
-        message: "Erreur de connexion au serveur",
-      };
-    }
+    return await postApi(API_FILE, { action: "getCurrentUser", token });
   }
 }
 

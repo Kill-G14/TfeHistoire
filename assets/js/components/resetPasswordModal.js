@@ -1,3 +1,4 @@
+import AuthManager from "../managers/AuthManager.js";
 import { config } from "../config.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
@@ -9,7 +10,7 @@ const templateObjects = {};
 let currentEmail = "";
 
 /**
- * Initialiser la modal de r√©initialisation
+ * Initialiser la modal de rÈinitialisation
  */
 export async function initResetPasswordModal() {
   Object.assign(
@@ -17,7 +18,7 @@ export async function initResetPasswordModal() {
     await loadTemplate("assets/components/resetPasswordModal.html"),
   );
 
-  // V√©rifier si le modal existe d√©j√†
+  // VÈrifier si le modal existe dÈj‡
   let modalContainer = document.getElementById("resetPasswordModalContainer");
   if (!modalContainer) {
     modalContainer = document.createElement("div");
@@ -33,7 +34,7 @@ export async function initResetPasswordModal() {
 }
 
 /**
- * Ouvrir la modal de r√©initialisation
+ * Ouvrir la modal de rÈinitialisation
  */
 export function openResetPasswordModal(email) {
   currentEmail = email;
@@ -41,7 +42,7 @@ export function openResetPasswordModal(email) {
   const modal = document.getElementById("resetPasswordModal");
   if (!modal) return;
 
-  // R√©initialiser le formulaire
+  // RÈinitialiser le formulaire
   const form = document.getElementById("resetPasswordForm");
   if (form) form.reset();
 
@@ -57,7 +58,7 @@ export function openResetPasswordModal(email) {
 }
 
 /**
- * Attacher les √©v√©nements
+ * Attacher les ÈvÈnements
  */
 function attachResetPasswordEvents() {
   const btnReset = document.getElementById("btnResetPassword");
@@ -101,7 +102,7 @@ function attachResetPasswordEvents() {
 }
 
 /**
- * R√©initialiser le mot de passe
+ * RÈinitialiser le mot de passe
  */
 async function handleResetPassword() {
   const form = document.getElementById("resetPasswordForm");
@@ -131,68 +132,51 @@ async function handleResetPassword() {
     return;
   }
 
-  // D√©sactiver le bouton
+  // DÈsactiver le bouton
   btnReset.disabled = true;
   btnReset.innerHTML =
     `<i class="bi bi-hourglass-split me-2"></i>${t("resetPassword.resetting")}`;
 
-  try {
-    const apiUrl = config.API_URL;
-    const response = await fetch(`${apiUrl}/authApi.php`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "resetPassword",
-        email: currentEmail,
-        code: code,
-        newPassword: newPassword,
-      }),
-    });
+  const data = await AuthManager.resetPassword(
+    currentEmail,
+    code,
+    newPassword,
+  );
 
-    const data = await response.json();
-
-    if (data.success) {
-      // Retirer le focus pour √©viter les warnings aria-hidden
-      if (document.activeElement) {
-        document.activeElement.blur();
-      }
-
-      const finishReset = async () => {
-        // D√©connecter l'utilisateur
-        await auth.logout();
-        appState.set("user", null);
-        appState.set("isAuthenticated", false);
-
-        // Rediriger vers la page d'accueil
-        window.router.navigate("/");
-
-        // Message de succ√®s puis ouverture directe de la connexion
-        helpers.showToast(
-          t("resetPassword.success"),
-          "success",
-        );
-        window.dispatchEvent(new CustomEvent("openLoginModal"));
-      };
-
-      // Fermer la modal puis terminer
-      const modal = bootstrap.Modal.getInstance(
-        document.getElementById("resetPasswordModal"),
-      );
-      if (modal) {
-        helpers.closeModalThen(modal, finishReset);
-      } else {
-        finishReset();
-      }
-    } else {
-      showAlert(data.message, "danger");
-      btnReset.disabled = false;
-      btnReset.innerHTML =
-        `<i class="bi bi-check-circle-fill me-2"></i>${t("resetPassword.submit")}`;
+  if (data.success) {
+    // Retirer le focus pour Èviter les warnings aria-hidden
+    if (document.activeElement) {
+      document.activeElement.blur();
     }
-  } catch (error) {
-    showAlert(t("common.serverError"), "danger");
+
+    const finishReset = async () => {
+      // DÈconnecter l'utilisateur
+      await auth.logout();
+      appState.set("user", null);
+      appState.set("isAuthenticated", false);
+
+      // Rediriger vers la page d'accueil
+      window.router.navigate("/");
+
+      // Message de succËs puis ouverture directe de la connexion
+      helpers.showToast(
+        t("resetPassword.success"),
+        "success",
+      );
+      window.dispatchEvent(new CustomEvent("openLoginModal"));
+    };
+
+    // Fermer la modal puis terminer
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById("resetPasswordModal"),
+    );
+    if (modal) {
+      helpers.closeModalThen(modal, finishReset);
+    } else {
+      finishReset();
+    }
+  } else {
+    showAlert(data.message, "danger");
     btnReset.disabled = false;
     btnReset.innerHTML =
       `<i class="bi bi-check-circle-fill me-2"></i>${t("resetPassword.submit")}`;
