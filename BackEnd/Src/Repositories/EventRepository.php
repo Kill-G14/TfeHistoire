@@ -83,30 +83,6 @@ class EventRepository {
     return $stmt->fetchAll();
   }
 
-  // Récupérer les événements par pays
-  public function getEventsByCountry(string $country): array {
-    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
-              WHERE country = :country AND is_deleted = FALSE AND is_approved = TRUE 
-              ORDER BY date ASC";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':country', $country);
-    $stmt->execute();
-    $stmt->setFetchMode(PDO::FETCH_CLASS, Event::class);
-    return $stmt->fetchAll();
-  }
-
-  // Récupérer les événements par catégorie
-  public function getEventsByCategory(string $category): array {
-    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
-              WHERE category = :category AND is_deleted = FALSE AND is_approved = TRUE 
-              ORDER BY date ASC";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':category', $category);
-    $stmt->execute();
-    $stmt->setFetchMode(PDO::FETCH_CLASS, Event::class);
-    return $stmt->fetchAll();
-  }
-
   // Récupérer les événements par utilisateur
   public function getEventsByUserId(int $userId): array {
     $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
@@ -245,28 +221,6 @@ class EventRepository {
     return $stmt->execute();
   }
 
-  // Rechercher des événements
-  public function searchEvents(string $search): array {
-    $searchTerm = '%' . $search . '%';
-    $query = "SELECT *, (SELECT name FROM users WHERE users.id = events.user_id) AS organizer_name FROM events 
-              WHERE (title LIKE :search_title
-              OR description LIKE :search_description
-              OR country LIKE :search_country
-              OR city LIKE :search_city
-              OR category LIKE :search_category)
-              AND is_deleted = FALSE AND is_approved = TRUE
-              ORDER BY date ASC";
-
-    $stmt = $this->getPdo()->prepare($query);
-    // Un même paramètre nommé ne peut pas servir plusieurs fois (requêtes préparées natives)
-    foreach (['title', 'description', 'country', 'city', 'category'] as $field) {
-      $stmt->bindValue(':search_' . $field, $searchTerm);
-    }
-    $stmt->execute();
-    $stmt->setFetchMode(PDO::FETCH_CLASS, Event::class);
-    return $stmt->fetchAll();
-  }
-
   // Appliquer une modification approuvée (description NULL = demande antérieure, description inchangée)
   public function applyEventModification(int $eventId, string $newDate, string $newTime, ?string $newDescription): bool {
     $query = "UPDATE events
@@ -337,19 +291,4 @@ class EventRepository {
     $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
-
-  // Vérifier si un événement a des réservations confirmées
-  public function hasReservations(int $eventId): bool {
-    $query = "SELECT COUNT(*) as count
-              FROM reservations reservation
-              WHERE reservation.event_id = :event_id 
-              AND reservation.status = 'confirmed'
-              AND reservation.is_deleted = FALSE";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':event_id', $eventId, PDO::PARAM_INT);
-    $stmt->execute();
-    $result = $stmt->fetch(PDO::FETCH_ASSOC);
-    return $result['count'] > 0;
-  }
 }
-

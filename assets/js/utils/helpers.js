@@ -130,22 +130,6 @@ export const helpers = {
     return String(value ?? "").replace(/[&<>"']/g, (char) => replacements[char]);
   },
 
-  // Encoder pour URL
-  encodeQueryParam(value) {
-    return encodeURIComponent(value);
-  },
-
-  // Décoder depuis URL
-  decodeQueryParam(value) {
-    return decodeURIComponent(value);
-  },
-
-  // Récupérer un paramètre d'URL
-  getUrlParam(param) {
-    const urlParams = new URLSearchParams(window.location.search);
-    return urlParams.get(param);
-  },
-
   // Construire l'URL de l'image à partir du nom de fichier
   getImageUrl(imageName, width = null) {
     // Image par défaut : le logo, seul visuel présent dans le dépôt (même chemin relatif que le header)

@@ -300,7 +300,7 @@ window.rejectEvent = async function (eventId) {
 window.deleteEvent = async function (eventId) {
   const confirmed = await helpers.showConfirm(
     "Supprimer l'événement",
-    "⚠️ Attention ! Êtes-vous sûr de vouloir supprimer définitivement cet événement ? Cette action est irréversible.",
+    "⚠️ Attention ! Êtes-vous sûr de vouloir supprimer définitivement cet événement ? L'organisateur et les participants recevront un email. Cette action est irréversible.",
     "Supprimer",
     "Annuler",
     "danger",

@@ -329,9 +329,7 @@ h3, h4, h5, h6,
 .filterContainer p,
 .filterContainer span,
 .profile-section p,
-.profile-section span:not(.badge),
-.profile-card p:not(.page-title),
-.profile-card span {
+.profile-section span:not(.badge) {
   color: #000000 !important;
 }
 
@@ -362,10 +360,6 @@ h3, h4, h5, h6,
 /* Modal / Dialog */
 .modal-dialog {
   max-width: 600px;
-}
-
-.modal-dialog-large {
-  max-width: 900px;
 }
 
 .modal-header {
@@ -698,14 +692,6 @@ h3, h4, h5, h6,
 }
 
 /* Profile page */
-.profile-card {
-  background-color: white;
-  border: 1px solid #dee2e6;
-  border-radius: 0.5rem;
-  padding: 2rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
 .profile-section {
   background-color: var(--color-background);
   border-radius: 0.375rem;
@@ -1083,22 +1069,6 @@ h3, h4, h5, h6,
   overflow: hidden;
 }
 
-.line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.cursor-pointer {
-  cursor: pointer;
-}
-
-.transition-all {
-  transition: all 0.2s ease-in-out;
-}
-
 /* ============================================
    SPA TRANSITIONS
    ============================================ */
@@ -1215,11 +1185,6 @@ html {
 /* Hidden class */
 .hidden {
   display: none !important;
-}
-
-/* Loading spinner */
-.spinner-border-accent {
-  color: var(--color-accent);
 }
 
 /* Empty state */

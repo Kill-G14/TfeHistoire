@@ -42,17 +42,6 @@ class FavoriteService {
     ];
   }
 
-  // Vérifier si un événement est en favori
-  public function isFavorite(int $userId, int $eventId): array {
-    $isFavorite = $this->favoriteRepository->isFavorite($userId, $eventId);
-
-    return [
-      'success' => true,
-      'message' => 'Statut favori récupéré',
-      'data' => ['is_favorite' => $isFavorite]
-    ];
-  }
-
   // Ajouter un favori
   public function addFavorite(int $userId, int $eventId): array {
     // Vérifier que l'événement existe et est publié

@@ -53,6 +53,20 @@ return [
   'eventCancelled.organizerMessage' => "Messaggio dell'organizzatore:",
   'eventCancelled.apology' => 'Ci scusiamo per il disagio.',
 
+  // Décision d'un admin, envoyée à l'organisateur
+  'organizer.reason' => 'Motivo:',
+  'organizer.viewEvents' => 'Visualizza i miei eventi',
+  'organizer.approved.subject' => 'Evento pubblicato: {title}',
+  'organizer.approved.intro' => 'Il tuo evento è stato approvato. Ora è visibile sul sito:',
+  'organizer.rejected.subject' => 'Evento rifiutato: {title}',
+  'organizer.rejected.intro' => 'Il tuo evento non è stato approvato e non sarà pubblicato:',
+  'organizer.deleted.subject' => 'Evento eliminato: {title}',
+  'organizer.deleted.intro' => "Il tuo evento è stato eliminato dall'amministrazione. I partecipanti sono stati avvisati se doveva ancora svolgersi:",
+  'organizer.modificationRejected.subject' => 'Modifica rifiutata: {title}',
+  'organizer.modificationRejected.intro' => "La tua richiesta di modifica è stata rifiutata. L'evento rimane invariato:",
+  'organizer.deletionRejected.subject' => 'Eliminazione rifiutata: {title}',
+  'organizer.deletionRejected.intro' => "La tua richiesta di eliminazione è stata rifiutata. L'evento rimane pubblicato:",
+
   // Réinitialisation du mot de passe
   'passwordReset.subject' => 'Reimpostazione della password',
   'passwordReset.title' => 'Reimpostazione della password',
@@ -64,4 +78,18 @@ return [
   'passwordReset.notRequestedHtml' => '<strong>Se non hai richiesto questa reimpostazione</strong>, ignora questa email.',
   'passwordReset.notRequested' => 'Se non hai richiesto questa reimpostazione, ignora questa email.',
   'passwordReset.unchanged' => 'La tua password attuale rimane invariata.',
+
+  // Compte inactif, puis compte supprimé
+  'accountInactive.subject' => 'Il tuo account MemoriaEventia sta per essere eliminato',
+  'accountInactive.intro' => 'Non utilizzi il tuo account MemoriaEventia da quasi 3 anni. In base alla nostra informativa sulla privacy, sarà eliminato definitivamente il {date}.',
+  'accountInactive.details' => 'Per conservarlo, ti basta accedere prima di quella data. In caso contrario i tuoi dati saranno cancellati e non potranno essere recuperati.',
+  'accountInactive.link' => 'Accedi',
+  'accountDeleted.subject' => 'Il tuo account MemoriaEventia è stato eliminato',
+  'accountDeleted.intro' => 'Il tuo account è stato eliminato e i tuoi dati personali sono stati cancellati definitivamente.',
+  'accountDeleted.details' => "Le tue prenotazioni e i tuoi eventi futuri sono stati annullati. Questo è l'ultimo messaggio inviato a questo indirizzo.",
+
+  // Copie des données, envoyée par un admin à la demande de la personne
+  'accountData.subject' => 'I tuoi dati MemoriaEventia',
+  'accountData.intro' => 'Come richiesto, trovi in allegato una copia dei dati collegati al tuo account MemoriaEventia.',
+  'accountData.details' => 'Il file è in formato JSON, leggibile con un semplice editor di testo. Contiene dati personali: non condividerlo. Se non hai richiesto nulla, contattaci.',
 ];

@@ -31,15 +31,6 @@ export const filters = {
     }
   },
 
-  // Mettre à jour plusieurs filtres à la fois
-  updateFilters(filtersObject) {
-    Object.keys(filtersObject).forEach((key) => {
-      if (this.state.hasOwnProperty(key)) {
-        this.state[key] = filtersObject[key];
-      }
-    });
-  },
-
   // Filtrer les événements selon les critères actuels
   filterEvents(events) {
     return events.filter((event) => {
@@ -110,22 +101,9 @@ export const filters = {
     });
   },
 
-  // Obtenir les pays uniques depuis une liste d'événements
-  // Obtenir les pays uniques depuis une liste d'événements
-  // Note: Non utilisé pour le filtre principal (qui utilise la liste complète des pays européens)
-  // Conservé pour d'autres usages potentiels (statistiques, analytics, etc.)
-  getUniqueCountries(events) {
-    return [...new Set(events.map((e) => e.country))].sort();
-  },
-
   // Obtenir les catégories uniques depuis une liste d'événements
   getUniqueCategories(events) {
     return [...new Set(events.map((e) => e.category))].sort();
-  },
-
-  // Obtenir les villes uniques depuis une liste d'événements
-  getUniqueCities(events) {
-    return [...new Set(events.map((e) => e.city))].sort();
   },
 
   // Populer un select avec des options (getLabel : libellé affiché, la valeur reste celle enregistrée en base)
@@ -266,15 +244,5 @@ export const filters = {
       return new Date(parts[2], parts[1] - 1, parts[0]);
     }
     return new Date(dateString);
-  },
-
-  // Obtenir les valeurs actuelles des filtres
-  getCurrentFilters() {
-    return { ...this.state };
-  },
-
-  // Appliquer des filtres sauvegardés
-  applyFilters(savedFilters) {
-    this.state = { ...this.state, ...savedFilters };
   },
 };

@@ -20,6 +20,15 @@
           >
             <span data-i18n="profile.changePassword">Modifier le mot de passe</span>
           </button>
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm"
+            data-bs-toggle="modal"
+            data-bs-target="#changeNameModal"
+            data-i18n="account.changeName"
+          >
+            Modifier mon nom
+          </button>
         </div>
       </div>
     </div>
@@ -187,6 +196,27 @@
       </div>
     </div>
 
+    <!-- Mes données personnelles (RGPD) -->
+    <div class="card card-body mt-5">
+      <h2 class="section-title mb-2" data-i18n="account.dataTitle">Mes données personnelles</h2>
+      <p class="text-muted" data-i18n="account.dataIntro">
+        Pour recevoir une copie de vos données par e-mail, contactez-nous. Vous pouvez aussi supprimer définitivement votre compte.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="contact" data-link class="btn btn-outline-primary btn-sm">
+          <i class="bi bi-envelope me-2"></i><span data-i18n="account.contact">Nous contacter</span>
+        </a>
+        <button
+          type="button"
+          class="btn btn-outline-danger btn-sm"
+          data-bs-toggle="modal"
+          data-bs-target="#deleteAccountModal"
+        >
+          <i class="bi bi-trash3 me-2"></i><span data-i18n="account.delete">Supprimer mon compte</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Bouton retour -->
     <div class="text-center mt-5">
       <a href="./" data-link class="btn btn-outline-secondary">
@@ -267,6 +297,127 @@
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Changement de nom -->
+  <div
+    class="modal fade"
+    id="changeNameModal"
+    tabindex="-1"
+    aria-labelledby="changeNameModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content border-0 shadow-lg" id="changeNameForm" novalidate>
+        <div class="modal-header bg-primary border-0">
+          <h5
+            class="modal-title d-flex align-items-center gap-2 text-white"
+            id="changeNameModalLabel"
+          >
+            <i class="bi bi-person"></i>
+            <span data-i18n="account.changeName">Modifier mon nom</span>
+          </h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+            data-i18n-aria-label="common.close"
+          ></button>
+        </div>
+        <div class="modal-body p-4">
+          <label for="newUserName" class="form-label" data-i18n="account.nameLabel">Nom affiché</label>
+          <input
+            type="text"
+            class="form-control"
+            id="newUserName"
+            maxlength="255"
+            autocomplete="name"
+            required
+          />
+        </div>
+        <div class="modal-footer border-0 bg-light">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            data-bs-dismiss="modal"
+            data-i18n="common.cancel"
+          >
+            Annuler
+          </button>
+          <button type="submit" class="btn btn-primary" id="btnSaveName" data-i18n="account.save">
+            Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Suppression du compte -->
+  <div
+    class="modal fade"
+    id="deleteAccountModal"
+    tabindex="-1"
+    aria-labelledby="deleteAccountModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content border-0 shadow-lg" id="deleteAccountForm" novalidate>
+        <div class="modal-header bg-danger border-0">
+          <h5
+            class="modal-title d-flex align-items-center gap-2 text-white"
+            id="deleteAccountModalLabel"
+          >
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span data-i18n="account.delete">Supprimer mon compte</span>
+          </h5>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+            data-i18n-aria-label="common.close"
+          ></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="fw-semibold" data-i18n="account.deleteWarning">
+            Cette action est irréversible : vos données personnelles seront effacées définitivement.
+          </p>
+          <ul class="small text-muted">
+            <li data-i18n="account.deleteBookings">Vos réservations à venir seront annulées.</li>
+            <li data-i18n="account.deleteEvents">
+              Vos événements à venir seront annulés et leurs participants prévenus par e-mail.
+            </li>
+            <li data-i18n="account.deletePast">
+              Vos événements passés resteront affichés, sans votre nom.
+            </li>
+          </ul>
+          <label for="deleteAccountPassword" class="form-label" data-i18n="account.passwordLabel">
+            Confirmez avec votre mot de passe
+          </label>
+          <input
+            type="password"
+            class="form-control"
+            id="deleteAccountPassword"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <div class="modal-footer border-0 bg-light">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            data-bs-dismiss="modal"
+            data-i18n="common.cancel"
+          >
+            Annuler
+          </button>
+          <button type="submit" class="btn btn-danger" id="btnConfirmDeleteAccount" data-i18n="account.confirmDelete">
+            Supprimer définitivement
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </template>

@@ -130,9 +130,6 @@
     "registerError": "Error en el registro"
   },
   "forgotPassword": {
-    "title": "Restablecer la contraseña",
-    "intro": "Introduzca su correo electrónico para restablecer su contraseña.",
-    "sendLink": "Enviar el enlace de restablecimiento",
     "modalTitle": "Contraseña olvidada",
     "codeIntro": "Introduzca su correo electrónico. Recibirá un código de 6 cifras para restablecer su contraseña.",
     "emailLabel": "Correo electrónico",
@@ -482,5 +479,24 @@
     "faqNoResults": "Ninguna pregunta coincide con su búsqueda. Puede escribirnos desde la página de Contacto.",
     "faqTitle": "Preguntas frecuentes - MemoriaEventia",
     "faqDescription": "Encuentre rápidamente respuestas a sus preguntas sobre MemoriaEventia: reservas, cuenta, eventos y mucho más."
+  },
+  "account": {
+    "changeName": "Cambiar mi nombre",
+    "nameLabel": "Nombre mostrado",
+    "save": "Guardar",
+    "nameTooShort": "El nombre debe tener al menos 2 caracteres",
+    "nameSaved": "Su nombre se ha modificado",
+    "dataTitle": "Mis datos personales",
+    "dataIntro": "Para recibir una copia de sus datos por correo electrónico, contáctenos. También puede eliminar definitivamente su cuenta.",
+    "delete": "Eliminar mi cuenta",
+    "deleteWarning": "Esta acción es irreversible: sus datos personales se borrarán definitivamente.",
+    "deleteBookings": "Sus próximas reservas se cancelarán.",
+    "deleteEvents": "Sus próximos eventos se cancelarán y se avisará a los participantes por correo electrónico.",
+    "deletePast": "Sus eventos pasados seguirán visibles, sin su nombre.",
+    "passwordLabel": "Confirme con su contraseña",
+    "passwordRequired": "Introduzca su contraseña para confirmar",
+    "confirmDelete": "Eliminar definitivamente",
+    "deleted": "Su cuenta se ha eliminado definitivamente",
+    "contact": "Contactarnos"
   }
 }

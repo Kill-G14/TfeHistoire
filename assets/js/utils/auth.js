@@ -17,6 +17,11 @@ export const auth = {
     return storage.get(AUTH_KEY);
   },
 
+  // Mettre à jour l'utilisateur stocké (ex. après un changement de nom)
+  setUser(user) {
+    storage.set(AUTH_KEY, user);
+  },
+
   // Connexion avec appel API
   async login(email, password) {
     const result = await AuthManager.login(email, password);

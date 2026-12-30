@@ -6,6 +6,7 @@ use App\Repositories\PasswordResetRepository;
 use App\Repositories\UserRepository;
 use App\Utils\Logger;
 use App\Utils\Translator;
+use App\Validators\UserValidator;
 
 class PasswordResetService
 {
@@ -89,10 +90,10 @@ class PasswordResetService
     {
         try {
             // Valider le nouveau mot de passe avant le code, pour ne pas consommer un essai
-            if (strlen($newPassword) < 8) {
+            if (strlen($newPassword) < UserValidator::MIN_PASSWORD_LENGTH) {
                 return [
                     'success' => false,
-                    'message' => 'Le mot de passe doit contenir au moins 8 caractères'
+                    'message' => 'Le mot de passe doit contenir au moins ' . UserValidator::MIN_PASSWORD_LENGTH . ' caractères'
                 ];
             }
 

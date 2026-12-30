@@ -1,3 +1,4 @@
+import { config } from "../../../../assets/js/config.js";
 import UserManager from "../managers/UserManager.js";
 import { auth } from "../utils/auth.js";
 import { storage, helpers } from "../utils/helpers.js";
@@ -24,6 +25,7 @@ async function loadUsers() {
 
   if (result.success) {
     allUsers = result.data;
+    renderInactiveCount();
     renderUsers();
   } else {
     helpers.showToast(result.message || "Erreur lors du chargement", "error");
@@ -53,12 +55,35 @@ function filterUsers() {
     .split(/\s+/)
     .filter(Boolean);
 
+  const inactiveOnly = document.getElementById("inactiveOnly").checked;
+
   return allUsers.filter((user) => {
+    if (inactiveOnly && !user.planned_deletion_date) return false;
     const userText = normalizeText(
       `${user.name} ${user.email} ${getRoleNames(user).join(" ")}`,
     );
     return words.every((word) => userText.includes(word));
   });
+}
+
+// Dernière activité, et suppression prévue pour un compte inactif
+function renderActivity(user) {
+  const lastActivity = helpers.formatDate(user.last_activity_at);
+  if (!user.planned_deletion_date) return lastActivity;
+
+  const deletionDate = helpers.formatDate(user.planned_deletion_date);
+  return user.inactivity_warned_at
+    ? `${lastActivity}<br><span class="badge badge-danger">Averti, suppression le ${deletionDate}</span>`
+    : `${lastActivity}<br><span class="badge badge-warning">Inactif, à avertir</span>`;
+}
+
+// Nombre de comptes concernés par la suppression pour inactivité
+function renderInactiveCount() {
+  const count = allUsers.filter((user) => user.planned_deletion_date).length;
+  document.getElementById("inactiveCount").textContent =
+    count === 0
+      ? "Aucun compte inactif"
+      : `${count} compte${count > 1 ? "s" : ""} inactif${count > 1 ? "s" : ""}`;
 }
 
 // Rendre les utilisateurs
@@ -72,7 +97,7 @@ function renderUsers() {
       : `${displayedUsers.length} sur ${allUsers.length}`;
 
   if (displayedUsers.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="text-center">${
+    tbody.innerHTML = `<tr><td colspan="7" class="text-center">${
       allUsers.length === 0
         ? "Aucun utilisateur"
         : "Aucun utilisateur ne correspond à votre recherche"
@@ -94,12 +119,19 @@ function renderUsers() {
         ${!user.is_admin && !user.is_organizer && !user.is_moderator ? '<span class="badge badge-secondary">Utilisateur</span>' : ""}
       </td>
       <td>${helpers.formatDate(user.created_at)}</td>
+      <td>${renderActivity(user)}</td>
       <td>
         <button class="btn btn-sm btn-info" onclick="window.editUserInfo(${user.id})">
           <i class="fas fa-edit"></i> Modifier info
         </button>
         <button class="btn btn-sm btn-primary" onclick="window.editUserRoles(${user.id})">
           <i class="fas fa-user-edit"></i> Modifier droits
+        </button>
+        <button class="btn btn-sm btn-secondary" onclick="window.exportUserData(${user.id})">
+          <i class="fas fa-download"></i> Exporter
+        </button>
+        <button class="btn btn-sm btn-secondary" onclick="window.sendUserData(${user.id})">
+          <i class="fas fa-paper-plane"></i> Envoyer ses données
         </button>
         <button class="btn btn-sm btn-danger" onclick="window.deleteUser(${user.id})">
           <i class="fas fa-trash"></i> Supprimer
@@ -216,9 +248,9 @@ async function saveCreateUser() {
     return;
   }
 
-  if (!password || password.length < 8) {
+  if (!password || password.length < config.MIN_PASSWORD_LENGTH) {
     helpers.showToast(
-      "Le mot de passe doit contenir au moins 8 caractères",
+      `Le mot de passe doit contenir au moins ${config.MIN_PASSWORD_LENGTH} caractères`,
       "error",
     );
     return;
@@ -242,11 +274,79 @@ async function saveCreateUser() {
   }
 }
 
+// Télécharger les données d'un utilisateur
+window.exportUserData = async function (userId) {
+  const result = await UserManager.exportData(userId, storage.getToken());
+
+  if (!result.success) {
+    helpers.showToast(result.message || "Erreur lors de l'export", "error");
+    return;
+  }
+
+  const file = new Blob([JSON.stringify(result.data, null, 2)], {
+    type: "application/json",
+  });
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `donnees-utilisateur-${userId}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+};
+
+// Envoyer ses données à l'utilisateur, quand il en fait la demande
+window.sendUserData = async function (userId) {
+  const user = allUsers.find((u) => u.id === userId);
+  if (!user) return;
+
+  const confirmed = await helpers.showConfirm(
+    "Envoyer les données",
+    `Une copie de ses données sera envoyée à ${helpers.escapeHtml(user.name)}, à l'adresse ${helpers.escapeHtml(user.email)}.`,
+    "Envoyer",
+    "Annuler",
+    "info",
+  );
+  if (!confirmed) return;
+
+  const result = await UserManager.sendData(userId, storage.getToken());
+  helpers.showToast(
+    result.message || "Erreur lors de l'envoi",
+    result.success ? "success" : "error",
+  );
+};
+
+// Lancer le contrôle des comptes inactifs sans attendre le passage quotidien
+async function processInactive() {
+  const confirmed = await helpers.showConfirm(
+    "Contrôle des comptes inactifs",
+    "Les comptes bientôt inactifs depuis 3 ans recevront un e-mail d'avertissement. Ceux avertis depuis 30 jours seront supprimés définitivement (10 comptes au plus de chaque type par passage).",
+    "Lancer",
+    "Annuler",
+    "warning",
+  );
+  if (!confirmed) return;
+
+  const button = document.getElementById("processInactiveBtn");
+  button.disabled = true;
+  const result = await UserManager.processInactive(storage.getToken());
+  button.disabled = false;
+
+  if (result.success) {
+    helpers.showToast(
+      `Comptes avertis : ${result.data.warned}, supprimés : ${result.data.deleted}`,
+      "success",
+    );
+    await loadUsers();
+  } else {
+    helpers.showToast(result.message || "Erreur lors du contrôle", "error");
+  }
+}
+
 // Supprimer un utilisateur
 window.deleteUser = async function (userId) {
   const confirmed = await helpers.showConfirm(
     "Supprimer l'utilisateur",
-    "⚠️ Attention ! Êtes-vous sûr de vouloir supprimer définitivement cet utilisateur ? Cette action est irréversible.",
+    "⚠️ Cette action est irréversible. Les données personnelles de cet utilisateur seront effacées définitivement, ses réservations et événements à venir annulés, et les participants prévenus par e-mail.",
     "Supprimer",
     "Annuler",
     "danger",
@@ -281,6 +381,14 @@ async function init() {
 
   // Recherche dans le tableau
   document.getElementById("userSearch").addEventListener("input", renderUsers);
+
+  // Comptes inactifs
+  document
+    .getElementById("inactiveOnly")
+    .addEventListener("change", renderUsers);
+  document
+    .getElementById("processInactiveBtn")
+    .addEventListener("click", processInactive);
 
   // Event listener pour sauvegarder les droits
   document.getElementById("saveRolesBtn").addEventListener("click", saveRoles);

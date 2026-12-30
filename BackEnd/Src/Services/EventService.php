@@ -74,36 +74,6 @@ class EventService {
     ];
   }
 
-  // Récupérer les événements par pays
-  public function getEventsByCountry(string $country): array {
-    $events = $this->eventRepository->getEventsByCountry($country);
-
-    $eventDTOs = array_map(function($event) {
-      return (new EventDTO($event))->toPublicArray();
-    }, $events);
-
-    return [
-      'success' => true,
-      'message' => 'Événements récupérés avec succès',
-      'data' => $eventDTOs
-    ];
-  }
-
-  // Récupérer les événements par catégorie
-  public function getEventsByCategory(string $category): array {
-    $events = $this->eventRepository->getEventsByCategory($category);
-
-    $eventDTOs = array_map(function($event) {
-      return (new EventDTO($event))->toPublicArray();
-    }, $events);
-
-    return [
-      'success' => true,
-      'message' => 'Événements récupérés avec succès',
-      'data' => $eventDTOs
-    ];
-  }
-
   // Récupérer les événements créés par un utilisateur
   public function getEventsByUserId(int $userId): array {
     $events = $this->eventRepository->getEventsByUserId($userId);
@@ -253,68 +223,6 @@ class EventService {
     ];
   }
 
-  // Supprimer un événement encore en attente
-  public function deleteEvent(int $id, int $userId): array {
-    // Vérifier que l'événement existe
-    $event = $this->eventRepository->getEventById($id);
-
-    if (!$event) {
-      return [
-        'success' => false,
-        'message' => 'Événement non trouvé'
-      ];
-    }
-
-    // Vérifier que l'utilisateur est le créateur
-    if ($event->user_id !== $userId) {
-      return [
-        'success' => false,
-        'message' => 'Vous n\'êtes pas autorisé à supprimer cet événement'
-      ];
-    }
-
-    // Une fois l'événement traité par un admin, seules les demandes validées par la modération sont permises
-    if (!$event->is_pending) {
-      return [
-        'success' => false,
-        'message' => 'Cet événement a déjà été traité : faites une demande de suppression depuis votre profil'
-      ];
-    }
-
-    // Supprimer l'événement
-    $success = $this->eventRepository->deleteEvent($id);
-
-    if (!$success) {
-      Logger::error('Failed to delete event', ['event_id' => $id]);
-      return [
-        'success' => false,
-        'message' => 'Erreur lors de la suppression de l\'événement'
-      ];
-    }
-
-    Logger::info('Event deleted successfully', ['event_id' => $id]);
-
-    return [
-      'success' => true,
-      'message' => 'Événement supprimé avec succès'
-    ];
-  }
-
-  // Rechercher des événements
-  public function searchEvents(string $search): array {
-    $events = $this->eventRepository->searchEvents($search);
-
-    $eventDTOs = array_map(function($event) {
-      return (new EventDTO($event))->toPublicArray();
-    }, $events);
-
-    return [
-      'success' => true,
-      'message' => 'Résultats de recherche',
-      'data' => $eventDTOs
-    ];
-  }
-
   // Récupérer les événements en attente (admin)
   public function getPendingEvents(): array {
     $events = $this->eventRepository->getPendingEvents();
@@ -327,93 +235,6 @@ class EventService {
       'success' => true,
       'message' => 'Événements en attente récupérés avec succès',
       'data' => $eventDTOs
-    ];
-  }
-
-  // Approuver un événement (admin)
-  public function approveEvent(int $id): array {
-    $event = $this->eventRepository->getEventById($id);
-
-    if (!$event) {
-      return [
-        'success' => false,
-        'message' => 'Événement non trouvé'
-      ];
-    }
-
-    $success = $this->eventRepository->approveEvent($id);
-
-    if (!$success) {
-      Logger::error('Failed to approve event', ['event_id' => $id]);
-      return [
-        'success' => false,
-        'message' => 'Erreur lors de l\'approbation de l\'événement'
-      ];
-    }
-
-    Logger::info('Event approved successfully', ['event_id' => $id]);
-
-    return [
-      'success' => true,
-      'message' => 'Événement approuvé avec succès'
-    ];
-  }
-
-  // Rejeter un événement (admin)
-  public function rejectEvent(int $id): array {
-    $event = $this->eventRepository->getEventById($id);
-
-    if (!$event) {
-      return [
-        'success' => false,
-        'message' => 'Événement non trouvé'
-      ];
-    }
-
-    $success = $this->eventRepository->rejectEvent($id);
-
-    if (!$success) {
-      Logger::error('Failed to reject event', ['event_id' => $id]);
-      return [
-        'success' => false,
-        'message' => 'Erreur lors du rejet de l\'événement'
-      ];
-    }
-
-    Logger::info('Event rejected successfully', ['event_id' => $id]);
-
-    return [
-      'success' => true,
-      'message' => 'Événement rejeté avec succès'
-    ];
-  }
-
-  // Supprimer un événement (admin - hard delete)
-  public function adminDeleteEvent(int $id): array {
-    $event = $this->eventRepository->getEventById($id);
-
-    if (!$event) {
-      return [
-        'success' => false,
-        'message' => 'Événement non trouvé'
-      ];
-    }
-
-    $success = $this->eventRepository->deleteEvent($id);
-
-    if (!$success) {
-      Logger::error('Failed to delete event', ['event_id' => $id]);
-      return [
-        'success' => false,
-        'message' => 'Erreur lors de la suppression de l\'événement'
-      ];
-    }
-
-    Logger::info('Event deleted by admin', ['event_id' => $id]);
-
-    return [
-      'success' => true,
-      'message' => 'Événement supprimé avec succès'
     ];
   }
 }

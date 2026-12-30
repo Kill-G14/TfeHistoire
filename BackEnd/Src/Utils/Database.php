@@ -43,9 +43,4 @@ class Database {
 
     return self::$connection;
   }
-
-  // Fermer la connexion
-  public static function closeConnection(): void {
-    self::$connection = null;
-  }
 }

@@ -1,3 +1,4 @@
+import AuthManager from "../managers/AuthManager.js";
 import { config } from "../config.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
@@ -121,7 +122,7 @@ async function handleResetPassword() {
     return;
   }
 
-  if (newPassword.length < 8) {
+  if (newPassword.length < config.MIN_PASSWORD_LENGTH) {
     showAlert(t("resetPassword.passwordMinLength"), "danger");
     return;
   }
@@ -136,63 +137,46 @@ async function handleResetPassword() {
   btnReset.innerHTML =
     `<i class="bi bi-hourglass-split me-2"></i>${t("resetPassword.resetting")}`;
 
-  try {
-    const apiUrl = config.API_URL;
-    const response = await fetch(`${apiUrl}/authApi.php`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "resetPassword",
-        email: currentEmail,
-        code: code,
-        newPassword: newPassword,
-      }),
-    });
+  const data = await AuthManager.resetPassword(
+    currentEmail,
+    code,
+    newPassword,
+  );
 
-    const data = await response.json();
-
-    if (data.success) {
-      // Retirer le focus pour éviter les warnings aria-hidden
-      if (document.activeElement) {
-        document.activeElement.blur();
-      }
-
-      const finishReset = async () => {
-        // Déconnecter l'utilisateur
-        await auth.logout();
-        appState.set("user", null);
-        appState.set("isAuthenticated", false);
-
-        // Rediriger vers la page d'accueil
-        window.router.navigate("/");
-
-        // Message de succès puis ouverture directe de la connexion
-        helpers.showToast(
-          t("resetPassword.success"),
-          "success",
-        );
-        window.dispatchEvent(new CustomEvent("openLoginModal"));
-      };
-
-      // Fermer la modal puis terminer
-      const modal = bootstrap.Modal.getInstance(
-        document.getElementById("resetPasswordModal"),
-      );
-      if (modal) {
-        helpers.closeModalThen(modal, finishReset);
-      } else {
-        finishReset();
-      }
-    } else {
-      showAlert(data.message, "danger");
-      btnReset.disabled = false;
-      btnReset.innerHTML =
-        `<i class="bi bi-check-circle-fill me-2"></i>${t("resetPassword.submit")}`;
+  if (data.success) {
+    // Retirer le focus pour éviter les warnings aria-hidden
+    if (document.activeElement) {
+      document.activeElement.blur();
     }
-  } catch (error) {
-    showAlert(t("common.serverError"), "danger");
+
+    const finishReset = async () => {
+      // Déconnecter l'utilisateur
+      await auth.logout();
+      appState.set("user", null);
+      appState.set("isAuthenticated", false);
+
+      // Rediriger vers la page d'accueil
+      window.router.navigate("/");
+
+      // Message de succès puis ouverture directe de la connexion
+      helpers.showToast(
+        t("resetPassword.success"),
+        "success",
+      );
+      window.dispatchEvent(new CustomEvent("openLoginModal"));
+    };
+
+    // Fermer la modal puis terminer
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById("resetPasswordModal"),
+    );
+    if (modal) {
+      helpers.closeModalThen(modal, finishReset);
+    } else {
+      finishReset();
+    }
+  } else {
+    showAlert(data.message, "danger");
     btnReset.disabled = false;
     btnReset.innerHTML =
       `<i class="bi bi-check-circle-fill me-2"></i>${t("resetPassword.submit")}`;

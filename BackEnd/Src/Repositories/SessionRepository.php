@@ -35,39 +35,6 @@ class SessionRepository {
   }
 
   /**
-   * Récupérer une session par token (non expirée)
-   * 
-   * @param string $token
-   * @return array|null
-   */
-  public function getSessionByToken(string $token): ?array {
-    $query = "SELECT * FROM sessions 
-              WHERE token = :token 
-              AND (expires_at IS NULL OR expires_at > NOW())";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':token', $token);
-    $stmt->execute();
-    $result = $stmt->fetch(PDO::FETCH_ASSOC);
-    return $result ?: null;
-  }
-
-  /**
-   * Vérifier si un token existe ET n'est pas expiré
-   * 
-   * @param string $token
-   * @return bool
-   */
-  public function tokenExists(string $token): bool {
-    $query = "SELECT COUNT(*) FROM sessions 
-              WHERE token = :token 
-              AND (expires_at IS NULL OR expires_at > NOW())";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':token', $token);
-    $stmt->execute();
-    return $stmt->fetchColumn() > 0;
-  }
-
-  /**
    * Mettre à jour la date d'expiration d'une session (renouvellement)
    * 
    * @param string $token
@@ -82,6 +49,19 @@ class SessionRepository {
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':token', $token);
     $stmt->bindParam(':expiresAt', $newExpiresAt, PDO::PARAM_INT);
+    return $stmt->execute();
+  }
+
+  /**
+   * Noter que le compte est utilisé : au plus une écriture par jour.
+   * Annule un éventuel avertissement de suppression pour inactivité.
+   */
+  public function updateUserActivity(int $userId): bool {
+    $query = "UPDATE users
+              SET last_activity_at = NOW(), inactivity_warned_at = NULL, updated_at = updated_at
+              WHERE id = :userId AND (last_activity_at < CURDATE() OR inactivity_warned_at IS NOT NULL)";
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->bindParam(':userId', $userId, PDO::PARAM_INT);
     return $stmt->execute();
   }
 
@@ -102,14 +82,12 @@ class SessionRepository {
    * Supprimer toutes les sessions d'un utilisateur
    * 
    * @param int $userId
-   * @param string $keptToken Session à conserver ('' : aucune)
    * @return bool
    */
-  public function deleteUserSessions(int $userId, string $keptToken = ''): bool {
-    $query = "DELETE FROM sessions WHERE user_id = :userId AND token <> :keptToken";
+  public function deleteUserSessions(int $userId): bool {
+    $query = "DELETE FROM sessions WHERE user_id = :userId";
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':userId', $userId, PDO::PARAM_INT);
-    $stmt->bindParam(':keptToken', $keptToken);
     return $stmt->execute();
   }
 
@@ -134,7 +112,7 @@ class SessionRepository {
 
   /**
    * Supprimer les sessions expirées (nettoyage)
-   * À appeler via un cron quotidien
+   * Purge quotidienne, voir MaintenanceService
    * 
    * @return int Nombre de sessions supprimées
    */

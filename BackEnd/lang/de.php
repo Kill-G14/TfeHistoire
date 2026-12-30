@@ -53,6 +53,20 @@ return [
   'eventCancelled.organizerMessage' => 'Nachricht des Veranstalters:',
   'eventCancelled.apology' => 'Wir entschuldigen uns für die Unannehmlichkeiten.',
 
+  // Décision d'un admin, envoyée à l'organisateur
+  'organizer.reason' => 'Grund:',
+  'organizer.viewEvents' => 'Meine Veranstaltungen ansehen',
+  'organizer.approved.subject' => 'Veranstaltung veröffentlicht: {title}',
+  'organizer.approved.intro' => 'Ihre Veranstaltung wurde genehmigt. Sie ist jetzt auf der Website sichtbar:',
+  'organizer.rejected.subject' => 'Veranstaltung abgelehnt: {title}',
+  'organizer.rejected.intro' => 'Ihre Veranstaltung wurde nicht genehmigt und wird nicht veröffentlicht:',
+  'organizer.deleted.subject' => 'Veranstaltung gelöscht: {title}',
+  'organizer.deleted.intro' => 'Ihre Veranstaltung wurde von der Verwaltung gelöscht. Die Teilnehmer wurden benachrichtigt, falls sie noch bevorstand:',
+  'organizer.modificationRejected.subject' => 'Änderung abgelehnt: {title}',
+  'organizer.modificationRejected.intro' => 'Ihr Änderungsantrag wurde abgelehnt. Die Veranstaltung bleibt unverändert:',
+  'organizer.deletionRejected.subject' => 'Löschung abgelehnt: {title}',
+  'organizer.deletionRejected.intro' => 'Ihr Löschantrag wurde abgelehnt. Die Veranstaltung bleibt veröffentlicht:',
+
   // Réinitialisation du mot de passe
   'passwordReset.subject' => 'Zurücksetzen Ihres Passworts',
   'passwordReset.title' => 'Passwort zurücksetzen',
@@ -64,4 +78,18 @@ return [
   'passwordReset.notRequestedHtml' => '<strong>Falls Sie das Zurücksetzen nicht angefordert haben</strong>, ignorieren Sie diese E-Mail.',
   'passwordReset.notRequested' => 'Falls Sie das Zurücksetzen nicht angefordert haben, ignorieren Sie diese E-Mail.',
   'passwordReset.unchanged' => 'Ihr aktuelles Passwort bleibt unverändert.',
+
+  // Compte inactif, puis compte supprimé
+  'accountInactive.subject' => 'Ihr MemoriaEventia-Konto wird bald gelöscht',
+  'accountInactive.intro' => 'Sie haben Ihr MemoriaEventia-Konto seit fast 3 Jahren nicht genutzt. Gemäß unserer Datenschutzerklärung wird es am {date} endgültig gelöscht.',
+  'accountInactive.details' => 'Um es zu behalten, melden Sie sich einfach vor diesem Datum an. Andernfalls werden Ihre Daten unwiderruflich gelöscht.',
+  'accountInactive.link' => 'Anmelden',
+  'accountDeleted.subject' => 'Ihr MemoriaEventia-Konto wurde gelöscht',
+  'accountDeleted.intro' => 'Ihr Konto wurde gelöscht und Ihre personenbezogenen Daten wurden endgültig entfernt.',
+  'accountDeleted.details' => 'Ihre bevorstehenden Reservierungen und Veranstaltungen wurden storniert. Dies ist die letzte Nachricht an diese Adresse.',
+
+  // Copie des données, envoyée par un admin à la demande de la personne
+  'accountData.subject' => 'Ihre MemoriaEventia-Daten',
+  'accountData.intro' => 'Wie gewünscht finden Sie im Anhang eine Kopie der mit Ihrem MemoriaEventia-Konto verknüpften Daten.',
+  'accountData.details' => 'Die Datei ist im JSON-Format und mit jedem Texteditor lesbar. Sie enthält personenbezogene Daten: Geben Sie sie nicht weiter. Falls Sie nichts angefordert haben, kontaktieren Sie uns bitte.',
 ];

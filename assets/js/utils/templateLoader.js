@@ -6,7 +6,7 @@ import { config } from "../config.js";
 import { applyTranslations, getLanguage } from "./i18n.js";
 
 // Version actuelle des templates (à incrémenter à chaque modification)
-const TEMPLATE_VERSION = "1.0.8";
+const TEMPLATE_VERSION = "1.0.11";
 
 /**
  * Charge un template HTML avec versioning pour éviter les problèmes de cache
@@ -93,12 +93,4 @@ export async function loadPageTemplate(name) {
     `assets/i18n/pages/${config.DEFAULT_LANGUAGE}/${name}.html?v=${TEMPLATE_VERSION}`,
   );
   return await fallbackResponse.text();
-}
-
-/**
- * Met à jour la version des templates (pour usage futur)
- * @returns {string} Version actuelle
- */
-export function getTemplateVersion() {
-  return TEMPLATE_VERSION;
 }

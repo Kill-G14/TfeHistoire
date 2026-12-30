@@ -17,17 +17,6 @@ class FavoriteRepository {
     return $this->pdo;
   }
 
-  // Récupérer un favori par ID
-  public function getFavoriteById(int $id): ?Favorite {
-    $query = "SELECT * FROM favorites WHERE id = :id AND is_deleted = FALSE";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-    $stmt->execute();
-    $stmt->setFetchMode(PDO::FETCH_CLASS, Favorite::class);
-    $favorite = $stmt->fetch();
-    return $favorite ?: null;
-  }
-
   // Récupérer les favoris d'un utilisateur
   public function getFavoritesByUserId(int $userId): array {
     $query = "SELECT * FROM favorites WHERE user_id = :user_id AND is_deleted = FALSE ORDER BY created_at DESC";

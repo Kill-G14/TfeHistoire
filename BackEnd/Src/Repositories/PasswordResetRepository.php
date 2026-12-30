@@ -86,7 +86,7 @@ class PasswordResetRepository
     }
 
     /**
-     * Nettoyer les codes expirés (cron/maintenance)
+     * Nettoyer les codes expirés (purge quotidienne, voir MaintenanceService)
      */
     public function deleteExpired(): int
     {

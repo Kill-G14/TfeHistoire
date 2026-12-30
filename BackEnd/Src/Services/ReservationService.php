@@ -284,46 +284,4 @@ class ReservationService
             'message' => 'Réservation annulée avec succès'
         ];
     }
-
-    /**
-     * Récupérer le nombre de places disponibles pour un événement
-     */
-    public function getAvailableTickets(int $eventId): array
-    {
-        $event = $this->eventRepository->getEventById($eventId);
-
-        if (!$event) {
-            return [
-                'success' => false,
-                'message' => 'Événement non trouvé'
-            ];
-        }
-
-        $reservedCount = $this->reservationRepository->getReservedCount($eventId);
-
-        // Si ticket_quantity = 0, cela signifie "illimité" (événement gratuit sans limite)
-        if ($event->ticket_quantity === 0) {
-            return [
-                'success' => true,
-                'data' => [
-                    'total' => 0,
-                    'reserved' => $reservedCount,
-                    'available' => -1, // -1 signifie "illimité"
-                    'unlimited' => true
-                ]
-            ];
-        }
-
-        $available = $event->ticket_quantity - $reservedCount;
-
-        return [
-            'success' => true,
-            'data' => [
-                'total' => $event->ticket_quantity,
-                'reserved' => $reservedCount,
-                'available' => max(0, $available),
-                'unlimited' => false
-            ]
-        ];
-    }
 }

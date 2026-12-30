@@ -167,7 +167,7 @@ class TicketService
         $eventDate = date('d/m/Y', strtotime($event->date));
         $eventTime = substr((string) $event->time, 0, 5);
         $location = trim($event->address . ', ' . $event->city . ', ' . $event->country, ', ');
-        $organizerName = $event->organizer_name ?? ($organizer->name ?? 'l\'organisateur');
+        $organizerName = $event->organizer_name ?: 'l\'organisateur';
         $organizerEmail = $organizer->email ?? '';
         $reference = $this->buildReference($reservation->id);
         $logoPath = dirname(__DIR__, 3) . '/assets/images/MemoriaEventiaLogo-480.png';

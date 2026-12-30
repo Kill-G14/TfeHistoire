@@ -1,11 +1,11 @@
-import { config } from "../config.js";
+import AuthManager from "../managers/AuthManager.js";
 import { helpers } from "../utils/helpers.js";
 import {
   initResetPasswordModal,
   openResetPasswordModal,
 } from "./resetPasswordModal.js";
 import { loadTemplate } from "../utils/templateLoader.js";
-import { t, getLanguage } from "../utils/i18n.js";
+import { t } from "../utils/i18n.js";
 
 const templateObjects = {};
 
@@ -108,48 +108,28 @@ async function handleSendCode() {
   btnSend.innerHTML =
     `<i class="bi bi-hourglass-split me-2"></i>${t("common.sending")}`;
 
-  try {
-    const apiUrl = config.API_URL;
-    const response = await fetch(`${apiUrl}/authApi.php`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        action: "requestPasswordReset",
-        email: email,
-        // Langue du site au moment de la demande : celle de l'e-mail envoyé
-        language: getLanguage(),
-      }),
-    });
+  const data = await AuthManager.requestPasswordReset(email);
 
-    const data = await response.json();
+  if (data.success) {
+    // Le message de succès est un toast : l'alerte disparaît avec le modal
+    helpers.showToast(t("resetPassword.codeSent"), "success");
 
-    if (data.success) {
-      // Le message de succès est un toast : l'alerte disparaît avec le modal
-      helpers.showToast(t("resetPassword.codeSent"), "success");
-
-      // Retirer le focus pour éviter les warnings aria-hidden
-      if (document.activeElement) {
-        document.activeElement.blur();
-      }
-
-      // Fermer la modal actuelle puis ouvrir celle de réinitialisation
-      const modal = bootstrap.Modal.getInstance(
-        document.getElementById("forgotPasswordModal"),
-      );
-      if (modal) {
-        helpers.closeModalThen(modal, () => openResetPasswordModal(email));
-      } else {
-        openResetPasswordModal(email);
-      }
-    } else {
-      showAlert(data.message, "danger");
-      btnSend.disabled = false;
-      btnSend.innerHTML = `<i class="bi bi-send-fill me-2"></i>${t("forgotPassword.sendCode")}`;
+    // Retirer le focus pour éviter les warnings aria-hidden
+    if (document.activeElement) {
+      document.activeElement.blur();
     }
-  } catch (error) {
-    showAlert(t("common.serverError"), "danger");
+
+    // Fermer la modal actuelle puis ouvrir celle de réinitialisation
+    const modal = bootstrap.Modal.getInstance(
+      document.getElementById("forgotPasswordModal"),
+    );
+    if (modal) {
+      helpers.closeModalThen(modal, () => openResetPasswordModal(email));
+    } else {
+      openResetPasswordModal(email);
+    }
+  } else {
+    showAlert(data.message, "danger");
     btnSend.disabled = false;
     btnSend.innerHTML = `<i class="bi bi-send-fill me-2"></i>${t("forgotPassword.sendCode")}`;
   }

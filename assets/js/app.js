@@ -1,7 +1,6 @@
 // Point d'entrée principal de l'application SPA
 
 // Imports
-import { config } from "./config.js";
 import { Router } from "./router.js";
 import { renderHeader } from "./components/header.js";
 import { renderFooter } from "./components/footer.js";

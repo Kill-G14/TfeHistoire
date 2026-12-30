@@ -18,17 +18,22 @@ require __DIR__ . '/../vendor/autoload.php';
 
 // Models
 // repositories 
+use App\Repositories\AccountRepository;
+use App\Repositories\EventRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\SessionRepository;
 use App\Repositories\PasswordResetRepository;
 // Validator
 use App\Validators\UserValidator;
 // services
+use App\Services\AccountService;
 use App\Services\AuthService;
 use App\Services\SessionService;
 use App\Services\EmailService;
+use App\Services\MaintenanceService;
 use App\Services\PasswordResetService;
 // Utils
+use App\Utils\ApiAuth;
 use App\Utils\RateLimiter;
 
 // Models
@@ -42,6 +47,13 @@ $userValidator = new UserValidator();
 $sessionService = new SessionService($sessionRepository);
 $authService = new AuthService($userRepository, $userValidator, $sessionService);
 $emailService = new EmailService($userRepository);
+$accountService = new AccountService(
+  new AccountRepository(),
+  $userRepository,
+  new EventRepository(),
+  $emailService,
+  $userValidator
+);
 $passwordResetService = new PasswordResetService($passwordResetRepository, $userRepository, $emailService, $sessionService);
 
 $request = json_decode(file_get_contents("php://input"), true);
@@ -114,16 +126,8 @@ switch ($request['action']) {
     break;
 
   case 'getCurrentUser':
-    if (!isset($request['token'])) {
-      $response = ['success' => false, 'message' => 'Token non fourni'];
-    } else {
-      $userId = $authService->checkToken($request['token']);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide'];
-      } else {
-        $response = $authService->getCurrentUser($userId);
-      }
-    }
+    $userId = ApiAuth::requireUserId($sessionService, $request);
+    $response = $authService->getCurrentUser($userId);
     break;
 
   case 'logout':
@@ -134,29 +138,35 @@ switch ($request['action']) {
     }
     break;
 
-  case 'changePassword':
-    if (!isset($request['token'])) {
-      $response = ['success' => false, 'message' => 'Token non fourni'];
-    } else {
-      $userId = $authService->checkToken($request['token']);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide'];
-      } else {
-        $response = $authService->changePassword($userId, $request);
-      }
-    }
+  case 'updateLanguage':
+    $userId = ApiAuth::requireUserId($sessionService, $request);
+    $response = $authService->updateLanguage($userId, $request['language'] ?? null);
     break;
 
-  case 'updateLanguage':
-    if (!isset($request['token'])) {
-      $response = ['success' => false, 'message' => 'Token non fourni'];
+  case 'updateName':
+    $userId = ApiAuth::requireUserId($sessionService, $request);
+    $response = $accountService->updateName($userId, $request['name'] ?? null);
+    break;
+
+  case 'deleteAccount':
+    $userId = ApiAuth::requireUserId($sessionService, $request);
+
+    // RATE LIMITING : une session volée ne doit pas permettre d'essayer des mots de passe
+    $checkLimit = RateLimiter::check('delete_account', (string) $userId);
+    if (!$checkLimit['allowed']) {
+      $response = [
+        'success' => false,
+        'message' => $checkLimit['message'] ?? 'Trop de tentatives'
+      ];
+      break;
+    }
+
+    $response = $accountService->deleteOwnAccount($userId, $request['password'] ?? null);
+
+    if (!$response['success']) {
+      RateLimiter::recordAttempt('delete_account', (string) $userId);
     } else {
-      $userId = $authService->checkToken($request['token']);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide'];
-      } else {
-        $response = $authService->updateLanguage($userId, $request['language'] ?? null);
-      }
+      RateLimiter::reset('delete_account', (string) $userId);
     }
     break;
 
@@ -216,3 +226,12 @@ switch ($request['action']) {
 }
 
 echo json_encode($response);
+
+// Purge quotidienne, une fois la réponse prête
+if ($request['action'] === 'login' && $response['success']) {
+  // La purge peut envoyer des e-mails : ne pas faire attendre la personne qui se connecte
+  if (function_exists('fastcgi_finish_request')) {
+    fastcgi_finish_request();
+  }
+  (new MaintenanceService($sessionService, $passwordResetRepository, $accountService))->runDaily();
+}

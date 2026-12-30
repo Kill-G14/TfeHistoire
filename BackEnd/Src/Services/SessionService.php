@@ -30,25 +30,9 @@ class SessionService {
 
     $created = $this->sessionRepository->createSession($token, $userId, $expiresAt);
 
-    return $created ? $token : null;
-  }
+    $this->sessionRepository->updateUserActivity($userId);
 
-  /**
-   * Vérifier si un token est valide ET le renouveler automatiquement
-   * Si le token est valide, on prolonge sa durée de vie de 14 jours
-   * 
-   * @param string $token
-   * @return bool
-   */
-  public function checkToken(string $token): bool {
-    $isValid = $this->sessionRepository->tokenExists($token);
-    
-    // Si le token est valide, le renouveler automatiquement
-    if ($isValid) {
-      $this->renewSession($token);
-    }
-    
-    return $isValid;
+    return $created ? $token : null;
   }
 
   /**
@@ -79,6 +63,7 @@ class SessionService {
     // Si on a trouvé un user_id, renouveler la session automatiquement
     if ($userId) {
       $this->renewSession($token);
+      $this->sessionRepository->updateUserActivity($userId);
     }
     
     return $userId;
@@ -98,15 +83,14 @@ class SessionService {
    * Supprimer toutes les sessions d'un utilisateur
    * 
    * @param int $userId
-   * @param string $keptToken Session à conserver ('' : aucune)
    * @return bool
    */
-  public function deleteUserSessions(int $userId, string $keptToken = ''): bool {
-    return $this->sessionRepository->deleteUserSessions($userId, $keptToken);
+  public function deleteUserSessions(int $userId): bool {
+    return $this->sessionRepository->deleteUserSessions($userId);
   }
 
   /**
-   * Nettoyer les sessions expirées (à appeler via cron quotidien)
+   * Nettoyer les sessions expirées (purge quotidienne, voir MaintenanceService)
    * 
    * @return int Nombre de sessions supprimées
    */

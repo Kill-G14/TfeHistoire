@@ -37,4 +37,7 @@ export const config = {
 
   // Langue de secours (texte des gabarits HTML et traductions manquantes)
   DEFAULT_LANGUAGE: "fr",
+
+  // Même règle que UserValidator::MIN_PASSWORD_LENGTH côté serveur
+  MIN_PASSWORD_LENGTH: 8,
 };

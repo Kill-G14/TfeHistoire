@@ -2,10 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use App\Repositories\UserRepository;
-use SendGrid;
-use SendGrid\Mail\Mail;
-use App\Utils\Helpers;
 use App\Utils\Logger;
 use App\Utils\Translator;
 
@@ -13,103 +11,40 @@ class EmailService {
   private UserRepository $userRepository;
   private string $fromEmail;
   private string $fromName;
-  private ?SendGrid $sendgrid;
-  private bool $enabled;
   private string $driver;
 
   public function __construct(UserRepository $userRepository) {
     $this->userRepository = $userRepository;
     
     // Configuration depuis .env
-    // MAIL_FROM_* ; SENDGRID_FROM_* reste lu pour un .env pas encore mis à jour
-    $this->fromEmail = $_ENV['MAIL_FROM_EMAIL'] ?? $_ENV['SENDGRID_FROM_EMAIL'] ?? 'noreply@memoriaeventia.com';
-    $this->fromName = $_ENV['MAIL_FROM_NAME'] ?? $_ENV['SENDGRID_FROM_NAME'] ?? 'MemoriaEventia';
-    // MAIL_DRIVER : smtp | sendgrid | simulation. Sans valeur, on garde l'ancien comportement (SENDGRID_ENABLED).
-    $legacyEnabled = filter_var($_ENV['SENDGRID_ENABLED'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
-    $this->driver = strtolower($_ENV['MAIL_DRIVER'] ?? ($legacyEnabled ? 'sendgrid' : 'simulation'));
-    $this->enabled = $this->driver === 'sendgrid';
+    $this->fromEmail = $_ENV['MAIL_FROM_EMAIL'] ?? 'noreply@memoriaeventia.com';
+    $this->fromName = $_ENV['MAIL_FROM_NAME'] ?? 'MemoriaEventia';
+    // MAIL_DRIVER : smtp (envoi réel) ou simulation (aucun envoi, juste un log)
+    $this->driver = strtolower($_ENV['MAIL_DRIVER'] ?? 'simulation');
 
-    // Initialiser SendGrid si activé et clé API disponible
-    if ($this->enabled && !empty($_ENV['SENDGRID_API_KEY'])) {
-      $this->sendgrid = new SendGrid($_ENV['SENDGRID_API_KEY'], ['curl' => Helpers::getCurlSslOptions()]);
-    } else {
-      $this->sendgrid = null;
-      if ($this->enabled) {
-        Logger::warning('SendGrid activé mais clé API manquante');
-      }
+    if (!in_array($this->driver, ['smtp', 'simulation'], true)) {
+      Logger::error('MAIL_DRIVER inconnu : aucun e-mail ne sera envoyé', ['driver' => $this->driver]);
     }
   }
 
   /**
-   * Envoyer un email via SendGrid
+   * Envoyer un email par le serveur SMTP de l'hébergeur (boîte mail Infomaniak)
    */
   private function sendEmail(string $to, string $toName, string $subject, string $htmlContent, string $textContent = '', array $attachments = []): bool {
-    // Envoi par le serveur SMTP de l'hébergeur (boîte mail Infomaniak)
     if ($this->driver === 'smtp') {
       return $this->sendViaSmtp($to, $toName, $subject, $htmlContent, $textContent, $attachments);
     }
 
-    // Si SendGrid est désactivé, logger et retourner true (mode simulation)
-    if (!$this->enabled) {
-      Logger::info('Email simulation (SendGrid désactivé)', [
+    if ($this->driver === 'simulation') {
+      Logger::info('Email simulation (aucun envoi)', [
         'to' => $to,
-        'subject' => $subject
+        'subject' => $subject,
+        'attachments' => array_column($attachments, 'filename')
       ]);
       return true;
     }
 
-    // Vérifier que SendGrid est initialisé
-    if (!$this->sendgrid) {
-      Logger::error('Tentative d\'envoi d\'email mais SendGrid non initialisé');
-      return false;
-    }
-
-    try {
-      $email = new Mail();
-      $email->setFrom($this->fromEmail, $this->fromName);
-      $email->setSubject($subject);
-      $email->addTo($to, $toName);
-      $email->addContent("text/html", $htmlContent);
-      
-      // Ajouter contenu texte si fourni
-      if (!empty($textContent)) {
-        $email->addContent("text/plain", $textContent);
-      }
-
-      // Pièces jointes (ex. billets PDF) : SendGrid attend le contenu en base64
-      foreach ($attachments as $attachment) {
-        $email->addAttachment(
-          base64_encode($attachment['content']),
-          $attachment['mime_type'],
-          $attachment['filename'],
-          'attachment'
-        );
-      }
-
-      $response = $this->sendgrid->send($email);
-      
-      if ($response->statusCode() >= 200 && $response->statusCode() < 300) {
-        Logger::info('Email envoyé avec succès', [
-          'to' => $to,
-          'subject' => $subject,
-          'status' => $response->statusCode()
-        ]);
-        return true;
-      } else {
-        Logger::error('Erreur lors de l\'envoi d\'email', [
-          'to' => $to,
-          'status' => $response->statusCode(),
-          'body' => $response->body()
-        ]);
-        return false;
-      }
-    } catch (\Exception $e) {
-      Logger::error('Exception lors de l\'envoi d\'email', [
-        'to' => $to,
-        'error' => $e->getMessage()
-      ]);
-      return false;
-    }
+    return false;
   }
 
   /**
@@ -178,6 +113,13 @@ class EmailService {
     ]);
   }
 
+  // Texte écrit par une personne (message, motif), sous un intitulé
+  private function getQuoteHtml(string $label, string $text): string {
+    return "<div style='background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;'>"
+      . "<p style='margin: 0;'><strong>{$label}</strong></p>"
+      . "<p style='margin: 10px 0 0 0; font-style: italic;'>" . nl2br($this->escape($text)) . '</p></div>';
+  }
+
   // Ligne « contactez l'organisateur » (vide si son compte n'existe plus)
   private function getOrganizerContactHtml(string $language, ?string $organizerEmail): string {
     if (!$organizerEmail) {
@@ -210,7 +152,7 @@ class EmailService {
 
     $dateAtTime = $this->formatDateTime($language, $eventData['date'], $eventData['time']);
 
-    $profileUrl = $this->getProfileReservationsUrl();
+    $profileUrl = $this->getProfileUrl('reservations');
     $reference = isset($reservationDetails['reservation_id'])
       ? 'MEM-' . str_pad((string) $reservationDetails['reservation_id'], 6, '0', STR_PAD_LEFT)
       : null;
@@ -285,13 +227,13 @@ class EmailService {
   }
 
   /**
-   * Lien vers la section « réservations » du profil.
+   * Lien vers une section du profil (reservations, events).
    * Ne contient aucun jeton : l'accès exige toujours la connexion.
    * Retourne null si FRONTEND_URL n'est pas configurée (le mail part alors sans lien).
    */
-  private function getProfileReservationsUrl(): ?string {
+  private function getProfileUrl(string $section): ?string {
     $frontendUrl = rtrim($_ENV['FRONTEND_URL'] ?? '', '/');
-    return $frontendUrl !== '' ? $frontendUrl . '/profile?section=reservations' : null;
+    return $frontendUrl !== '' ? $frontendUrl . '/profile?section=' . $section : null;
   }
 
   /**
@@ -308,7 +250,7 @@ class EmailService {
     $safe = fn($value) => $this->escape($value);
 
     $subject = '❌ ' . $tr('reservationCancelled.subject', ['title' => $eventData['title']]);
-    $profileUrl = $this->getProfileReservationsUrl();
+    $profileUrl = $this->getProfileUrl('reservations');
     $dateAtTime = $this->formatDateTime($language, $eventData['date'], $eventData['time']);
 
     $htmlContent = "
@@ -409,7 +351,10 @@ class EmailService {
     $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
     $safe = fn($value) => $this->escape($value);
 
-    $messageHtml = nl2br($safe($deletionMessage));
+    // Pas de message quand un admin supprime l'événement directement
+    $messageHtml = $deletionMessage !== ''
+      ? $this->getQuoteHtml($tr('eventCancelled.organizerMessage'), $deletionMessage)
+      : '';
 
     $subject = '🚫 ' . $tr('eventCancelled.subject', ['title' => $eventData['title']]);
     $dateAtTime = $this->formatDateTime($language, $eventData['date'], $eventData['time']);
@@ -426,10 +371,7 @@ class EmailService {
           <p><strong>📍 {$tr('labelLocation')}</strong> {$safe($eventData['address'])}, {$safe($eventData['city'])}, {$safe($eventData['country'])}</p>
         </div>
 
-        <div style='background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;'>
-          <p style='margin: 0;'><strong>{$tr('eventCancelled.organizerMessage')}</strong></p>
-          <p style='margin: 10px 0 0 0; font-style: italic;'>{$messageHtml}</p>
-        </div>
+        {$messageHtml}
 
         {$this->getOrganizerContactHtml($language, $organizerEmail)}
 
@@ -445,13 +387,109 @@ class EmailService {
     $textContent .= "{$tr('labelEvent')} {$eventData['title']}\n";
     $textContent .= "{$tr('eventCancelled.plannedDate')} {$dateAtTime}\n";
     $textContent .= "{$tr('labelLocation')} {$eventData['address']}, {$eventData['city']}, {$eventData['country']}\n\n";
-    $textContent .= "{$tr('eventCancelled.organizerMessage')}\n{$deletionMessage}\n\n";
+    if ($deletionMessage !== '') {
+      $textContent .= "{$tr('eventCancelled.organizerMessage')}\n{$deletionMessage}\n\n";
+    }
     if ($organizerEmail) {
       $textContent .= "{$tr('contactOrganizer')} {$organizerEmail}\n\n";
     }
     $textContent .= $tr('signature') . "\n" . $tr('team');
 
     return $this->sendEmail($to, $toName, $subject, $htmlContent, $textContent);
+  }
+
+  /**
+   * Prévenir l'organisateur d'une décision de modération
+   *
+   * @param string $decision approved, rejected, deleted, modificationRejected ou deletionRejected
+   * @param string $reason Motif écrit par l'admin ('' : aucun)
+   */
+  public function sendOrganizerDecision(User $organizer, string $eventTitle, string $decision, string $reason = ''): bool {
+    // Textes dans la langue du destinataire
+    $language = $organizer->language;
+    $tr = fn(string $key, array $params = []) => Translator::get($language, $key, $params);
+    $safe = fn($value) => $this->escape($value);
+
+    $subject = $tr("organizer.{$decision}.subject", ['title' => $eventTitle]);
+    $intro = $tr("organizer.{$decision}.intro");
+    $profileUrl = $this->getProfileUrl('events');
+    $reasonHtml = $reason !== '' ? $this->getQuoteHtml($tr('organizer.reason'), $reason) : '';
+    $profileHtml = $profileUrl
+      ? "<p><a href='{$safe($profileUrl)}'>{$tr('organizer.viewEvents')}</a> {$tr('loginRequiredNote')}</p>"
+      : '';
+
+    $htmlContent = "
+      <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
+        <p>{$tr('greeting', ['name' => "<strong>{$safe($organizer->name)}</strong>"])}</p>
+        <p>{$intro}</p>
+        <h3 style='color: #1a3a52;'>{$safe($eventTitle)}</h3>
+        {$reasonHtml}
+        {$profileHtml}
+        <p style='margin-top: 30px;'>{$tr('signature')}<br><strong>{$tr('team')}</strong></p>
+      </div>
+    ";
+
+    $textContent = $tr('greeting', ['name' => $organizer->name]) . "\n\n{$intro}\n{$eventTitle}\n\n";
+    if ($reason !== '') {
+      $textContent .= "{$tr('organizer.reason')}\n{$reason}\n\n";
+    }
+    if ($profileUrl) {
+      $textContent .= "{$tr('organizer.viewEvents')} : {$profileUrl}\n\n";
+    }
+    $textContent .= $tr('signature') . "\n" . $tr('team');
+
+    return $this->sendEmail($organizer->email, $organizer->name, $subject, $htmlContent, $textContent);
+  }
+
+  // Avertir qu'un compte inutilisé sera bientôt supprimé
+  public function sendInactivityWarningEmail(User $user, string $deletionDate): bool {
+    $tr = fn(string $key, array $params = []) => Translator::get($user->language, $key, $params);
+    $date = date($tr('dateFormat'), strtotime($deletionDate));
+
+    return $this->sendAccountEmail($user, 'accountInactive', ['date' => $date], $this->getProfileUrl('favorites'));
+  }
+
+  // Confirmer l'effacement d'un compte : dernier message envoyé à cette adresse
+  public function sendAccountDeletedEmail(User $user): bool {
+    return $this->sendAccountEmail($user, 'accountDeleted');
+  }
+
+  // Copie des données d'un compte (JSON), en pièce jointe
+  public function sendAccountDataEmail(User $user, string $json): bool {
+    return $this->sendAccountEmail($user, 'accountData', [], null, [[
+      'content' => $json,
+      'filename' => 'memoriaeventia-data.json',
+      'mime_type' => 'application/json'
+    ]]);
+  }
+
+  private function sendAccountEmail(User $user, string $textKey, array $params = [], ?string $url = null, array $attachments = []): bool {
+    // Textes dans la langue du destinataire
+    $tr = fn(string $key, array $params = []) => Translator::get($user->language, $key, $params);
+    $safe = fn($value) => $this->escape($value);
+
+    $subject = $tr("{$textKey}.subject");
+    $intro = $tr("{$textKey}.intro", $params);
+    $details = $tr("{$textKey}.details", $params);
+    $linkHtml = $url ? "<p><a href='{$safe($url)}'>{$tr("{$textKey}.link")}</a></p>" : '';
+
+    $htmlContent = "
+      <div style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;'>
+        <p>{$tr('greeting', ['name' => "<strong>{$safe($user->name)}</strong>"])}</p>
+        <p>{$intro}</p>
+        <p>{$details}</p>
+        {$linkHtml}
+        <p style='margin-top: 30px;'>{$tr('signature')}<br><strong>{$tr('team')}</strong></p>
+      </div>
+    ";
+
+    $textContent = $tr('greeting', ['name' => $user->name]) . "\n\n{$intro}\n\n{$details}\n\n";
+    if ($url) {
+      $textContent .= "{$tr("{$textKey}.link")} : {$url}\n\n";
+    }
+    $textContent .= $tr('signature') . "\n" . $tr('team');
+
+    return $this->sendEmail($user->email, $user->name, $subject, $htmlContent, $textContent, $attachments);
   }
 
   /**

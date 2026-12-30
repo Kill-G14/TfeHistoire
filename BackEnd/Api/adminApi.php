@@ -10,24 +10,28 @@ require __DIR__ . '/../vendor/autoload.php';
 \App\Utils\EnvLoader::load();
 
 // repositories
+use App\Repositories\AccountRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\EventRepository;
 use App\Repositories\EventModificationRepository;
 use App\Repositories\SessionRepository;
 use App\Repositories\ContactMessageRepository;
 // Validator
-use App\Validators\UserValidator;
 use App\Validators\EventValidator;
 use App\Validators\EventModificationValidator;
 use App\Validators\ContactValidator;
+use App\Validators\UserValidator;
 // services
-use App\Services\AuthService;
+use App\Services\AccountService;
 use App\Services\SessionService;
 use App\Services\UserService;
 use App\Services\EventService;
 use App\Services\EventModificationService;
+use App\Services\EventModerationService;
 use App\Services\EmailService;
 use App\Services\ContactService;
+// Utils
+use App\Utils\ApiAuth;
 
 // repositories
 $userRepository = new UserRepository();
@@ -36,16 +40,22 @@ $eventModificationRepository = new EventModificationRepository();
 $sessionRepository = new SessionRepository();
 $contactMessageRepository = new ContactMessageRepository();
 // Validator
-$userValidator = new UserValidator();
 $eventValidator = new EventValidator();
 $eventModificationValidator = new EventModificationValidator();
 $contactValidator = new ContactValidator();
 // services
 $sessionService = new SessionService($sessionRepository);
-$authService = new AuthService($userRepository, $userValidator, $sessionService);
-$userService = new UserService($userRepository, $sessionService);
 $eventService = new EventService($eventRepository, $eventValidator);
 $emailService = new EmailService($userRepository);
+$accountService = new AccountService(
+  new AccountRepository(),
+  $userRepository,
+  $eventRepository,
+  $emailService,
+  new UserValidator()
+);
+$userService = new UserService($userRepository, $accountService);
+$eventModerationService = new EventModerationService($eventRepository, $userRepository, $emailService);
 $eventModificationService = new EventModificationService(
   $eventRepository,
   $eventModificationRepository,
@@ -64,19 +74,8 @@ if (!$request || !isset($request['resource']) || !isset($request['action'])) {
   exit;
 }
 
-// Vérifier l'authentification et les droits admin
-if (!isset($request['token'])) {
-  $response = ['success' => false, 'message' => 'Token non fourni'];
-  echo json_encode($response);
-  exit;
-}
-
-$userId = $authService->checkToken($request['token']);
-if (!$userId) {
-  $response = ['success' => false, 'message' => 'Token invalide'];
-  echo json_encode($response);
-  exit;
-}
+// Vérifier l'authentification
+$userId = ApiAuth::requireUserId($sessionService, $request);
 
 // Vérifier que l'utilisateur est admin ou modérateur
 $currentUser = $userRepository->getUserById($userId);
@@ -114,7 +113,7 @@ switch ($resource) {
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
-            $response = $eventService->approveEvent((int) $request['id']);
+            $response = $eventModerationService->approveEvent((int) $request['id']);
           }
         }
         break;
@@ -127,7 +126,7 @@ switch ($resource) {
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
-            $response = $eventService->rejectEvent((int) $request['id']);
+            $response = $eventModerationService->rejectEvent((int) $request['id']);
           }
         }
         break;
@@ -140,7 +139,7 @@ switch ($resource) {
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
-            $response = $eventService->adminDeleteEvent((int) $request['id']);
+            $response = $eventModerationService->adminDeleteEvent((int) $request['id']);
           }
         }
         break;
@@ -239,14 +238,6 @@ switch ($resource) {
         $response = $userService->getAllUsers();
         break;
 
-      case 'getById':
-        if (!isset($request['id'])) {
-          $response = ['success' => false, 'message' => 'ID non fourni'];
-        } else {
-          $response = $userService->getUserById((int) $request['id']);
-        }
-        break;
-
       case 'updateRoles':
         if (!isset($request['id'])) {
           $response = ['success' => false, 'message' => 'ID non fourni'];
@@ -289,6 +280,31 @@ switch ($resource) {
             $request['password']
           );
         }
+        break;
+
+      case 'exportData':
+        if (!isset($request['id'])) {
+          $response = ['success' => false, 'message' => 'ID non fourni'];
+        } else {
+          $response = $accountService->exportData((int) $request['id']);
+        }
+        break;
+
+      case 'sendData':
+        if (!isset($request['id'])) {
+          $response = ['success' => false, 'message' => 'ID non fourni'];
+        } else {
+          $response = $accountService->sendDataByEmail((int) $request['id']);
+        }
+        break;
+
+      case 'processInactive':
+        // Même traitement que la purge quotidienne, lancé à la demande
+        $response = [
+          'success' => true,
+          'message' => 'Contrôle des comptes inactifs terminé',
+          'data' => $accountService->processInactiveAccounts()
+        ];
         break;
 
       default:

@@ -26,6 +26,7 @@ use App\Repositories\SessionRepository;
 use App\Services\ReservationService;
 use App\Services\SessionService;
 use App\Services\EmailService;
+use App\Utils\ApiAuth;
 
 // Instances
 $reservationRepository = new ReservationRepository();
@@ -54,84 +55,23 @@ if (!$request || !isset($request['action'])) {
 switch ($request['action']) {
   case 'create':
     // Créer une réservation
-    $token = $request['token'] ?? '';
     $eventId = $request['event_id'] ?? 0;
     $quantity = $request['quantity'] ?? 1;
-
-    if (!$token) {
-      $response = ['success' => false, 'message' => 'Token manquant'];
-    } else {
-      // Valider le token
-      $userId = $sessionService->getUserIdByToken($token);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide ou expiré'];
-      } else {
-        $response = $reservationService->createReservation($userId, $eventId, $quantity);
-      }
-    }
+    $userId = ApiAuth::requireUserId($sessionService, $request);
+    $response = $reservationService->createReservation($userId, $eventId, $quantity);
     break;
 
   case 'getMyReservations':
     // Récupérer les réservations de l'utilisateur
-    $token = $request['token'] ?? '';
-
-    if (!$token) {
-      $response = ['success' => false, 'message' => 'Token manquant'];
-    } else {
-      // Valider le token
-      $userId = $sessionService->getUserIdByToken($token);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide ou expiré'];
-      } else {
-        $response = $reservationService->getUserReservations($userId);
-      }
-    }
+    $userId = ApiAuth::requireUserId($sessionService, $request);
+    $response = $reservationService->getUserReservations($userId);
     break;
 
   case 'cancel':
     // Annuler une réservation
-    $token = $request['token'] ?? '';
     $reservationId = $request['reservation_id'] ?? 0;
-
-    if (!$token) {
-      $response = ['success' => false, 'message' => 'Token manquant'];
-    } else {
-      // Valider le token
-      $userId = $sessionService->getUserIdByToken($token);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide ou expiré'];
-      } else {
-        $response = $reservationService->cancelReservation($reservationId, $userId);
-      }
-    }
-    break;
-
-  case 'getAvailableTickets':
-    // Récupérer le nombre de places disponibles
-    $eventId = $request['event_id'] ?? 0;
-    $response = $reservationService->getAvailableTickets($eventId);
-    break;
-
-  case 'checkReservation':
-    // Vérifier si l'utilisateur a déjà réservé
-    $token = $request['token'] ?? '';
-    $eventId = $request['event_id'] ?? 0;
-
-    if (!$token) {
-      $response = ['success' => false, 'message' => 'Token manquant'];
-    } else {
-      // Valider le token
-      $userId = $sessionService->getUserIdByToken($token);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide ou expiré'];
-      } else {
-        $hasReservation = $reservationRepository->hasReservation($userId, $eventId);
-        $response = [
-          'success' => true,
-          'data' => ['has_reservation' => $hasReservation]
-        ];
-      }
-    }
+    $userId = ApiAuth::requireUserId($sessionService, $request);
+    $response = $reservationService->cancelReservation($reservationId, $userId);
     break;
 
   default:

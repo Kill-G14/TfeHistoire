@@ -130,9 +130,6 @@
     "registerError": "Sign-up error"
   },
   "forgotPassword": {
-    "title": "Reset password",
-    "intro": "Enter your email address to reset your password.",
-    "sendLink": "Send reset link",
     "modalTitle": "Forgot password",
     "codeIntro": "Enter your email address. You will receive a 6-digit code to reset your password.",
     "emailLabel": "Email address",
@@ -482,5 +479,24 @@
     "faqNoResults": "No question matches your search. You can write to us from the Contact page.",
     "faqTitle": "FAQ - Frequently asked questions - MemoriaEventia",
     "faqDescription": "Quickly find answers to your questions about MemoriaEventia: bookings, account, events and more."
+  },
+  "account": {
+    "changeName": "Change my name",
+    "nameLabel": "Displayed name",
+    "save": "Save",
+    "nameTooShort": "The name must contain at least 2 characters",
+    "nameSaved": "Your name has been changed",
+    "dataTitle": "My personal data",
+    "dataIntro": "To receive a copy of your data by email, contact us. You can also permanently delete your account.",
+    "delete": "Delete my account",
+    "deleteWarning": "This action is irreversible: your personal data will be permanently erased.",
+    "deleteBookings": "Your upcoming bookings will be cancelled.",
+    "deleteEvents": "Your upcoming events will be cancelled and their participants notified by email.",
+    "deletePast": "Your past events will remain visible, without your name.",
+    "passwordLabel": "Confirm with your password",
+    "passwordRequired": "Enter your password to confirm",
+    "confirmDelete": "Delete permanently",
+    "deleted": "Your account has been permanently deleted",
+    "contact": "Contact us"
   }
 }

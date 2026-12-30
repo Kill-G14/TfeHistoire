@@ -7,6 +7,8 @@ use App\Utils\Helpers;
 class UserValidator {
   // Taille des colonnes name et email de la table users
   public const MAX_LENGTH = 255;
+  // Même règle que config.MIN_PASSWORD_LENGTH (assets/js/config.js)
+  public const MIN_PASSWORD_LENGTH = 8;
 
   // Valider les données d'inscription
   public function validateRegister(array $data): array {
@@ -24,22 +26,34 @@ class UserValidator {
     // Password
     if (Helpers::isEmpty($data['password'] ?? null)) {
       $errors['password'] = 'Veuillez choisir un mot de passe pour sécuriser votre compte';
-    } elseif (strlen($data['password']) < 8) {
-      $errors['password'] = 'Votre mot de passe est trop court. Utilisez au moins 8 caractères pour plus de sécurité';
+    } elseif (strlen($data['password']) < self::MIN_PASSWORD_LENGTH) {
+      $errors['password'] = 'Votre mot de passe est trop court. Utilisez au moins ' . self::MIN_PASSWORD_LENGTH . ' caractères pour plus de sécurité';
     }
 
     // Name
-    if (Helpers::isEmpty($data['name'] ?? null)) {
-      $errors['name'] = 'Veuillez indiquer votre nom pour personnaliser votre profil';
-    } elseif (mb_strlen($data['name']) < 2) {
-      $errors['name'] = 'Votre nom est trop court. Veuillez saisir au moins 2 caractères';
-    } elseif (mb_strlen($data['name']) > self::MAX_LENGTH) {
-      $errors['name'] = 'Votre nom est trop long (' . self::MAX_LENGTH . ' caractères maximum)';
-    } elseif (Helpers::containsHtml($data['name'])) {
-      $errors['name'] = 'Votre nom ne peut pas contenir de code HTML ou de balises';
+    $nameError = $this->validateName($data['name'] ?? null);
+    if ($nameError) {
+      $errors['name'] = $nameError;
     }
 
     return $errors;
+  }
+
+  // Valider un nom (inscription et modification depuis le profil) : message d'erreur, ou null
+  public function validateName(?string $name): ?string {
+    if (Helpers::isEmpty($name)) {
+      return 'Veuillez indiquer votre nom pour personnaliser votre profil';
+    }
+    if (mb_strlen($name) < 2) {
+      return 'Votre nom est trop court. Veuillez saisir au moins 2 caractères';
+    }
+    if (mb_strlen($name) > self::MAX_LENGTH) {
+      return 'Votre nom est trop long (' . self::MAX_LENGTH . ' caractères maximum)';
+    }
+    if (Helpers::containsHtml($name)) {
+      return 'Votre nom ne peut pas contenir de code HTML ou de balises';
+    }
+    return null;
   }
 
   // Valider les données de connexion
@@ -56,22 +70,6 @@ class UserValidator {
     // Password
     if (Helpers::isEmpty($data['password'] ?? null)) {
       $errors['password'] = 'Veuillez saisir votre mot de passe pour accéder à votre compte';
-    }
-
-    return $errors;
-  }
-
-  // Valider les données de mise à jour
-  public function validateUpdate(array $data): array {
-    $errors = [];
-
-    // Name
-    if (isset($data['name']) && !Helpers::isEmpty($data['name'])) {
-      if (strlen($data['name']) < 2) {
-        $errors['name'] = 'Le nom saisi est trop court. Veuillez entrer au moins 2 caractères';
-      } elseif (Helpers::containsHtml($data['name'])) {
-        $errors['name'] = 'Le nom ne peut pas contenir de code HTML ou de balises';
-      }
     }
 
     return $errors;

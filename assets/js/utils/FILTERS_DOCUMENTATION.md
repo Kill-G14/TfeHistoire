@@ -64,17 +64,6 @@ filters.updateFilter("country", "France");
 filters.updateFilter("searchTerm", "concert");
 ```
 
-#### `updateFilters(filtersObject)`
-
-Met à jour plusieurs filtres en une seule fois.
-
-```javascript
-filters.updateFilters({
-  country: "France",
-  category: "Festival",
-});
-```
-
 #### `reset()`
 
 Réinitialise tous les filtres à leur valeur par défaut.
@@ -85,15 +74,6 @@ filters.reset();
 
 ### 3. Gestion des options de filtres
 
-#### `getUniqueCountries(events)`
-
-Retourne la liste triée des pays uniques.
-
-```javascript
-const countries = filters.getUniqueCountries(allEvents);
-// ['Allemagne', 'Espagne', 'France', 'Italie', ...]
-```
-
 #### `getUniqueCategories(events)`
 
 Retourne la liste triée des catégories uniques.
@@ -101,14 +81,6 @@ Retourne la liste triée des catégories uniques.
 ```javascript
 const categories = filters.getUniqueCategories(allEvents);
 // ['Carnaval', 'Festival', 'Reconstitution', ...]
-```
-
-#### `getUniqueCities(events)`
-
-Retourne la liste triée des villes uniques.
-
-```javascript
-const cities = filters.getUniqueCities(allEvents);
 ```
 
 ### 4. Population automatique des filtres
@@ -186,25 +158,6 @@ Vérifie si des filtres sont actifs.
 if (filters.hasActiveFilters()) {
   console.log("Des filtres sont appliqués");
 }
-```
-
-#### `getCurrentFilters()`
-
-Retourne une copie de l'état actuel des filtres.
-
-```javascript
-const currentState = filters.getCurrentFilters();
-```
-
-#### `applyFilters(savedFilters)`
-
-Applique des filtres sauvegardés.
-
-```javascript
-filters.applyFilters({
-  country: "France",
-  category: "Festival",
-});
 ```
 
 ## Exemple complet d'utilisation

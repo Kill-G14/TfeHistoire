@@ -1,7 +1,7 @@
 // Tri d'un tableau en cliquant sur ses en-têtes : <th data-sort="colonne">Titre</th>
 
 // Pour ces colonnes, le premier clic affiche les plus récents en premier
-const DATE_COLUMNS = ["date", "created_at", "deletion_requested_at"];
+const DATE_COLUMNS = ["date", "created_at", "deletion_requested_at", "last_activity_at"];
 
 /**
  * Rend triables les colonnes marquées data-sort
