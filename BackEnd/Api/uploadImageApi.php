@@ -135,8 +135,8 @@ function resizeImage($sourcePath, $mimeType) {
     imagefilledrectangle($resizedImage, 0, 0, $targetWidth, $targetHeight, $transparent);
   }
 
-  // Redimensionner l'image avec imagecopyresized
-  imagecopyresized(
+  // Redimensionner l'image en lissant les pixels (imagecopyresized donne un rendu crénelé)
+  imagecopyresampled(
     $resizedImage,
     $sourceImage,
     0, 0, 0, 0,
