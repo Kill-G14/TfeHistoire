@@ -130,9 +130,6 @@
     "registerError": "Sign-up error"
   },
   "forgotPassword": {
-    "title": "Reset password",
-    "intro": "Enter your email address to reset your password.",
-    "sendLink": "Send reset link",
     "modalTitle": "Forgot password",
     "codeIntro": "Enter your email address. You will receive a 6-digit code to reset your password.",
     "emailLabel": "Email address",

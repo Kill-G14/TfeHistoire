@@ -130,9 +130,6 @@
     "registerError": "Errore di registrazione"
   },
   "forgotPassword": {
-    "title": "Reimposta la password",
-    "intro": "Inserisci il tuo indirizzo email per reimpostare la password.",
-    "sendLink": "Invia il link di reimpostazione",
     "modalTitle": "Password dimenticata",
     "codeIntro": "Inserisci il tuo indirizzo email. Riceverai un codice di 6 cifre per reimpostare la password.",
     "emailLabel": "Indirizzo email",

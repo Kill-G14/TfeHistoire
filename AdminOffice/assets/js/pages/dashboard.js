@@ -1,6 +1,6 @@
 import EventManager from "../managers/EventManager.js";
 import { auth } from "../utils/auth.js";
-import { storage, helpers } from "../utils/helpers.js";
+import { storage } from "../utils/helpers.js";
 
 // Charger les statistiques
 async function loadStats() {

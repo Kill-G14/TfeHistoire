@@ -10,8 +10,6 @@ import {
   validateName,
 } from "../validators/authValidator.js";
 import {
-  setFieldError,
-  setFieldValid,
   validateField,
 } from "../validators/formValidator.js";
 import { startForgotPassword } from "./forgotPasswordModal.js";
@@ -227,16 +225,6 @@ function attachForgotPasswordEvents() {
 export function openLoginModal() {
   if (modalInstance) {
     modalInstance.show();
-  }
-}
-
-export function closeLoginModal() {
-  if (modalInstance) {
-    // Retirer le focus pour éviter les warnings aria-hidden
-    if (document.activeElement) {
-      document.activeElement.blur();
-    }
-    modalInstance.hide();
   }
 }
 

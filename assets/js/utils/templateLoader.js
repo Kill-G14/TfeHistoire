@@ -94,11 +94,3 @@ export async function loadPageTemplate(name) {
   );
   return await fallbackResponse.text();
 }
-
-/**
- * Met à jour la version des templates (pour usage futur)
- * @returns {string} Version actuelle
- */
-export function getTemplateVersion() {
-  return TEMPLATE_VERSION;
-}

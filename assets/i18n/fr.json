@@ -130,9 +130,6 @@
     "registerError": "Erreur d'inscription"
   },
   "forgotPassword": {
-    "title": "Réinitialiser le mot de passe",
-    "intro": "Entrez votre adresse email pour réinitialiser votre mot de passe.",
-    "sendLink": "Envoyer le lien de réinitialisation",
     "modalTitle": "Mot de passe oublié",
     "codeIntro": "Entrez votre adresse email. Vous recevrez un code à 6 chiffres pour réinitialiser votre mot de passe.",
     "emailLabel": "Adresse email",

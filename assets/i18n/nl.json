@@ -130,9 +130,6 @@
     "registerError": "Fout bij het registreren"
   },
   "forgotPassword": {
-    "title": "Wachtwoord opnieuw instellen",
-    "intro": "Voer uw e-mailadres in om uw wachtwoord opnieuw in te stellen.",
-    "sendLink": "Link versturen",
     "modalTitle": "Wachtwoord vergeten",
     "codeIntro": "Voer uw e-mailadres in. U ontvangt een code van 6 cijfers om uw wachtwoord opnieuw in te stellen.",
     "emailLabel": "E-mailadres",

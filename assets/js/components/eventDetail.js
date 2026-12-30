@@ -1,6 +1,5 @@
 // Composant Event Detail
 
-import { auth } from "../utils/auth.js";
 import { helpers } from "../utils/helpers.js";
 import { appState } from "../store/appState.js";
 import { showReservationModal } from "./reservationModal.js";

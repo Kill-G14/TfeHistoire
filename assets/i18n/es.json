@@ -130,9 +130,6 @@
     "registerError": "Error en el registro"
   },
   "forgotPassword": {
-    "title": "Restablecer la contraseña",
-    "intro": "Introduzca su correo electrónico para restablecer su contraseña.",
-    "sendLink": "Enviar el enlace de restablecimiento",
     "modalTitle": "Contraseña olvidada",
     "codeIntro": "Introduzca su correo electrónico. Recibirá un código de 6 cifras para restablecer su contraseña.",
     "emailLabel": "Correo electrónico",

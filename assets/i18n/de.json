@@ -130,9 +130,6 @@
     "registerError": "Registrierungsfehler"
   },
   "forgotPassword": {
-    "title": "Passwort zurücksetzen",
-    "intro": "Geben Sie Ihre E-Mail-Adresse ein, um Ihr Passwort zurückzusetzen.",
-    "sendLink": "Link zum Zurücksetzen senden",
     "modalTitle": "Passwort vergessen",
     "codeIntro": "Geben Sie Ihre E-Mail-Adresse ein. Sie erhalten einen 6-stelligen Code, um Ihr Passwort zurückzusetzen.",
     "emailLabel": "E-Mail-Adresse",
