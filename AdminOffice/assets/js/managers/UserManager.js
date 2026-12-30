@@ -1,13 +1,13 @@
-// Manager pour la gestion des utilisateurs cÙtÈ admin
+// Manager pour la gestion des utilisateurs c√¥t√© admin
 import { postAdminApi } from "../utils/api.js";
 
 class UserManager {
-  // RÈcupÈrer tous les utilisateurs
+  // R√©cup√©rer tous les utilisateurs
   async getAll(token) {
     return await postAdminApi("users", "getAll", token);
   }
 
-  // Mettre ‡ jour les droits d'un utilisateur
+  // Mettre √† jour les droits d'un utilisateur
   async updateRoles(userId, roles, token) {
     return await postAdminApi("users", "updateRoles", token, {
       id: userId,
@@ -17,7 +17,7 @@ class UserManager {
     });
   }
 
-  // Mettre ‡ jour les informations d'un utilisateur (nom et email)
+  // Mettre √† jour les informations d'un utilisateur (nom et email)
   async updateInfo(userId, name, email, token) {
     return await postAdminApi("users", "updateInfo", token, {
       id: userId,
@@ -26,7 +26,7 @@ class UserManager {
     });
   }
 
-  // CrÈer un utilisateur
+  // Cr√©er un utilisateur
   async create(name, email, password, token) {
     return await postAdminApi("users", "create", token, {
       name,
@@ -38,6 +38,21 @@ class UserManager {
   // Supprimer un utilisateur
   async delete(userId, token) {
     return await postAdminApi("users", "delete", token, { id: userId });
+  }
+
+  // Copie des donn√©es d'un utilisateur (demande RGPD re√ßue par e-mail)
+  async exportData(userId, token) {
+    return await postAdminApi("users", "exportData", token, { id: userId });
+  }
+
+  // Envoyer cette copie √† l'adresse e-mail de l'utilisateur
+  async sendData(userId, token) {
+    return await postAdminApi("users", "sendData", token, { id: userId });
+  }
+
+  // Avertir les comptes inactifs et supprimer ceux avertis depuis 30 jours
+  async processInactive(token) {
+    return await postAdminApi("users", "processInactive", token);
   }
 }
 
