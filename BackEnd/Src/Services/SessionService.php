@@ -12,18 +12,18 @@ class SessionService {
   }
 
   /**
-   * Créer une session et retourner le token
-   * Token de 64 caractères hexadécimaux (32 bytes = 256 bits de sécurité)
+   * CrÃ©er une session et retourner le token
+   * Token de 64 caractÃ¨res hexadÃ©cimaux (32 bytes = 256 bits de sÃ©curitÃ©)
    * 
    * @param int $userId
    * @return string|null Token de session
    */
   public function createSession(int $userId): ?string {
-    // Génération d'un token de session sécurisé de 32 bytes (64 caractères hex)
-    // 32 bytes = 256 bits de sécurité (recommandé pour éviter les collisions)
+    // GÃ©nÃ©ration d'un token de session sÃ©curisÃ© de 32 bytes (64 caractÃ¨res hex)
+    // 32 bytes = 256 bits de sÃ©curitÃ© (recommandÃ© pour Ã©viter les collisions)
     $token = bin2hex(random_bytes(32));
 
-    // Calculer la date d'expiration (14 jours par défaut)
+    // Calculer la date d'expiration (14 jours par dÃ©faut)
     \App\Utils\EnvLoader::load();
     $lifetimeDays = \App\Utils\EnvLoader::get('SESSION_LIFETIME_DAYS', 14);
     $expiresAt = time() + ($lifetimeDays * 86400); // 86400 = secondes dans un jour
@@ -36,8 +36,8 @@ class SessionService {
   }
 
   /**
-   * Renouveler une session (prolonger sa durée de vie)
-   * Appelé automatiquement à chaque requête avec un token valide
+   * Renouveler une session (prolonger sa durÃ©e de vie)
+   * AppelÃ© automatiquement Ã  chaque requÃªte avec un token valide
    * 
    * @param string $token
    * @return bool
@@ -51,8 +51,8 @@ class SessionService {
   }
 
   /**
-   * Récupérer l'ID utilisateur depuis un token
-   * Vérifie aussi que la session n'est pas expirée
+   * RÃ©cupÃ©rer l'ID utilisateur depuis un token
+   * VÃ©rifie aussi que la session n'est pas expirÃ©e
    * 
    * @param string $token
    * @return int|null
@@ -60,7 +60,7 @@ class SessionService {
   public function getUserIdByToken(string $token): ?int {
     $userId = $this->sessionRepository->getUserIdByToken($token);
     
-    // Si on a trouvé un user_id, renouveler la session automatiquement
+    // Si on a trouvÃ© un user_id, renouveler la session automatiquement
     if ($userId) {
       $this->renewSession($token);
       $this->sessionRepository->updateUserActivity($userId);
@@ -70,7 +70,7 @@ class SessionService {
   }
 
   /**
-   * Supprimer une session par token (déconnexion)
+   * Supprimer une session par token (dÃ©connexion)
    * 
    * @param string $token
    * @return bool
@@ -90,9 +90,9 @@ class SessionService {
   }
 
   /**
-   * Nettoyer les sessions expirées (à appeler via cron quotidien)
+   * Nettoyer les sessions expirÃ©es (purge quotidienne, voir MaintenanceService)
    * 
-   * @return int Nombre de sessions supprimées
+   * @return int Nombre de sessions supprimÃ©es
    */
   public function cleanupExpiredSessions(): int {
     return $this->sessionRepository->deleteExpiredSessions();

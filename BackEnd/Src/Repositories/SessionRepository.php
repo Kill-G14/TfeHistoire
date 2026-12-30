@@ -112,7 +112,7 @@ class SessionRepository {
 
   /**
    * Supprimer les sessions expirées (nettoyage)
-   * À appeler via un cron quotidien
+   * Purge quotidienne, voir MaintenanceService
    * 
    * @return int Nombre de sessions supprimées
    */

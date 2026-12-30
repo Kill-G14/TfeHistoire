@@ -319,7 +319,7 @@ class RateLimiter {
   
   
   /**
-   * Nettoyer les anciennes entrées (à appeler via cron quotidien)
+   * Nettoyer les anciennes entrées (purge quotidienne, voir MaintenanceService)
    * 
    * @param int $daysOld Nombre de jours à garder (défaut: 7)
    * @return int Nombre de lignes supprimées

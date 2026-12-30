@@ -30,6 +30,7 @@ use App\Services\AccountService;
 use App\Services\AuthService;
 use App\Services\SessionService;
 use App\Services\EmailService;
+use App\Services\MaintenanceService;
 use App\Services\PasswordResetService;
 // Utils
 use App\Utils\ApiAuth;
@@ -57,9 +58,9 @@ $passwordResetService = new PasswordResetService($passwordResetRepository, $user
 
 $request = json_decode(file_get_contents("php://input"), true);
 
-// Vérifier que la requête est valide
+// VÃ©rifier que la requÃªte est valide
 if (!$request || !isset($request['action'])) {
-  $response = ['success' => false, 'message' => 'Requête invalide'];
+  $response = ['success' => false, 'message' => 'RequÃªte invalide'];
   echo json_encode($response);
   exit;
 }
@@ -78,11 +79,11 @@ switch ($request['action']) {
       break;
     }
     
-    // Les conditions d'utilisation doivent être acceptées (contrôle aussi côté serveur)
+    // Les conditions d'utilisation doivent Ãªtre acceptÃ©es (contrÃ´le aussi cÃ´tÃ© serveur)
     if (($request['accept_terms'] ?? false) !== true) {
       $response = [
         'success' => false,
-        'message' => 'Vous devez accepter les conditions d\'utilisation pour créer un compte'
+        'message' => 'Vous devez accepter les conditions d\'utilisation pour crÃ©er un compte'
       ];
       break;
     }
@@ -90,11 +91,11 @@ switch ($request['action']) {
     // Traiter l'inscription
     $response = $authService->register($request);
     
-    // Si inscription échouée, enregistrer la tentative
+    // Si inscription Ã©chouÃ©e, enregistrer la tentative
     if (!$response['success']) {
       RateLimiter::recordAttempt('register', $email);
     } else {
-      // Si inscription réussie, réinitialiser le compteur
+      // Si inscription rÃ©ussie, rÃ©initialiser le compteur
       RateLimiter::reset('register', $email);
     }
     break;
@@ -115,11 +116,11 @@ switch ($request['action']) {
     // Traiter la connexion
     $response = $authService->login($request);
     
-    // Si login échoué, enregistrer la tentative
+    // Si login Ã©chouÃ©, enregistrer la tentative
     if (!$response['success']) {
       RateLimiter::recordAttempt('login', $email);
     } else {
-      // Si login réussi, réinitialiser le compteur
+      // Si login rÃ©ussi, rÃ©initialiser le compteur
       RateLimiter::reset('login', $email);
     }
     break;
@@ -150,7 +151,7 @@ switch ($request['action']) {
   case 'deleteAccount':
     $userId = ApiAuth::requireUserId($sessionService, $request);
 
-    // RATE LIMITING : une session volée ne doit pas permettre d'essayer des mots de passe
+    // RATE LIMITING : une session volÃ©e ne doit pas permettre d'essayer des mots de passe
     $checkLimit = RateLimiter::check('delete_account', (string) $userId);
     if (!$checkLimit['allowed']) {
       $response = [
@@ -184,17 +185,17 @@ switch ($request['action']) {
     
     $response = $passwordResetService->requestPasswordReset($email, $request['language'] ?? null);
     
-    // Enregistrer la tentative même en cas de succès (pour éviter l'énumération)
+    // Enregistrer la tentative mÃªme en cas de succÃ¨s (pour Ã©viter l'Ã©numÃ©ration)
     RateLimiter::recordAttempt('password_reset', $email);
     break;
 
   case 'resetPassword':
     if (!isset($request['email']) || !isset($request['code']) || !isset($request['newPassword'])) {
-      $response = ['success' => false, 'message' => 'Données manquantes'];
+      $response = ['success' => false, 'message' => 'DonnÃ©es manquantes'];
       break;
     }
 
-    // RATE LIMITING : empêcher d'essayer tous les codes possibles
+    // RATE LIMITING : empÃªcher d'essayer tous les codes possibles
     $email = (string) $request['email'];
     $checkLimit = RateLimiter::check('password_reset_code', $email);
 
@@ -225,3 +226,12 @@ switch ($request['action']) {
 }
 
 echo json_encode($response);
+
+// Purge quotidienne, une fois la rÃ©ponse prÃªte
+if ($request['action'] === 'login' && $response['success']) {
+  // La purge peut envoyer des e-mails : ne pas faire attendre la personne qui se connecte
+  if (function_exists('fastcgi_finish_request')) {
+    fastcgi_finish_request();
+  }
+  (new MaintenanceService($sessionService, $passwordResetRepository, $accountService))->runDaily();
+}
