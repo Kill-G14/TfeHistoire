@@ -14,50 +14,33 @@ require __DIR__ . '/../vendor/autoload.php';
 // repositories 
 use App\Repositories\FavoriteRepository;
 use App\Repositories\EventRepository;
-use App\Repositories\UserRepository;
 use App\Repositories\SessionRepository;
-// Validator
-use App\Validators\UserValidator;
 // services
-use App\Services\AuthService;
 use App\Services\FavoriteService;
 use App\Services\SessionService;
+// Utils
+use App\Utils\ApiAuth;
 
 // Models
 // repositories 
 $favoriteRepository = new FavoriteRepository();
 $eventRepository = new EventRepository();
-$userRepository = new UserRepository();
 $sessionRepository = new SessionRepository();
-// Validator
-$userValidator = new UserValidator();
 // services
 $sessionService = new SessionService($sessionRepository);
-$authService = new AuthService($userRepository, $userValidator, $sessionService);
 $favoriteService = new FavoriteService($favoriteRepository, $eventRepository);
 
 $request = json_decode(file_get_contents("php://input"), true);
 
-// Vérifier que la requête est valide
+// VÃ©rifier que la requÃªte est valide
 if (!$request || !isset($request['action'])) {
-  $response = ['success' => false, 'message' => 'Requête invalide'];
+  $response = ['success' => false, 'message' => 'RequÃªte invalide'];
   echo json_encode($response);
   exit;
 }
 
-// Vérifier le token
-if (!isset($request['token'])) {
-  $response = ['success' => false, 'message' => 'Token non fourni'];
-  echo json_encode($response);
-  exit;
-}
-
-$userId = $authService->checkToken($request['token']);
-if (!$userId) {
-  $response = ['success' => false, 'message' => 'Token invalide'];
-  echo json_encode($response);
-  exit;
-}
+// VÃ©rifier l'authentification
+$userId = ApiAuth::requireUserId($sessionService, $request);
 
 switch ($request['action']) {
   case 'getMyFavorites':
@@ -70,7 +53,7 @@ switch ($request['action']) {
 
   case 'add':
     if (!isset($request['event_id'])) {
-      $response = ['success' => false, 'message' => 'ID de l\'événement non fourni'];
+      $response = ['success' => false, 'message' => 'ID de l\'Ã©vÃ©nement non fourni'];
     } else {
       $response = $favoriteService->addFavorite($userId, (int) $request['event_id']);
     }
@@ -78,7 +61,7 @@ switch ($request['action']) {
 
   case 'remove':
     if (!isset($request['event_id'])) {
-      $response = ['success' => false, 'message' => 'ID de l\'événement non fourni'];
+      $response = ['success' => false, 'message' => 'ID de l\'Ã©vÃ©nement non fourni'];
     } else {
       $response = $favoriteService->removeFavorite($userId, (int) $request['event_id']);
     }

@@ -29,6 +29,7 @@ use App\Services\SessionService;
 use App\Services\EmailService;
 use App\Services\PasswordResetService;
 // Utils
+use App\Utils\ApiAuth;
 use App\Utils\RateLimiter;
 
 // Models
@@ -114,16 +115,8 @@ switch ($request['action']) {
     break;
 
   case 'getCurrentUser':
-    if (!isset($request['token'])) {
-      $response = ['success' => false, 'message' => 'Token non fourni'];
-    } else {
-      $userId = $authService->checkToken($request['token']);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide'];
-      } else {
-        $response = $authService->getCurrentUser($userId);
-      }
-    }
+    $userId = ApiAuth::requireUserId($sessionService, $request);
+    $response = $authService->getCurrentUser($userId);
     break;
 
   case 'logout':
@@ -135,16 +128,8 @@ switch ($request['action']) {
     break;
 
   case 'updateLanguage':
-    if (!isset($request['token'])) {
-      $response = ['success' => false, 'message' => 'Token non fourni'];
-    } else {
-      $userId = $authService->checkToken($request['token']);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide'];
-      } else {
-        $response = $authService->updateLanguage($userId, $request['language'] ?? null);
-      }
-    }
+    $userId = ApiAuth::requireUserId($sessionService, $request);
+    $response = $authService->updateLanguage($userId, $request['language'] ?? null);
     break;
 
   case 'requestPasswordReset':

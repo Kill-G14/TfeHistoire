@@ -16,18 +16,18 @@ use App\Repositories\EventModificationRepository;
 use App\Repositories\SessionRepository;
 use App\Repositories\ContactMessageRepository;
 // Validator
-use App\Validators\UserValidator;
 use App\Validators\EventValidator;
 use App\Validators\EventModificationValidator;
 use App\Validators\ContactValidator;
 // services
-use App\Services\AuthService;
 use App\Services\SessionService;
 use App\Services\UserService;
 use App\Services\EventService;
 use App\Services\EventModificationService;
 use App\Services\EmailService;
 use App\Services\ContactService;
+// Utils
+use App\Utils\ApiAuth;
 
 // repositories
 $userRepository = new UserRepository();
@@ -36,16 +36,14 @@ $eventModificationRepository = new EventModificationRepository();
 $sessionRepository = new SessionRepository();
 $contactMessageRepository = new ContactMessageRepository();
 // Validator
-$userValidator = new UserValidator();
 $eventValidator = new EventValidator();
 $eventModificationValidator = new EventModificationValidator();
 $contactValidator = new ContactValidator();
 // services
 $sessionService = new SessionService($sessionRepository);
-$authService = new AuthService($userRepository, $userValidator, $sessionService);
-$userService = new UserService($userRepository, $sessionService);
 $eventService = new EventService($eventRepository, $eventValidator);
 $emailService = new EmailService($userRepository);
+$userService = new UserService($userRepository, $sessionService);
 $eventModificationService = new EventModificationService(
   $eventRepository,
   $eventModificationRepository,
@@ -57,31 +55,20 @@ $contactService = new ContactService($contactMessageRepository, $contactValidato
 
 $request = json_decode(file_get_contents("php://input"), true);
 
-// VÃ©rifier que la requÃªte est valide
+// Vérifier que la requête est valide
 if (!$request || !isset($request['resource']) || !isset($request['action'])) {
-  $response = ['success' => false, 'message' => 'RequÃªte invalide - resource et action requis'];
+  $response = ['success' => false, 'message' => 'Requête invalide - resource et action requis'];
   echo json_encode($response);
   exit;
 }
 
-// VÃ©rifier l'authentification et les droits admin
-if (!isset($request['token'])) {
-  $response = ['success' => false, 'message' => 'Token non fourni'];
-  echo json_encode($response);
-  exit;
-}
+// Vérifier l'authentification
+$userId = ApiAuth::requireUserId($sessionService, $request);
 
-$userId = $authService->checkToken($request['token']);
-if (!$userId) {
-  $response = ['success' => false, 'message' => 'Token invalide'];
-  echo json_encode($response);
-  exit;
-}
-
-// VÃ©rifier que l'utilisateur est admin ou modÃ©rateur
+// Vérifier que l'utilisateur est admin ou modérateur
 $currentUser = $userRepository->getUserById($userId);
 if (!$currentUser || (!$currentUser->is_admin && !$currentUser->is_moderator)) {
-  $response = ['success' => false, 'message' => 'AccÃ¨s non autorisÃ© - Droits administrateur ou modÃ©rateur requis'];
+  $response = ['success' => false, 'message' => 'Accès non autorisé - Droits administrateur ou modérateur requis'];
   echo json_encode($response);
   exit;
 }
@@ -93,7 +80,7 @@ $action = $request['action'];
 switch ($resource) {
 
   // ============================================
-  // GESTION DES Ã‰VÃ‰NEMENTS
+  // GESTION DES ÉVÉNEMENTS
   // ============================================
   case 'events':
     switch ($action) {
@@ -110,7 +97,7 @@ switch ($resource) {
         if (!isset($request['id'])) {
           $response = ['success' => false, 'message' => 'ID non fourni'];
         } else {
-          // VÃ©rifier que l'utilisateur est admin (pas seulement modÃ©rateur)
+          // Vérifier que l'utilisateur est admin (pas seulement modérateur)
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
@@ -123,7 +110,7 @@ switch ($resource) {
         if (!isset($request['id'])) {
           $response = ['success' => false, 'message' => 'ID non fourni'];
         } else {
-          // VÃ©rifier que l'utilisateur est admin (pas seulement modÃ©rateur)
+          // Vérifier que l'utilisateur est admin (pas seulement modérateur)
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
@@ -136,7 +123,7 @@ switch ($resource) {
         if (!isset($request['id'])) {
           $response = ['success' => false, 'message' => 'ID non fourni'];
         } else {
-          // VÃ©rifier que l'utilisateur est admin (pas seulement modÃ©rateur)
+          // Vérifier que l'utilisateur est admin (pas seulement modérateur)
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
@@ -146,7 +133,7 @@ switch ($resource) {
         break;
 
       case 'getPendingModifications':
-        // RÃ©cupÃ©rer toutes les modifications en attente
+        // Récupérer toutes les modifications en attente
         $response = $eventModificationService->getPendingModifications();
         break;
 
@@ -154,7 +141,7 @@ switch ($resource) {
         if (!isset($request['modification_id'])) {
           $response = ['success' => false, 'message' => 'ID de modification non fourni'];
         } else {
-          // VÃ©rifier que l'utilisateur est admin
+          // Vérifier que l'utilisateur est admin
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
@@ -165,9 +152,9 @@ switch ($resource) {
 
       case 'rejectModification':
         if (!isset($request['modification_id']) || !isset($request['reason'])) {
-          $response = ['success' => false, 'message' => 'DonnÃ©es incomplÃ¨tes'];
+          $response = ['success' => false, 'message' => 'Données incomplètes'];
         } else {
-          // VÃ©rifier que l'utilisateur est admin
+          // Vérifier que l'utilisateur est admin
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
@@ -180,15 +167,15 @@ switch ($resource) {
         break;
 
       case 'getPendingDeletions':
-        // RÃ©cupÃ©rer tous les Ã©vÃ©nements en attente de suppression
+        // Récupérer tous les événements en attente de suppression
         $response = $eventModificationService->getPendingDeletions();
         break;
 
       case 'approveDeletion':
         if (!isset($request['event_id'])) {
-          $response = ['success' => false, 'message' => 'ID d\'Ã©vÃ©nement non fourni'];
+          $response = ['success' => false, 'message' => 'ID d\'événement non fourni'];
         } else {
-          // VÃ©rifier que l'utilisateur est admin
+          // Vérifier que l'utilisateur est admin
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
@@ -203,9 +190,9 @@ switch ($resource) {
 
       case 'rejectDeletion':
         if (!isset($request['event_id']) || !isset($request['reason'])) {
-          $response = ['success' => false, 'message' => 'DonnÃ©es incomplÃ¨tes'];
+          $response = ['success' => false, 'message' => 'Données incomplètes'];
         } else {
-          // VÃ©rifier que l'utilisateur est admin
+          // Vérifier que l'utilisateur est admin
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
@@ -227,9 +214,9 @@ switch ($resource) {
   // GESTION DES UTILISATEURS
   // ============================================
   case 'users':
-    // VÃ©rifier que l'utilisateur est admin (pas seulement modÃ©rateur)
+    // Vérifier que l'utilisateur est admin (pas seulement modérateur)
     if (!$currentUser->is_admin) {
-      $response = ['success' => false, 'message' => 'Droits administrateur requis pour gÃ©rer les utilisateurs'];
+      $response = ['success' => false, 'message' => 'Droits administrateur requis pour gérer les utilisateurs'];
       break;
     }
 
@@ -253,7 +240,7 @@ switch ($resource) {
 
       case 'updateInfo':
         if (!isset($request['id']) || !isset($request['name']) || !isset($request['email'])) {
-          $response = ['success' => false, 'message' => 'DonnÃ©es incomplÃ¨tes'];
+          $response = ['success' => false, 'message' => 'Données incomplètes'];
         } else {
           $response = $userService->updateUserInfo(
             (int) $request['id'],
@@ -273,7 +260,7 @@ switch ($resource) {
 
       case 'create':
         if (!isset($request['name']) || !isset($request['email']) || !isset($request['password'])) {
-          $response = ['success' => false, 'message' => 'DonnÃ©es incomplÃ¨tes'];
+          $response = ['success' => false, 'message' => 'Données incomplètes'];
         } else {
           $response = $userService->createUserByAdmin(
             $request['name'],
@@ -311,7 +298,7 @@ switch ($resource) {
         if (!isset($request['id'])) {
           $response = ['success' => false, 'message' => 'ID non fourni'];
         } else {
-          // VÃ©rifier que l'utilisateur est admin (pas seulement modÃ©rateur)
+          // Vérifier que l'utilisateur est admin (pas seulement modérateur)
           if (!$currentUser->is_admin) {
             $response = ['success' => false, 'message' => 'Droits administrateur requis'];
           } else {
