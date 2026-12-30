@@ -479,5 +479,24 @@
     "faqNoResults": "Aucune question ne correspond à votre recherche. Vous pouvez nous écrire depuis la page Contact.",
     "faqTitle": "FAQ - Questions fréquentes - MemoriaEventia",
     "faqDescription": "Trouvez rapidement des réponses à vos questions sur MemoriaEventia : réservation, compte, événements et plus encore."
+  },
+  "account": {
+    "changeName": "Modifier mon nom",
+    "nameLabel": "Nom affiché",
+    "save": "Enregistrer",
+    "nameTooShort": "Le nom doit contenir au moins 2 caractères",
+    "nameSaved": "Votre nom a été modifié",
+    "dataTitle": "Mes données personnelles",
+    "dataIntro": "Pour recevoir une copie de vos données par e-mail, contactez-nous. Vous pouvez aussi supprimer définitivement votre compte.",
+    "delete": "Supprimer mon compte",
+    "deleteWarning": "Cette action est irréversible : vos données personnelles seront effacées définitivement.",
+    "deleteBookings": "Vos réservations à venir seront annulées.",
+    "deleteEvents": "Vos événements à venir seront annulés et leurs participants prévenus par e-mail.",
+    "deletePast": "Vos événements passés resteront affichés, sans votre nom.",
+    "passwordLabel": "Confirmez avec votre mot de passe",
+    "passwordRequired": "Saisissez votre mot de passe pour confirmer",
+    "confirmDelete": "Supprimer définitivement",
+    "deleted": "Votre compte a été supprimé définitivement",
+    "contact": "Nous contacter"
   }
 }

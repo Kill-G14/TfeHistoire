@@ -479,5 +479,24 @@
     "faqNoResults": "Geen enkele vraag komt overeen met uw zoekopdracht. U kunt ons schrijven via de contactpagina.",
     "faqTitle": "FAQ - Veelgestelde vragen - MemoriaEventia",
     "faqDescription": "Vind snel antwoorden op uw vragen over MemoriaEventia: reserveringen, account, evenementen en meer."
+  },
+  "account": {
+    "changeName": "Mijn naam wijzigen",
+    "nameLabel": "Weergegeven naam",
+    "save": "Opslaan",
+    "nameTooShort": "De naam moet minstens 2 tekens bevatten",
+    "nameSaved": "Uw naam is gewijzigd",
+    "dataTitle": "Mijn persoonsgegevens",
+    "dataIntro": "Neem contact met ons op om een kopie van uw gegevens per e-mail te ontvangen. U kunt uw account ook definitief verwijderen.",
+    "delete": "Mijn account verwijderen",
+    "deleteWarning": "Deze actie is onomkeerbaar: uw persoonsgegevens worden definitief gewist.",
+    "deleteBookings": "Uw komende reserveringen worden geannuleerd.",
+    "deleteEvents": "Uw komende evenementen worden geannuleerd en de deelnemers worden per e-mail verwittigd.",
+    "deletePast": "Uw voorbije evenementen blijven zichtbaar, zonder uw naam.",
+    "passwordLabel": "Bevestig met uw wachtwoord",
+    "passwordRequired": "Voer uw wachtwoord in om te bevestigen",
+    "confirmDelete": "Definitief verwijderen",
+    "deleted": "Uw account is definitief verwijderd",
+    "contact": "Contact opnemen"
   }
 }

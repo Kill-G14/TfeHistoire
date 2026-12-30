@@ -53,6 +53,19 @@ class SessionRepository {
   }
 
   /**
+   * Noter que le compte est utilisé : au plus une écriture par jour.
+   * Annule un éventuel avertissement de suppression pour inactivité.
+   */
+  public function updateUserActivity(int $userId): bool {
+    $query = "UPDATE users
+              SET last_activity_at = NOW(), inactivity_warned_at = NULL, updated_at = updated_at
+              WHERE id = :userId AND (last_activity_at < CURDATE() OR inactivity_warned_at IS NOT NULL)";
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->bindParam(':userId', $userId, PDO::PARAM_INT);
+    return $stmt->execute();
+  }
+
+  /**
    * Supprimer une session par token
    * 
    * @param string $token

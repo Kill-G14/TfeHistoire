@@ -30,6 +30,7 @@ class SessionService {
 
     $created = $this->sessionRepository->createSession($token, $userId, $expiresAt);
 
+    $this->sessionRepository->updateUserActivity($userId);
 
     return $created ? $token : null;
   }
@@ -62,6 +63,7 @@ class SessionService {
     // Si on a trouvé un user_id, renouveler la session automatiquement
     if ($userId) {
       $this->renewSession($token);
+      $this->sessionRepository->updateUserActivity($userId);
     }
     
     return $userId;

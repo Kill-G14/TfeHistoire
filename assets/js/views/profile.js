@@ -12,6 +12,7 @@ import {
   initCancelReservationModal,
   openCancelReservationModal,
 } from "../components/cancelReservationModal.js";
+import { initAccountSettings } from "../components/accountSettings.js";
 import { initForgotPasswordModal } from "../components/forgotPasswordModal.js";
 import {
   initResetPasswordModal,
@@ -76,6 +77,7 @@ export async function mount(container, params) {
 
   // Attacher les événements (le DOM est maintenant prêt)
   attachProfileEvents();
+  initAccountSettings();
 
   // Activer la section demandée via l'URL (ex: /profile?section=reservations)
   const requestedSection = new URLSearchParams(window.location.search).get(

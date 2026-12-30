@@ -91,12 +91,58 @@ class UserRepository {
     return $stmt->execute();
   }
 
-  // Supprimer un utilisateur (soft delete)
-  public function deleteUser(int $id): bool {
-    $query = "UPDATE users SET is_deleted = TRUE, updated_at = NOW() WHERE id = :id";
+  // Changer le nom d'un utilisateur (depuis son profil)
+  public function updateName(int $id, string $name): bool {
+    $query = "UPDATE users SET name = :name WHERE id = :id AND is_deleted = FALSE";
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+    $stmt->bindParam(':name', $name);
     return $stmt->execute();
+  }
+
+  // Comptes à avertir : 3 ans d'inactivité atteints dans moins de 30 jours, pas encore prévenus
+  public function getUsersToWarn(int $inactivityYears, int $warningDays, int $limit): array {
+    $query = "SELECT * FROM users
+              WHERE is_deleted = FALSE AND is_admin = FALSE AND inactivity_warned_at IS NULL
+                AND last_activity_at <= NOW() - INTERVAL :years YEAR + INTERVAL :days DAY
+              ORDER BY last_activity_at LIMIT :max_rows";
+    return $this->fetchInactiveUsers($query, $inactivityYears, $warningDays, $limit);
+  }
+
+  // Comptes à supprimer : 3 ans d'inactivité, et avertis depuis au moins 30 jours
+  public function getUsersToDelete(int $inactivityYears, int $warningDays, int $limit): array {
+    $query = "SELECT * FROM users
+              WHERE is_deleted = FALSE AND is_admin = FALSE
+                AND last_activity_at <= NOW() - INTERVAL :years YEAR
+                AND inactivity_warned_at <= NOW() - INTERVAL :days DAY
+              ORDER BY last_activity_at LIMIT :max_rows";
+    return $this->fetchInactiveUsers($query, $inactivityYears, $warningDays, $limit);
+  }
+
+  private function fetchInactiveUsers(string $query, int $inactivityYears, int $warningDays, int $limit): array {
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->bindParam(':years', $inactivityYears, PDO::PARAM_INT);
+    $stmt->bindParam(':days', $warningDays, PDO::PARAM_INT);
+    $stmt->bindParam(':max_rows', $limit, PDO::PARAM_INT);
+    $stmt->execute();
+    $stmt->setFetchMode(PDO::FETCH_CLASS, User::class);
+    return $stmt->fetchAll();
+  }
+
+  // Noter l'envoi de l'avertissement (remis à zéro dès que le compte est utilisé, voir SessionRepository)
+  public function markInactivityWarned(int $id): bool {
+    $stmt = $this->getPdo()->prepare("UPDATE users SET inactivity_warned_at = NOW() WHERE id = :id");
+    $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+    return $stmt->execute();
+  }
+
+  // Comptes supprimés mais dont les données n'ont pas encore été effacées
+  public function getHiddenUsers(): array {
+    $query = "SELECT * FROM users WHERE is_deleted = TRUE AND (name <> '' OR password <> '')";
+    $stmt = $this->getPdo()->prepare($query);
+    $stmt->execute();
+    $stmt->setFetchMode(PDO::FETCH_CLASS, User::class);
+    return $stmt->fetchAll();
   }
 
   // Vérifier si un email existe déjà

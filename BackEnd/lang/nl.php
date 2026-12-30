@@ -78,4 +78,18 @@ return [
   'passwordReset.notRequestedHtml' => '<strong>Hebt u dit niet aangevraagd?</strong> Negeer dan deze e-mail.',
   'passwordReset.notRequested' => 'Hebt u dit niet aangevraagd? Negeer dan deze e-mail.',
   'passwordReset.unchanged' => 'Uw huidige wachtwoord blijft ongewijzigd.',
+
+  // Compte inactif, puis compte supprimé
+  'accountInactive.subject' => 'Uw MemoriaEventia-account wordt binnenkort verwijderd',
+  'accountInactive.intro' => 'U hebt uw MemoriaEventia-account bijna 3 jaar niet gebruikt. Volgens ons privacybeleid wordt het op {date} definitief verwijderd.',
+  'accountInactive.details' => 'Wilt u het behouden, meld u dan vóór die datum aan. Anders worden uw gegevens gewist en kunnen ze niet worden hersteld.',
+  'accountInactive.link' => 'Aanmelden',
+  'accountDeleted.subject' => 'Uw MemoriaEventia-account is verwijderd',
+  'accountDeleted.intro' => 'Uw account is verwijderd en uw persoonsgegevens zijn definitief gewist.',
+  'accountDeleted.details' => 'Uw komende reserveringen en evenementen zijn geannuleerd. Dit is het laatste bericht aan dit adres.',
+
+  // Copie des données, envoyée par un admin à la demande de la personne
+  'accountData.subject' => 'Uw MemoriaEventia-gegevens',
+  'accountData.intro' => 'Zoals gevraagd vindt u in de bijlage een kopie van de gegevens die aan uw MemoriaEventia-account gekoppeld zijn.',
+  'accountData.details' => 'Het bestand is in JSON-formaat en is leesbaar met een gewone teksteditor. Het bevat persoonsgegevens: deel het niet. Hebt u niets gevraagd, neem dan contact met ons op.',
 ];

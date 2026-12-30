@@ -10,6 +10,7 @@ require __DIR__ . '/../vendor/autoload.php';
 \App\Utils\EnvLoader::load();
 
 // repositories
+use App\Repositories\AccountRepository;
 use App\Repositories\UserRepository;
 use App\Repositories\EventRepository;
 use App\Repositories\EventModificationRepository;
@@ -19,7 +20,9 @@ use App\Repositories\ContactMessageRepository;
 use App\Validators\EventValidator;
 use App\Validators\EventModificationValidator;
 use App\Validators\ContactValidator;
+use App\Validators\UserValidator;
 // services
+use App\Services\AccountService;
 use App\Services\SessionService;
 use App\Services\UserService;
 use App\Services\EventService;
@@ -44,7 +47,14 @@ $contactValidator = new ContactValidator();
 $sessionService = new SessionService($sessionRepository);
 $eventService = new EventService($eventRepository, $eventValidator);
 $emailService = new EmailService($userRepository);
-$userService = new UserService($userRepository, $sessionService);
+$accountService = new AccountService(
+  new AccountRepository(),
+  $userRepository,
+  $eventRepository,
+  $emailService,
+  new UserValidator()
+);
+$userService = new UserService($userRepository, $accountService);
 $eventModerationService = new EventModerationService($eventRepository, $userRepository, $emailService);
 $eventModificationService = new EventModificationService(
   $eventRepository,

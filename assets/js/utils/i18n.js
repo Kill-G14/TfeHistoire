@@ -11,7 +11,7 @@ import { config } from "../config.js";
 import { storage } from "./storage.js";
 
 // À incrémenter à chaque modification des fichiers de traduction (cache navigateur)
-const I18N_VERSION = "1.0.0";
+const I18N_VERSION = "1.0.2";
 const STORAGE_KEY = "language";
 
 let currentLanguage = config.DEFAULT_LANGUAGE;

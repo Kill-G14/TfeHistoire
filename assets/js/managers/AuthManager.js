@@ -29,27 +29,43 @@ class AuthManager {
     });
   }
 
-  // DÈconnexion
+  // D√©connexion
   async logout(token) {
     return await postApiWithToken(API_FILE, token, { action: "logout" });
   }
 
-  // RÈcupÈrer l'utilisateur actuel
+  // R√©cup√©rer l'utilisateur actuel
   async getCurrentUser(token) {
     return await postApiWithToken(API_FILE, token, { action: "getCurrentUser" });
   }
 
-  // Demande de rÈinitialisation de mot de passe
+  // Changer le nom affich√©
+  async updateName(token, name) {
+    return await postApiWithToken(API_FILE, token, {
+      action: "updateName",
+      name,
+    });
+  }
+
+  // Supprimer d√©finitivement le compte, confirm√© par le mot de passe
+  async deleteAccount(token, password) {
+    return await postApiWithToken(API_FILE, token, {
+      action: "deleteAccount",
+      password,
+    });
+  }
+
+  // Demande de r√©initialisation de mot de passe
   async requestPasswordReset(email) {
     return await postApi(API_FILE, {
       action: "requestPasswordReset",
       email,
-      // Langue du site au moment de la demande : celle de l'e-mail de rÈinitialisation
+      // Langue du site au moment de la demande : celle de l'e-mail de r√©initialisation
       language: getLanguage(),
     });
   }
 
-  // RÈinitialiser le mot de passe avec le code reÁu par e-mail
+  // R√©initialiser le mot de passe avec le code re√ßu par e-mail
   async resetPassword(email, code, newPassword) {
     return await postApi(API_FILE, {
       action: "resetPassword",
@@ -59,7 +75,7 @@ class AuthManager {
     });
   }
 
-  // Langue retenue sur le compte (langue des e-mails envoyÈs ‡ l'utilisateur)
+  // Langue retenue sur le compte (langue des e-mails envoy√©s √† l'utilisateur)
   async updateLanguage(token, language) {
     return await postApiWithToken(API_FILE, token, {
       action: "updateLanguage",

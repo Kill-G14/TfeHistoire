@@ -10,11 +10,11 @@ use App\Validators\UserValidator;
 
 class UserService {
   private UserRepository $userRepository;
-  private SessionService $sessionService;
+  private AccountService $accountService;
 
-  public function __construct(UserRepository $userRepository, SessionService $sessionService) {
+  public function __construct(UserRepository $userRepository, AccountService $accountService) {
     $this->userRepository = $userRepository;
-    $this->sessionService = $sessionService;
+    $this->accountService = $accountService;
   }
 
   // Récupérer tous les utilisateurs (admin)
@@ -22,7 +22,11 @@ class UserService {
     $users = $this->userRepository->getAllUsers();
     
     $userDTOs = array_map(function($user) {
-      return (new UserDTO($user))->toArray();
+      return (new UserDTO($user))->toArray() + [
+        'last_activity_at' => $user->last_activity_at,
+        'inactivity_warned_at' => $user->inactivity_warned_at,
+        'planned_deletion_date' => $this->accountService->getPlannedDeletionDate($user)
+      ];
     }, $users);
 
     return [
@@ -44,7 +48,7 @@ class UserService {
     }
 
     // Sans administrateur, plus personne ne pourrait rendre ce droit
-    if (!$isAdmin && $this->isLastAdmin($user)) {
+    if (!$isAdmin && $this->accountService->isLastAdmin($user)) {
       return [
         'success' => false,
         'message' => 'Impossible de retirer les droits du dernier administrateur'
@@ -183,11 +187,7 @@ class UserService {
     ];
   }
 
-  private function isLastAdmin(User $user): bool {
-    return $user->is_admin && count($this->userRepository->getAllAdmins()) <= 1;
-  }
-
-  // Supprimer un utilisateur (admin)
+  // Supprimer un utilisateur (admin) : ses données sont effacées définitivement
   public function adminDeleteUser(int $id): array {
     $user = $this->userRepository->getUserById($id);
 
@@ -198,31 +198,6 @@ class UserService {
       ];
     }
 
-    // Empêcher la suppression du dernier admin
-    if ($this->isLastAdmin($user)) {
-      return [
-        'success' => false,
-        'message' => 'Impossible de supprimer le dernier administrateur'
-      ];
-    }
-
-    $success = $this->userRepository->deleteUser($id);
-
-    if (!$success) {
-      Logger::error('Failed to delete user', ['user_id' => $id]);
-      return [
-        'success' => false,
-        'message' => 'Erreur lors de la suppression de l\'utilisateur'
-      ];
-    }
-
-    $this->sessionService->deleteUserSessions($id);
-
-    Logger::info('User deleted by admin', ['user_id' => $id]);
-
-    return [
-      'success' => true,
-      'message' => 'Utilisateur supprimé avec succès'
-    ];
+    return $this->accountService->closeAccount($user);
   }
 }

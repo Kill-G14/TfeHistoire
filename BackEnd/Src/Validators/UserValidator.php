@@ -31,17 +31,29 @@ class UserValidator {
     }
 
     // Name
-    if (Helpers::isEmpty($data['name'] ?? null)) {
-      $errors['name'] = 'Veuillez indiquer votre nom pour personnaliser votre profil';
-    } elseif (mb_strlen($data['name']) < 2) {
-      $errors['name'] = 'Votre nom est trop court. Veuillez saisir au moins 2 caractères';
-    } elseif (mb_strlen($data['name']) > self::MAX_LENGTH) {
-      $errors['name'] = 'Votre nom est trop long (' . self::MAX_LENGTH . ' caractères maximum)';
-    } elseif (Helpers::containsHtml($data['name'])) {
-      $errors['name'] = 'Votre nom ne peut pas contenir de code HTML ou de balises';
+    $nameError = $this->validateName($data['name'] ?? null);
+    if ($nameError) {
+      $errors['name'] = $nameError;
     }
 
     return $errors;
+  }
+
+  // Valider un nom (inscription et modification depuis le profil) : message d'erreur, ou null
+  public function validateName(?string $name): ?string {
+    if (Helpers::isEmpty($name)) {
+      return 'Veuillez indiquer votre nom pour personnaliser votre profil';
+    }
+    if (mb_strlen($name) < 2) {
+      return 'Votre nom est trop court. Veuillez saisir au moins 2 caractères';
+    }
+    if (mb_strlen($name) > self::MAX_LENGTH) {
+      return 'Votre nom est trop long (' . self::MAX_LENGTH . ' caractères maximum)';
+    }
+    if (Helpers::containsHtml($name)) {
+      return 'Votre nom ne peut pas contenir de code HTML ou de balises';
+    }
+    return null;
   }
 
   // Valider les données de connexion

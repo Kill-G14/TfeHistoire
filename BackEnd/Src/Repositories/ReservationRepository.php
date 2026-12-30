@@ -110,7 +110,7 @@ class ReservationRepository
                          event.address as event_address,
                          event.image_event as event_image,
                          organizer.name as organizer_name,
-                         organizer.email as organizer_email
+                         IF(organizer.is_deleted, NULL, organizer.email) as organizer_email
                   FROM reservations reservation
                   INNER JOIN events event ON reservation.event_id = event.id
                   INNER JOIN users organizer ON organizer.id = event.user_id
