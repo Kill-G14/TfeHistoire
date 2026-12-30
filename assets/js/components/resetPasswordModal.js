@@ -10,7 +10,7 @@ const templateObjects = {};
 let currentEmail = "";
 
 /**
- * Initialiser la modal de rÈinitialisation
+ * Initialiser la modal de r√©initialisation
  */
 export async function initResetPasswordModal() {
   Object.assign(
@@ -18,7 +18,7 @@ export async function initResetPasswordModal() {
     await loadTemplate("assets/components/resetPasswordModal.html"),
   );
 
-  // VÈrifier si le modal existe dÈj‡
+  // V√©rifier si le modal existe d√©j√†
   let modalContainer = document.getElementById("resetPasswordModalContainer");
   if (!modalContainer) {
     modalContainer = document.createElement("div");
@@ -34,7 +34,7 @@ export async function initResetPasswordModal() {
 }
 
 /**
- * Ouvrir la modal de rÈinitialisation
+ * Ouvrir la modal de r√©initialisation
  */
 export function openResetPasswordModal(email) {
   currentEmail = email;
@@ -42,7 +42,7 @@ export function openResetPasswordModal(email) {
   const modal = document.getElementById("resetPasswordModal");
   if (!modal) return;
 
-  // RÈinitialiser le formulaire
+  // R√©initialiser le formulaire
   const form = document.getElementById("resetPasswordForm");
   if (form) form.reset();
 
@@ -58,7 +58,7 @@ export function openResetPasswordModal(email) {
 }
 
 /**
- * Attacher les ÈvÈnements
+ * Attacher les √©v√©nements
  */
 function attachResetPasswordEvents() {
   const btnReset = document.getElementById("btnResetPassword");
@@ -102,7 +102,7 @@ function attachResetPasswordEvents() {
 }
 
 /**
- * RÈinitialiser le mot de passe
+ * R√©initialiser le mot de passe
  */
 async function handleResetPassword() {
   const form = document.getElementById("resetPasswordForm");
@@ -122,7 +122,7 @@ async function handleResetPassword() {
     return;
   }
 
-  if (newPassword.length < 8) {
+  if (newPassword.length < config.MIN_PASSWORD_LENGTH) {
     showAlert(t("resetPassword.passwordMinLength"), "danger");
     return;
   }
@@ -132,7 +132,7 @@ async function handleResetPassword() {
     return;
   }
 
-  // DÈsactiver le bouton
+  // D√©sactiver le bouton
   btnReset.disabled = true;
   btnReset.innerHTML =
     `<i class="bi bi-hourglass-split me-2"></i>${t("resetPassword.resetting")}`;
@@ -144,13 +144,13 @@ async function handleResetPassword() {
   );
 
   if (data.success) {
-    // Retirer le focus pour Èviter les warnings aria-hidden
+    // Retirer le focus pour √©viter les warnings aria-hidden
     if (document.activeElement) {
       document.activeElement.blur();
     }
 
     const finishReset = async () => {
-      // DÈconnecter l'utilisateur
+      // D√©connecter l'utilisateur
       await auth.logout();
       appState.set("user", null);
       appState.set("isAuthenticated", false);
@@ -158,7 +158,7 @@ async function handleResetPassword() {
       // Rediriger vers la page d'accueil
       window.router.navigate("/");
 
-      // Message de succËs puis ouverture directe de la connexion
+      // Message de succ√®s puis ouverture directe de la connexion
       helpers.showToast(
         t("resetPassword.success"),
         "success",

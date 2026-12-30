@@ -1,3 +1,4 @@
+import { config } from "../../../../assets/js/config.js";
 import UserManager from "../managers/UserManager.js";
 import { auth } from "../utils/auth.js";
 import { storage, helpers } from "../utils/helpers.js";
@@ -216,9 +217,9 @@ async function saveCreateUser() {
     return;
   }
 
-  if (!password || password.length < 8) {
+  if (!password || password.length < config.MIN_PASSWORD_LENGTH) {
     helpers.showToast(
-      "Le mot de passe doit contenir au moins 8 caractères",
+      `Le mot de passe doit contenir au moins ${config.MIN_PASSWORD_LENGTH} caractères`,
       "error",
     );
     return;

@@ -7,6 +7,8 @@ use App\Utils\Helpers;
 class UserValidator {
   // Taille des colonnes name et email de la table users
   public const MAX_LENGTH = 255;
+  // Même règle que config.MIN_PASSWORD_LENGTH (assets/js/config.js)
+  public const MIN_PASSWORD_LENGTH = 8;
 
   // Valider les données d'inscription
   public function validateRegister(array $data): array {
@@ -24,8 +26,8 @@ class UserValidator {
     // Password
     if (Helpers::isEmpty($data['password'] ?? null)) {
       $errors['password'] = 'Veuillez choisir un mot de passe pour sécuriser votre compte';
-    } elseif (strlen($data['password']) < 8) {
-      $errors['password'] = 'Votre mot de passe est trop court. Utilisez au moins 8 caractères pour plus de sécurité';
+    } elseif (strlen($data['password']) < self::MIN_PASSWORD_LENGTH) {
+      $errors['password'] = 'Votre mot de passe est trop court. Utilisez au moins ' . self::MIN_PASSWORD_LENGTH . ' caractères pour plus de sécurité';
     }
 
     // Name

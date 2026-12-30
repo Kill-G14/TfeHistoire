@@ -164,10 +164,10 @@ class UserService {
     }
 
     // Valider le mot de passe (longueur)
-    if (strlen($password) < 8) {
+    if (strlen($password) < UserValidator::MIN_PASSWORD_LENGTH) {
       return [
         'success' => false,
-        'message' => 'Le mot de passe doit contenir au moins 8 caractères'
+        'message' => 'Le mot de passe doit contenir au moins ' . UserValidator::MIN_PASSWORD_LENGTH . ' caractères'
       ];
     }
 

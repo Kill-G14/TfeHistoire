@@ -1,3 +1,4 @@
+import { config } from '../config.js'
 import { t } from '../utils/i18n.js'
 
 // Validator pour l'authentification - Validation des données utilisateur
@@ -45,7 +46,7 @@ export function validateEmail(email) {
  */
 export function validatePassword(password, options = {}) {
   const {
-    minLength = 8,
+    minLength = config.MIN_PASSWORD_LENGTH,
     required = true
   } = options
   
