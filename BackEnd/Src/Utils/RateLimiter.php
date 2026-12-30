@@ -205,9 +205,6 @@ class RateLimiter {
     try {
       $pdo = Database::getConnection();
       
-      // Créer la table si elle n'existe pas
-      self::ensureTableExists($pdo);
-      
       // Note : le filtrage sur block_until est volontairement absent ici.
       // La logique d'expiration du blocage (bloqué / à réinitialiser) est gérée par check().
       $stmt = $pdo->prepare("
@@ -319,33 +316,6 @@ class RateLimiter {
     }
   }
   
-  /**
-   * S'assurer que la table rate_limiter existe
-   * 
-   * @param \PDO $pdo
-   * @return void
-   */
-  private static function ensureTableExists(\PDO $pdo): void {
-    $pdo->exec("
-      CREATE TABLE IF NOT EXISTS rate_limiter (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        lookup_key VARCHAR(64) NOT NULL UNIQUE,
-        attempts_count INT NOT NULL DEFAULT 0,
-        block_until INT NULL,
-        window_start INT NULL,
-        created_at INT NOT NULL,
-        updated_at INT NOT NULL,
-        INDEX idx_lookup (lookup_key),
-        INDEX idx_block (block_until)
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    ");
-
-    // Ajoute la colonne window_start si la table existait déjà avant cette évolution
-    $column = $pdo->query("SHOW COLUMNS FROM rate_limiter LIKE 'window_start'")->fetch();
-    if (!$column) {
-      $pdo->exec("ALTER TABLE rate_limiter ADD COLUMN window_start INT NULL AFTER block_until");
-    }
-  }
   
   /**
    * Nettoyer les anciennes entrées (à appeler via cron quotidien)

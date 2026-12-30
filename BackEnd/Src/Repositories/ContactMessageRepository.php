@@ -11,29 +11,10 @@ class ContactMessageRepository {
 
   public function __construct() {
     $this->pdo = Database::getConnection();
-    $this->ensureTableExists();
   }
 
   private function getPdo(): PDO {
     return $this->pdo;
-  }
-
-  // S'assurer que la table contact_messages existe (pas de fichier de migration accessible en local)
-  private function ensureTableExists(): void {
-    $this->pdo->exec("
-      CREATE TABLE IF NOT EXISTS contact_messages (
-        id INT AUTO_INCREMENT PRIMARY KEY,
-        name VARCHAR(255) NOT NULL,
-        email VARCHAR(255) NOT NULL,
-        subject VARCHAR(255) NOT NULL,
-        message TEXT NOT NULL,
-        is_treated BOOLEAN NOT NULL DEFAULT FALSE,
-        is_deleted BOOLEAN NOT NULL DEFAULT FALSE,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-        INDEX idx_is_treated (is_treated)
-      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-    ");
   }
 
   // Créer un nouveau message de contact
