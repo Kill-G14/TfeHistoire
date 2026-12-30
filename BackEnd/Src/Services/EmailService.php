@@ -3,9 +3,6 @@
 namespace App\Services;
 
 use App\Repositories\UserRepository;
-use SendGrid;
-use SendGrid\Mail\Mail;
-use App\Utils\Helpers;
 use App\Utils\Logger;
 use App\Utils\Translator;
 
@@ -13,103 +10,40 @@ class EmailService {
   private UserRepository $userRepository;
   private string $fromEmail;
   private string $fromName;
-  private ?SendGrid $sendgrid;
-  private bool $enabled;
   private string $driver;
 
   public function __construct(UserRepository $userRepository) {
     $this->userRepository = $userRepository;
     
     // Configuration depuis .env
-    // MAIL_FROM_* ; SENDGRID_FROM_* reste lu pour un .env pas encore mis à jour
-    $this->fromEmail = $_ENV['MAIL_FROM_EMAIL'] ?? $_ENV['SENDGRID_FROM_EMAIL'] ?? 'noreply@memoriaeventia.com';
-    $this->fromName = $_ENV['MAIL_FROM_NAME'] ?? $_ENV['SENDGRID_FROM_NAME'] ?? 'MemoriaEventia';
-    // MAIL_DRIVER : smtp | sendgrid | simulation. Sans valeur, on garde l'ancien comportement (SENDGRID_ENABLED).
-    $legacyEnabled = filter_var($_ENV['SENDGRID_ENABLED'] ?? 'false', FILTER_VALIDATE_BOOLEAN);
-    $this->driver = strtolower($_ENV['MAIL_DRIVER'] ?? ($legacyEnabled ? 'sendgrid' : 'simulation'));
-    $this->enabled = $this->driver === 'sendgrid';
+    $this->fromEmail = $_ENV['MAIL_FROM_EMAIL'] ?? 'noreply@memoriaeventia.com';
+    $this->fromName = $_ENV['MAIL_FROM_NAME'] ?? 'MemoriaEventia';
+    // MAIL_DRIVER : smtp (envoi réel) ou simulation (aucun envoi, juste un log)
+    $this->driver = strtolower($_ENV['MAIL_DRIVER'] ?? 'simulation');
 
-    // Initialiser SendGrid si activé et clé API disponible
-    if ($this->enabled && !empty($_ENV['SENDGRID_API_KEY'])) {
-      $this->sendgrid = new SendGrid($_ENV['SENDGRID_API_KEY'], ['curl' => Helpers::getCurlSslOptions()]);
-    } else {
-      $this->sendgrid = null;
-      if ($this->enabled) {
-        Logger::warning('SendGrid activé mais clé API manquante');
-      }
+    if (!in_array($this->driver, ['smtp', 'simulation'], true)) {
+      Logger::error('MAIL_DRIVER inconnu : aucun e-mail ne sera envoyé', ['driver' => $this->driver]);
     }
   }
 
   /**
-   * Envoyer un email via SendGrid
+   * Envoyer un email par le serveur SMTP de l'hébergeur (boîte mail Infomaniak)
    */
   private function sendEmail(string $to, string $toName, string $subject, string $htmlContent, string $textContent = '', array $attachments = []): bool {
-    // Envoi par le serveur SMTP de l'hébergeur (boîte mail Infomaniak)
     if ($this->driver === 'smtp') {
       return $this->sendViaSmtp($to, $toName, $subject, $htmlContent, $textContent, $attachments);
     }
 
-    // Si SendGrid est désactivé, logger et retourner true (mode simulation)
-    if (!$this->enabled) {
-      Logger::info('Email simulation (SendGrid désactivé)', [
+    if ($this->driver === 'simulation') {
+      Logger::info('Email simulation (aucun envoi)', [
         'to' => $to,
-        'subject' => $subject
+        'subject' => $subject,
+        'attachments' => array_column($attachments, 'filename')
       ]);
       return true;
     }
 
-    // Vérifier que SendGrid est initialisé
-    if (!$this->sendgrid) {
-      Logger::error('Tentative d\'envoi d\'email mais SendGrid non initialisé');
-      return false;
-    }
-
-    try {
-      $email = new Mail();
-      $email->setFrom($this->fromEmail, $this->fromName);
-      $email->setSubject($subject);
-      $email->addTo($to, $toName);
-      $email->addContent("text/html", $htmlContent);
-      
-      // Ajouter contenu texte si fourni
-      if (!empty($textContent)) {
-        $email->addContent("text/plain", $textContent);
-      }
-
-      // Pièces jointes (ex. billets PDF) : SendGrid attend le contenu en base64
-      foreach ($attachments as $attachment) {
-        $email->addAttachment(
-          base64_encode($attachment['content']),
-          $attachment['mime_type'],
-          $attachment['filename'],
-          'attachment'
-        );
-      }
-
-      $response = $this->sendgrid->send($email);
-      
-      if ($response->statusCode() >= 200 && $response->statusCode() < 300) {
-        Logger::info('Email envoyé avec succès', [
-          'to' => $to,
-          'subject' => $subject,
-          'status' => $response->statusCode()
-        ]);
-        return true;
-      } else {
-        Logger::error('Erreur lors de l\'envoi d\'email', [
-          'to' => $to,
-          'status' => $response->statusCode(),
-          'body' => $response->body()
-        ]);
-        return false;
-      }
-    } catch (\Exception $e) {
-      Logger::error('Exception lors de l\'envoi d\'email', [
-        'to' => $to,
-        'error' => $e->getMessage()
-      ]);
-      return false;
-    }
+    return false;
   }
 
   /**
