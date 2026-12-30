@@ -12,48 +12,31 @@ class SessionService {
   }
 
   /**
-   * CrÃ©er une session et retourner le token
-   * Token de 64 caractÃ¨res hexadÃ©cimaux (32 bytes = 256 bits de sÃ©curitÃ©)
+   * Créer une session et retourner le token
+   * Token de 64 caractères hexadécimaux (32 bytes = 256 bits de sécurité)
    * 
    * @param int $userId
    * @return string|null Token de session
    */
   public function createSession(int $userId): ?string {
-    // GÃ©nÃ©ration d'un token de session sÃ©curisÃ© de 32 bytes (64 caractÃ¨res hex)
-    // 32 bytes = 256 bits de sÃ©curitÃ© (recommandÃ© pour Ã©viter les collisions)
+    // Génération d'un token de session sécurisé de 32 bytes (64 caractères hex)
+    // 32 bytes = 256 bits de sécurité (recommandé pour éviter les collisions)
     $token = bin2hex(random_bytes(32));
 
-    // Calculer la date d'expiration (14 jours par dÃ©faut)
+    // Calculer la date d'expiration (14 jours par défaut)
     \App\Utils\EnvLoader::load();
     $lifetimeDays = \App\Utils\EnvLoader::get('SESSION_LIFETIME_DAYS', 14);
     $expiresAt = time() + ($lifetimeDays * 86400); // 86400 = secondes dans un jour
 
     $created = $this->sessionRepository->createSession($token, $userId, $expiresAt);
 
+
     return $created ? $token : null;
   }
 
   /**
-   * VÃ©rifier si un token est valide ET le renouveler automatiquement
-   * Si le token est valide, on prolonge sa durÃ©e de vie de 14 jours
-   * 
-   * @param string $token
-   * @return bool
-   */
-  public function checkToken(string $token): bool {
-    $isValid = $this->sessionRepository->tokenExists($token);
-    
-    // Si le token est valide, le renouveler automatiquement
-    if ($isValid) {
-      $this->renewSession($token);
-    }
-    
-    return $isValid;
-  }
-
-  /**
-   * Renouveler une session (prolonger sa durÃ©e de vie)
-   * AppelÃ© automatiquement Ã  chaque requÃªte avec un token valide
+   * Renouveler une session (prolonger sa durée de vie)
+   * Appelé automatiquement à chaque requête avec un token valide
    * 
    * @param string $token
    * @return bool
@@ -67,8 +50,8 @@ class SessionService {
   }
 
   /**
-   * RÃ©cupÃ©rer l'ID utilisateur depuis un token
-   * VÃ©rifie aussi que la session n'est pas expirÃ©e
+   * Récupérer l'ID utilisateur depuis un token
+   * Vérifie aussi que la session n'est pas expirée
    * 
    * @param string $token
    * @return int|null
@@ -76,7 +59,7 @@ class SessionService {
   public function getUserIdByToken(string $token): ?int {
     $userId = $this->sessionRepository->getUserIdByToken($token);
     
-    // Si on a trouvÃ© un user_id, renouveler la session automatiquement
+    // Si on a trouvé un user_id, renouveler la session automatiquement
     if ($userId) {
       $this->renewSession($token);
     }
@@ -85,7 +68,7 @@ class SessionService {
   }
 
   /**
-   * Supprimer une session par token (dÃ©connexion)
+   * Supprimer une session par token (déconnexion)
    * 
    * @param string $token
    * @return bool
@@ -98,17 +81,16 @@ class SessionService {
    * Supprimer toutes les sessions d'un utilisateur
    * 
    * @param int $userId
-   * @param string $keptToken Session Ã  conserver ('' : aucune)
    * @return bool
    */
-  public function deleteUserSessions(int $userId, string $keptToken = ''): bool {
-    return $this->sessionRepository->deleteUserSessions($userId, $keptToken);
+  public function deleteUserSessions(int $userId): bool {
+    return $this->sessionRepository->deleteUserSessions($userId);
   }
 
   /**
-   * Nettoyer les sessions expirÃ©es (Ã  appeler via cron quotidien)
+   * Nettoyer les sessions expirées (à appeler via cron quotidien)
    * 
-   * @return int Nombre de sessions supprimÃ©es
+   * @return int Nombre de sessions supprimées
    */
   public function cleanupExpiredSessions(): int {
     return $this->sessionRepository->deleteExpiredSessions();

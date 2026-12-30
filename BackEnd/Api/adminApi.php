@@ -239,14 +239,6 @@ switch ($resource) {
         $response = $userService->getAllUsers();
         break;
 
-      case 'getById':
-        if (!isset($request['id'])) {
-          $response = ['success' => false, 'message' => 'ID non fourni'];
-        } else {
-          $response = $userService->getUserById((int) $request['id']);
-        }
-        break;
-
       case 'updateRoles':
         if (!isset($request['id'])) {
           $response = ['success' => false, 'message' => 'ID non fourni'];

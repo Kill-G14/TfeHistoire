@@ -46,9 +46,9 @@ $passwordResetService = new PasswordResetService($passwordResetRepository, $user
 
 $request = json_decode(file_get_contents("php://input"), true);
 
-// VÃ©rifier que la requÃªte est valide
+// Vérifier que la requête est valide
 if (!$request || !isset($request['action'])) {
-  $response = ['success' => false, 'message' => 'RequÃªte invalide'];
+  $response = ['success' => false, 'message' => 'Requête invalide'];
   echo json_encode($response);
   exit;
 }
@@ -67,11 +67,11 @@ switch ($request['action']) {
       break;
     }
     
-    // Les conditions d'utilisation doivent Ãªtre acceptÃ©es (contrÃ´le aussi cÃ´tÃ© serveur)
+    // Les conditions d'utilisation doivent être acceptées (contrôle aussi côté serveur)
     if (($request['accept_terms'] ?? false) !== true) {
       $response = [
         'success' => false,
-        'message' => 'Vous devez accepter les conditions d\'utilisation pour crÃ©er un compte'
+        'message' => 'Vous devez accepter les conditions d\'utilisation pour créer un compte'
       ];
       break;
     }
@@ -79,11 +79,11 @@ switch ($request['action']) {
     // Traiter l'inscription
     $response = $authService->register($request);
     
-    // Si inscription Ã©chouÃ©e, enregistrer la tentative
+    // Si inscription échouée, enregistrer la tentative
     if (!$response['success']) {
       RateLimiter::recordAttempt('register', $email);
     } else {
-      // Si inscription rÃ©ussie, rÃ©initialiser le compteur
+      // Si inscription réussie, réinitialiser le compteur
       RateLimiter::reset('register', $email);
     }
     break;
@@ -104,11 +104,11 @@ switch ($request['action']) {
     // Traiter la connexion
     $response = $authService->login($request);
     
-    // Si login Ã©chouÃ©, enregistrer la tentative
+    // Si login échoué, enregistrer la tentative
     if (!$response['success']) {
       RateLimiter::recordAttempt('login', $email);
     } else {
-      // Si login rÃ©ussi, rÃ©initialiser le compteur
+      // Si login réussi, réinitialiser le compteur
       RateLimiter::reset('login', $email);
     }
     break;
@@ -131,19 +131,6 @@ switch ($request['action']) {
       $response = ['success' => false, 'message' => 'Token non fourni'];
     } else {
       $response = $authService->logout($request['token']);
-    }
-    break;
-
-  case 'changePassword':
-    if (!isset($request['token'])) {
-      $response = ['success' => false, 'message' => 'Token non fourni'];
-    } else {
-      $userId = $authService->checkToken($request['token']);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide'];
-      } else {
-        $response = $authService->changePassword($userId, $request);
-      }
     }
     break;
 
@@ -175,17 +162,17 @@ switch ($request['action']) {
     
     $response = $passwordResetService->requestPasswordReset($email, $request['language'] ?? null);
     
-    // Enregistrer la tentative mÃªme en cas de succÃ¨s (pour Ã©viter l'Ã©numÃ©ration)
+    // Enregistrer la tentative même en cas de succès (pour éviter l'énumération)
     RateLimiter::recordAttempt('password_reset', $email);
     break;
 
   case 'resetPassword':
     if (!isset($request['email']) || !isset($request['code']) || !isset($request['newPassword'])) {
-      $response = ['success' => false, 'message' => 'DonnÃ©es manquantes'];
+      $response = ['success' => false, 'message' => 'Données manquantes'];
       break;
     }
 
-    // RATE LIMITING : empÃªcher d'essayer tous les codes possibles
+    // RATE LIMITING : empêcher d'essayer tous les codes possibles
     $email = (string) $request['email'];
     $checkLimit = RateLimiter::check('password_reset_code', $email);
 

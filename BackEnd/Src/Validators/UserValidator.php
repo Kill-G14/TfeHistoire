@@ -62,20 +62,4 @@ class UserValidator {
 
     return $errors;
   }
-
-  // Valider les données de mise à jour
-  public function validateUpdate(array $data): array {
-    $errors = [];
-
-    // Name
-    if (isset($data['name']) && !Helpers::isEmpty($data['name'])) {
-      if (strlen($data['name']) < 2) {
-        $errors['name'] = 'Le nom saisi est trop court. Veuillez entrer au moins 2 caractères';
-      } elseif (Helpers::containsHtml($data['name'])) {
-        $errors['name'] = 'Le nom ne peut pas contenir de code HTML ou de balises';
-      }
-    }
-
-    return $errors;
-  }
 }

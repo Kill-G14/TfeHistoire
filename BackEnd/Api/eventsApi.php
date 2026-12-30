@@ -51,9 +51,9 @@ $eventModificationService = new EventModificationService(
 
 $request = json_decode(file_get_contents("php://input"), true);
 
-// VÃ©rifier que la requÃªte est valide
+// Vérifier que la requête est valide
 if (!$request || !isset($request['action'])) {
-  $response = ['success' => false, 'message' => 'RequÃªte invalide'];
+  $response = ['success' => false, 'message' => 'Requête invalide'];
   echo json_encode($response);
   exit;
 }
@@ -73,30 +73,6 @@ switch ($request['action']) {
       $response = ['success' => false, 'message' => 'ID non fourni'];
     } else {
       $response = $eventService->getEventById((int) $request['id']);
-    }
-    break;
-
-  case 'getByCountry':
-    if (!isset($request['country'])) {
-      $response = ['success' => false, 'message' => 'Pays non fourni'];
-    } else {
-      $response = $eventService->getEventsByCountry($request['country']);
-    }
-    break;
-
-  case 'getByCategory':
-    if (!isset($request['category'])) {
-      $response = ['success' => false, 'message' => 'CatÃ©gorie non fournie'];
-    } else {
-      $response = $eventService->getEventsByCategory($request['category']);
-    }
-    break;
-
-  case 'search':
-    if (!isset($request['search'])) {
-      $response = ['success' => false, 'message' => 'Terme de recherche non fourni'];
-    } else {
-      $response = $eventService->searchEvents($request['search']);
     }
     break;
 
@@ -130,23 +106,6 @@ switch ($request['action']) {
     }
     break;
 
-  case 'delete':
-    if (!isset($request['token'])) {
-      $response = ['success' => false, 'message' => 'Token non fourni'];
-    } else {
-      $userId = $authService->checkToken($request['token']);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide'];
-      } else {
-        if (!isset($request['id'])) {
-          $response = ['success' => false, 'message' => 'ID non fourni'];
-        } else {
-          $response = $eventService->deleteEvent((int) $request['id'], $userId);
-        }
-      }
-    }
-    break;
-
   case 'getMyEvents':
     if (!isset($request['token'])) {
       $response = ['success' => false, 'message' => 'Token non fourni'];
@@ -170,7 +129,7 @@ switch ($request['action']) {
       } else {
         if (!isset($request['event_id']) || !isset($request['new_date']) || !isset($request['new_time'])
             || !isset($request['new_description']) || !is_string($request['new_description'])) {
-          $response = ['success' => false, 'message' => 'DonnÃ©es incomplÃ¨tes'];
+          $response = ['success' => false, 'message' => 'Données incomplètes'];
         } else {
           $response = $eventModificationService->requestModification(
             (int) $request['event_id'],
@@ -193,7 +152,7 @@ switch ($request['action']) {
         $response = ['success' => false, 'message' => 'Token invalide'];
       } else {
         if (!isset($request['event_id']) || !isset($request['deletion_message'])) {
-          $response = ['success' => false, 'message' => 'DonnÃ©es incomplÃ¨tes'];
+          $response = ['success' => false, 'message' => 'Données incomplètes'];
         } else {
           $response = $eventModificationService->requestDeletion(
             (int) $request['event_id'], 

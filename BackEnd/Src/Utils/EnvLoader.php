@@ -108,22 +108,5 @@ class EnvLoader {
     return $value;
   }
   
-  /**
-   * Vérifier si une variable existe
-   * 
-   * @param string $key
-   * @return bool
-   */
-  public static function has(string $key): bool {
-    return isset($_ENV[$key]) || getenv($key) !== false;
-  }
   
-  /**
-   * Récupérer toutes les variables d'environnement
-   * 
-   * @return array
-   */
-  public static function all(): array {
-    return $_ENV;
-  }
 }

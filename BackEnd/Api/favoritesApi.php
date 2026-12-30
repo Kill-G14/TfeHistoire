@@ -38,14 +38,14 @@ $favoriteService = new FavoriteService($favoriteRepository, $eventRepository);
 
 $request = json_decode(file_get_contents("php://input"), true);
 
-// VÃ©rifier que la requÃªte est valide
+// Vérifier que la requête est valide
 if (!$request || !isset($request['action'])) {
-  $response = ['success' => false, 'message' => 'RequÃªte invalide'];
+  $response = ['success' => false, 'message' => 'Requête invalide'];
   echo json_encode($response);
   exit;
 }
 
-// VÃ©rifier le token
+// Vérifier le token
 if (!isset($request['token'])) {
   $response = ['success' => false, 'message' => 'Token non fourni'];
   echo json_encode($response);
@@ -70,7 +70,7 @@ switch ($request['action']) {
 
   case 'add':
     if (!isset($request['event_id'])) {
-      $response = ['success' => false, 'message' => 'ID de l\'Ã©vÃ©nement non fourni'];
+      $response = ['success' => false, 'message' => 'ID de l\'événement non fourni'];
     } else {
       $response = $favoriteService->addFavorite($userId, (int) $request['event_id']);
     }
@@ -78,17 +78,9 @@ switch ($request['action']) {
 
   case 'remove':
     if (!isset($request['event_id'])) {
-      $response = ['success' => false, 'message' => 'ID de l\'Ã©vÃ©nement non fourni'];
+      $response = ['success' => false, 'message' => 'ID de l\'événement non fourni'];
     } else {
       $response = $favoriteService->removeFavorite($userId, (int) $request['event_id']);
-    }
-    break;
-
-  case 'isFavorite':
-    if (!isset($request['event_id'])) {
-      $response = ['success' => false, 'message' => 'ID de l\'Ã©vÃ©nement non fourni'];
-    } else {
-      $response = $favoriteService->isFavorite($userId, (int) $request['event_id']);
     }
     break;
 

@@ -68,16 +68,6 @@ class UserRepository {
     return null;
   }
 
-  // Mettre à jour un utilisateur
-  public function updateUser(int $id, string $name): bool {
-    $query = "UPDATE users SET name = :name, updated_at = NOW()
-              WHERE id = :id";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':id', $id, PDO::PARAM_INT);
-    $stmt->bindParam(':name', $name);
-    return $stmt->execute();
-  }
-
   // Mettre à jour la langue des e-mails d'un utilisateur
   public function updateLanguage(int $id, string $language): bool {
     $query = "UPDATE users SET language = :language, updated_at = NOW()

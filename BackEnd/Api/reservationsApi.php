@@ -6,7 +6,7 @@ header("Access-Control-Allow-Methods: POST, GET, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 header("Content-Type: application/json; charset=UTF-8");
 
-// GÃ©rer les requÃªtes OPTIONS
+// Gérer les requêtes OPTIONS
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
   http_response_code(200);
   exit();
@@ -41,19 +41,19 @@ $reservationService = new ReservationService(
   $emailService
 );
 
-// RÃ©cupÃ©ration des donnÃ©es de la requÃªte
+// Récupération des données de la requête
 $request = json_decode(file_get_contents("php://input"), true);
 
-// VÃ©rifier que la requÃªte est valide
+// Vérifier que la requête est valide
 if (!$request || !isset($request['action'])) {
-  $response = ['success' => false, 'message' => 'RequÃªte invalide'];
+  $response = ['success' => false, 'message' => 'Requête invalide'];
   echo json_encode($response);
   exit;
 }
 
 switch ($request['action']) {
   case 'create':
-    // CrÃ©er une rÃ©servation
+    // Créer une réservation
     $token = $request['token'] ?? '';
     $eventId = $request['event_id'] ?? 0;
     $quantity = $request['quantity'] ?? 1;
@@ -64,7 +64,7 @@ switch ($request['action']) {
       // Valider le token
       $userId = $sessionService->getUserIdByToken($token);
       if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide ou expirÃ©'];
+        $response = ['success' => false, 'message' => 'Token invalide ou expiré'];
       } else {
         $response = $reservationService->createReservation($userId, $eventId, $quantity);
       }
@@ -72,7 +72,7 @@ switch ($request['action']) {
     break;
 
   case 'getMyReservations':
-    // RÃ©cupÃ©rer les rÃ©servations de l'utilisateur
+    // Récupérer les réservations de l'utilisateur
     $token = $request['token'] ?? '';
 
     if (!$token) {
@@ -81,7 +81,7 @@ switch ($request['action']) {
       // Valider le token
       $userId = $sessionService->getUserIdByToken($token);
       if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide ou expirÃ©'];
+        $response = ['success' => false, 'message' => 'Token invalide ou expiré'];
       } else {
         $response = $reservationService->getUserReservations($userId);
       }
@@ -89,7 +89,7 @@ switch ($request['action']) {
     break;
 
   case 'cancel':
-    // Annuler une rÃ©servation
+    // Annuler une réservation
     $token = $request['token'] ?? '';
     $reservationId = $request['reservation_id'] ?? 0;
 
@@ -99,37 +99,9 @@ switch ($request['action']) {
       // Valider le token
       $userId = $sessionService->getUserIdByToken($token);
       if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide ou expirÃ©'];
+        $response = ['success' => false, 'message' => 'Token invalide ou expiré'];
       } else {
         $response = $reservationService->cancelReservation($reservationId, $userId);
-      }
-    }
-    break;
-
-  case 'getAvailableTickets':
-    // RÃ©cupÃ©rer le nombre de places disponibles
-    $eventId = $request['event_id'] ?? 0;
-    $response = $reservationService->getAvailableTickets($eventId);
-    break;
-
-  case 'checkReservation':
-    // VÃ©rifier si l'utilisateur a dÃ©jÃ  rÃ©servÃ©
-    $token = $request['token'] ?? '';
-    $eventId = $request['event_id'] ?? 0;
-
-    if (!$token) {
-      $response = ['success' => false, 'message' => 'Token manquant'];
-    } else {
-      // Valider le token
-      $userId = $sessionService->getUserIdByToken($token);
-      if (!$userId) {
-        $response = ['success' => false, 'message' => 'Token invalide ou expirÃ©'];
-      } else {
-        $hasReservation = $reservationRepository->hasReservation($userId, $eventId);
-        $response = [
-          'success' => true,
-          'data' => ['has_reservation' => $hasReservation]
-        ];
       }
     }
     break;

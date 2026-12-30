@@ -32,24 +32,6 @@ class UserService {
     ];
   }
 
-  // Récupérer un utilisateur par ID (admin)
-  public function getUserById(int $id): array {
-    $user = $this->userRepository->getUserById($id);
-
-    if (!$user) {
-      return [
-        'success' => false,
-        'message' => 'Utilisateur non trouvé'
-      ];
-    }
-
-    return [
-      'success' => true,
-      'message' => 'Utilisateur récupéré avec succès',
-      'data' => (new UserDTO($user))->toArray()
-    ];
-  }
-
   // Mettre à jour les droits d'un utilisateur (admin)
   public function updateUserRoles(int $id, bool $isAdmin, bool $isOrganizer, bool $isModerator): array {
     $user = $this->userRepository->getUserById($id);

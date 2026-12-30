@@ -61,20 +61,6 @@ class EventModificationRepository {
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
   }
 
-  // Récupérer la modification en attente pour un événement spécifique
-  public function getPendingModificationByEventId(int $eventId): ?EventModification {
-    $query = "SELECT * FROM event_modifications 
-              WHERE event_id = :event_id AND status = 'pending'
-              ORDER BY created_at DESC
-              LIMIT 1";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':event_id', $eventId, PDO::PARAM_INT);
-    $stmt->execute();
-    $stmt->setFetchMode(PDO::FETCH_CLASS, EventModification::class);
-    $modification = $stmt->fetch();
-    return $modification ?: null;
-  }
-
   // Approuver une modification
   public function approveModification(int $id): bool {
     $query = "UPDATE event_modifications 
@@ -93,14 +79,6 @@ class EventModificationRepository {
     $stmt = $this->getPdo()->prepare($query);
     $stmt->bindParam(':id', $id, PDO::PARAM_INT);
     $stmt->bindParam(':reason', $reason);
-    return $stmt->execute();
-  }
-
-  // Supprimer les modifications d'un événement
-  public function deleteModificationsByEventId(int $eventId): bool {
-    $query = "DELETE FROM event_modifications WHERE event_id = :event_id";
-    $stmt = $this->getPdo()->prepare($query);
-    $stmt->bindParam(':event_id', $eventId, PDO::PARAM_INT);
     return $stmt->execute();
   }
 }
